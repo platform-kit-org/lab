@@ -344,14 +344,6 @@
    "text": "pk-metal scale",
    "prefixed": true
   },
-  "cli:sim": {
-   "cat": "cli",
-   "title": "pk-metal sim",
-   "description": "Runs simulated BMCs for tests - one BMC, or a fleet with a virtual machine behind each BMC.",
-   "href": "reference/cli/sim/",
-   "text": "pk-metal sim",
-   "prefixed": true
-  },
   "cli:status": {
    "cat": "cli",
    "title": "pk-metal status",
@@ -2016,7 +2008,7 @@
    "term": "fleet",
    "kind": "noun",
    "domain": "lab",
-   "def": "A group of simulated BMCs from one file, with pk-metal sim fleet. Each BMC has a machine behind it.",
+   "def": "A group of simulated BMCs from one file, with pk-lab sim fleet. Each BMC has a machine behind it.",
    "href": "reference/glossary/#fleet",
    "forms": [
     "fleet"
@@ -2290,7 +2282,7 @@
    "term": "lab spec",
    "kind": "noun",
    "domain": "lab",
-   "def": "The file lab/lab.yaml. It gives the cluster name, the versions, the size and the shape of the lab machines.",
+   "def": "The file lab.yaml of the repository lab. It gives the cluster name, the versions, the size and the shape of the lab machines.",
    "href": "reference/glossary/#lab-spec",
    "forms": [
     "lab spec"
@@ -2866,7 +2858,7 @@
    "term": "simulated BMC",
    "kind": "noun",
    "domain": "lab",
-   "def": "A Redfish server from pk-metal sim that acts as a BMC. It controls a QEMU machine or a Talos container.",
+   "def": "A Redfish server from pk-lab sim that acts as a BMC. It controls a QEMU machine or a Talos container.",
    "href": "reference/glossary/#simulated-bmc",
    "forms": [
     "simulated BMC",
