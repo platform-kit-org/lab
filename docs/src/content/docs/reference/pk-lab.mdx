@@ -1,6 +1,6 @@
 ---
 title: pk-lab
-description: The command of the lab. It serves simulated BMCs, with or without a machine behind each one.
+description: The command of the lab tool. It makes a lab from a lab file, and it serves the simulated BMCs.
 type: lab
 xref: { cat: lab, id: page/pk-lab }
 sidebar:
@@ -9,26 +9,210 @@ sidebar:
 
 import Callout from '@platform-kit/docs/components/Callout.astro';
 
-`pk-lab` is the part of the lab that is Go code. The script `scripts/lab.sh` runs it, and you can run it too.
-It does not talk to a cluster, and it touches no real machine.
+`pk-lab` is the lab tool. It makes a lab from a [lab file](#the-lab-file): a network, machines with simulated BMCs and, if the lab file asks for it, a kind cluster.
+It knows no component. A [scenario](lab:page/write-a-scenario) puts a component on the lab, for example the operator of pk-metal.
+It touches no real machine.
 
 ## At a glance
 
 <dl class="pk-glance">
   <dt>Build</dt>
-  <dd>`mise run build` writes `bin/pk-lab`.</dd>
+  <dd>`mise run build:pk-lab` writes `bin/pk-lab`.</dd>
+  <dt>Lab directory</dt>
+  <dd>`.lab` in the folder where you run the command. `--dir` or `PK_LAB_DIR` names a different one. See [the lab directory](#the-lab-directory).</dd>
+  <dt>Needs</dt>
+  <dd>Linux, `bash`, `curl`, `yq`, and the programs that [`pk-lab doctor`](#pk-lab-doctor) checks.</dd>
   <dt>Source</dt>
   <dd>[cmd/pk-lab](/repo/cmd/pk-lab/main.go)</dd>
   <dt>Exit status</dt>
-  <dd>`0` for success. `1` for an error. The message is on stderr, as `pk-lab: <message>`.</dd>
+  <dd>`0` for success. `1` for an error. The message is on stderr.</dd>
 </dl>
 
 ## Commands
 
 | Command | Effect |
 | --- | --- |
+| [`pk-lab doctor`](#pk-lab-doctor) | Checks the workstation. |
+| [`pk-lab render`](#pk-lab-render) | Writes the files of the lab from the lab file. |
+| [`pk-lab up`](#pk-lab-up) | Starts the network, the kind cluster and the simulated BMCs with their machines. |
+| [`pk-lab status`](#pk-lab-status) | Shows each part of the lab. |
+| [`pk-lab collect`](#pk-lab-collect) | Writes diagnostics. |
+| [`pk-lab down`](#pk-lab-down) | Stops the lab. |
+| [`pk-lab reset`](#pk-lab-reset) | Removes the disks of the machines. |
+| [`pk-lab reach`](#pk-lab-reach) | Checks a list of endpoints. |
+| [`pk-lab script`](#pk-lab-script) | Prints the shell part that the command has inside. |
 | [`pk-lab sim serve`](#pk-lab-sim-serve) | Serves one simulated BMC. No machine is behind it. |
 | [`pk-lab sim fleet`](#pk-lab-sim-fleet) | Serves many simulated BMCs from one file, with a machine behind each one. |
+
+## The lab file
+
+The lab file lists the machines. It has no word about what runs on them.
+
+```yaml
+machines:
+  - { name: machine-1, memoryMiB: 1024, cpus: 1 }
+  - { name: machine-2, role: spare, memoryMiB: 1024, cpus: 1, personality: supermicro-x12 }
+kindCluster:
+  config: kind.yaml
+```
+
+| Field | Meaning |
+| --- | --- |
+| `machines[].name` | The name of the machine: lower-case letters, digits and dashes. |
+| `machines[].role` | A word of the scenario for this machine. The lab shows it and does not use it. It can be empty. |
+| `machines[].memoryMiB`, `machines[].cpus` | The size of the virtual machine. |
+| `machines[].personality` | The BMC model that the simulator shows: `generic`, `supermicro-x12` or `huawei-2288h-v5`. Without it, `generic`. |
+| `arch` | The CPU architecture of the machines: `amd64` or `arm64`. Without it, the architecture of the workstation. |
+| `accel` | How QEMU runs the machines: `kvm` or `tcg`. Without it, `kvm` when `/dev/kvm` is usable, else `tcg`. |
+| `kindCluster.config` | A kind cluster definition. The path is relative to the lab file. Without `kindCluster`, the lab has machines only. |
+
+An unknown key is an error. A lab has at most 99 machines.
+Each machine gets its identities from its position in the list. The table in [](lab:page/lab-yaml#what-comes-from-the-machine-number) shows the rules.
+
+## The lab directory
+
+All state of one lab is in one directory. Two labs with two directories share no file.
+They cannot run at the same time, because they use the same bridge and the same ports.
+
+| Path | Contents | Written by |
+| --- | --- | --- |
+| `generated/fleet.yaml` | The [fleet file](lab:page/simulated-bmc#fleet-file) | `render` |
+| `generated/taps` | The tap names | `render` |
+| `generated/inventory.yaml` | The [inventory](#the-inventory) | `render` |
+| `kubeconfig` | The kubeconfig of the kind cluster | `up` |
+| `state/<machine>/` | The disk, the firmware variables and `console.log` of each machine | The fleet |
+| `cache/` | Installer images that a BMC downloaded | The fleet |
+| `fleet.log`, `fleet.pid` | The log and the process ID of the fleet | `up` |
+| `diagnostics/` | The output of `collect` | `collect` |
+
+## The inventory
+
+The inventory tells a scenario what the lab has. `render` writes it, and it does not change while the lab runs.
+
+```yaml
+network: { bridge: pkbr0, address: 10.77.0.1, subnet: 10.77.0.0/24 }
+kindCluster:
+  name: pk-lab-example
+  config: "/home/you/lab/scenarios/example/kind.yaml"
+  kubeconfig: "/home/you/lab/.lab-example/kubeconfig"
+arch: amd64
+accel: kvm
+machines:
+  - name: machine-1
+    address: 10.77.0.11
+    serial: PKLAB0001
+    uuid: 9b1c0001-0000-4000-8000-000000000001
+    nicMACs: ["52:54:00:77:00:11"]
+    diskSerial: pklab-disk-1
+    memoryMiB: 1024
+    cpus: 1
+    console: "/home/you/lab/.lab-example/state/machine-1/console.log"
+    bmc: { url: "https://10.77.0.1:8441", mac: "02:77:00:00:01:01", username: admin, password: admin-pass, personality: generic }
+```
+
+The address of a machine is the one that the scenario must give to the operating system of the machine. The lab network has no DHCP server.
+The file `console` exists after the first power-on of the machine.
+The BMC credentials open only a simulator.
+
+## pk-lab doctor
+
+`pk-lab doctor [--lab <file>] [--dir <directory>] [--min-free-gib <number>] [--count] [--kind-config <file>] [--source <name>]`
+
+Checks the workstation for what the lab of the lab file needs. Each miss prints its fix. The command changes nothing.
+The checks are: KVM, QEMU, the UEFI firmware, the network tools, `sudo`, `NO_PROXY`, memory and disk. With a kind cluster, also Docker and kind.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--lab` | None | The lab file. Without it, the checks are for machines of the architecture of the workstation with KVM, and the command does not check the memory. |
+| `--min-free-gib` | `PK_LAB_MIN_FREE_GIB`, else `15` | The free disk space that the lab directory must have. |
+| `--count` | Off | Writes the number of misses to stdout and exits with 0. A scenario uses it to add checks of its own to one report. |
+| `--kind-config` | None | When the lab file is not valid: check for a kind cluster with this definition. |
+| `--source` | The value of `--lab` | The name of the file that a person edits, for the messages. |
+
+## pk-lab render
+
+`pk-lab render --lab <file> [--dir <directory>] [--source <name>]`
+
+Writes the fleet file, the tap list and the inventory into `generated/` of the lab directory. It starts nothing.
+It refuses when the lab runs other machines than the lab file describes. Then the files of the lab that runs stay as they are.
+
+## pk-lab up
+
+`pk-lab up [--lab <file>] [--dir <directory>] [network] [cluster] [fleet]`
+
+Starts the lab network, then the kind cluster, then the simulated BMCs. A part that runs is not started again.
+With `--lab`, the command renders first. Without it, the command uses the files of the last render.
+With one or more parts, the command starts only these parts. A scenario uses this to do its own steps between the parts.
+
+The machines stay off. A BMC gives its machine power when a client tells it to.
+The network part uses `sudo`. See [](lab:page/what-runs-as-root).
+
+## pk-lab status
+
+`pk-lab status [--dir <directory>]`
+
+Shows the network, the kind cluster, the fleet, the BMCs and the machines, one line for each.
+A part that is missing has the word `MISSING` at the end of its line. The exit status is then 1.
+
+## pk-lab collect
+
+`pk-lab collect [--dir <directory>]`
+
+Writes the state of the network, the log of the fleet and the console of each machine to `diagnostics/` of the lab directory.
+It removes the diagnostics of an earlier run first. The directory has no disk, no kubeconfig and no secret.
+
+## pk-lab down
+
+`pk-lab down [--dir <directory>]`
+
+Stops the fleet and its machines, deletes the kind cluster and removes the lab network.
+The disks of the machines and the image cache stay.
+
+## pk-lab reset
+
+`pk-lab reset [--dir <directory>]`
+
+Removes `state/` of the lab directory: the disks and the firmware variables of the machines. The lab must be down.
+The command refuses a state directory that is not in the lab directory and has no mark of the lab.
+
+## pk-lab reach
+
+`pk-lab reach --probes <file> [--timeout <duration>] [--count]`
+
+Checks the endpoints of a probe file, all at the same time, and shows a table.
+The probe file is the list of a scenario. Each entry names an endpoint, who needs it and the fix.
+
+```yaml
+probes:
+  - { kind: https, target: "https://registry-1.docker.io/v2/", who: workstation, for: "the kind node image", fix: "Open the registry in the firewall." }
+  - { kind: dns, target: "1.1.1.1:53", who: machines, name: example.org, for: "the names that the machines resolve" }
+```
+
+| Key | Meaning |
+| --- | --- |
+| `kind` | `https`, `tls`, `dns` or `ntp`. |
+| `target` | A URL for `https`, else `host:port`. |
+| `who` | `workstation`, or `machines`: the machines get to the outside through the NAT of the workstation. |
+| `for` | What needs the endpoint. |
+| `fix` | What to do when the endpoint does not answer. |
+| `name` | For `dns`: the name to ask for. |
+| `optional` | `true`: a miss is a note, not an error. |
+| `proxy` | The URL of the proxy that the machines use for HTTPS. Without it, the check uses no proxy. |
+
+The exit status is 1 when an endpoint that is not optional does not answer.
+With `--count`, the table goes to stderr, the number of misses goes to stdout, and the exit status is 0.
+
+## pk-lab script
+
+`pk-lab script [name]`
+
+Prints one file of the shell part that `pk-lab` has inside. Without a name, it lists the files.
+`pk-lab` writes these files to a temporary folder for each run. Only `net.sh` uses `sudo`.
+
+## Messages for a scenario
+
+A message of `pk-lab` names the command to run next, for example `pk-lab down`.
+A scenario that has tasks around the commands sets `PK_LAB_HINT`. With `PK_LAB_HINT="mise run lab:"`, the same message names `mise run lab:down`.
 
 ## pk-lab sim serve
 
@@ -68,7 +252,7 @@ PK_METAL_BMC_PASSWORD=admin-pass pk-metal check --insecure https://127.0.0.1:800
 
 Serves one simulated BMC for each machine of the fleet file, until you stop it. Then it turns its machines off.
 The fleet file gives each machine an HTTPS endpoint, a personality, an identity and a backend: nothing, a QEMU virtual machine or a Talos container.
-In the lab, [](lab:up) starts the fleet.
+In the lab, [`pk-lab up`](#pk-lab-up) starts the fleet.
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
@@ -99,6 +283,7 @@ The start line of `sim serve` shows the account of the fixture, which is not a s
 ## Related
 
 - [](lab:page/simulated-bmc) describes the fixtures, the fleet file and the state endpoint.
-- [](lab:up) starts the fleet, the virtual machines and the management cluster.
+- [](lab:page/write-a-scenario) shows how a scenario uses the commands.
+- [](lab:up) starts the lab with the operator of pk-metal.
 - [](cli:top) shows the state of the fleet.
 - [](kind:ManagementEndpoint) is how the operator sees a simulated BMC.

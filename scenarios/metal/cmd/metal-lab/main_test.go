@@ -11,6 +11,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+
+	"github.com/platform-kit-org/lab/reach"
+	"github.com/platform-kit-org/lab/spec"
 )
 
 // runAsCLI is set in a child process of the test binary: the child runs as
@@ -53,7 +56,6 @@ func TestUsageErrors(t *testing.T) {
 		"an unknown command":      {[]string{"up"}, "metal-lab: unknown command"},
 		"an unknown flag":         {[]string{"render", "--size", "3"}, "metal-lab: unknown flag: --size"},
 		"render without --out":    {[]string{"render", "--spec", "lab.yaml"}, "metal-lab: --spec and --out are required"},
-		"reach without --spec":    {[]string{"reach"}, "metal-lab: --spec is required"},
 		"a hostile flag, escaped": {[]string{"--\x1b]52;c;aGlp\x07"}, `metal-lab: unknown flag: --\x1b]52;c;aGlp\x07`},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -76,18 +78,28 @@ func TestRenderReportsAMissingLabFile(t *testing.T) {
 	assert.NotContains(t, stderr, "--help")
 }
 
-// metal-lab render writes the files of the committed lab file.
+// metal-lab render writes the files of the committed lab file. The lab file
+// for pk-lab has the size, the accelerator and the kind cluster definition.
 func TestRenderWritesTheLab(t *testing.T) {
 	out := t.TempDir()
 	code, _, stderr := runCLI(t, "render", "--spec", filepath.Join("..", "..", "..", "..", "lab.yaml"), "--out", out,
-		"--nodes", "1cp+1w", "--accel", "tcg", "--source", "lab.yaml")
+		"--nodes", "1cp+1w", "--accel", "tcg", "--source", "lab.yaml", "--kind-config", "/lab/kind.yaml")
 	require.Equal(t, 0, code, stderr)
-	fleetFile, err := os.ReadFile(filepath.Join(out, "fleet.yaml"))
+	raw, err := os.ReadFile(filepath.Join(out, "pk-lab.yaml"))
 	require.NoError(t, err)
-	assert.True(t, strings.HasPrefix(string(fleetFile), "# Generated from lab.yaml."), "--source names the lab file")
-	assert.Equal(t, 2, strings.Count(string(fleetFile), "- name: node-"), "--nodes sets the size")
-	assert.Contains(t, string(fleetFile), "accel: tcg")
+	assert.True(t, strings.HasPrefix(string(raw), "# Generated from lab.yaml."), "--source names the lab file")
+	l, err := spec.Parse(raw)
+	require.NoError(t, err)
+	assert.Len(t, l.Machines, 2, "--nodes sets the size")
+	assert.Equal(t, "tcg", l.Accel)
+	require.NotNil(t, l.KindCluster)
+	assert.Equal(t, "/lab/kind.yaml", l.KindCluster.Config)
 	env, err := os.ReadFile(filepath.Join(out, "lab.env"))
 	require.NoError(t, err)
 	assert.Contains(t, string(env), "ACCEL=tcg\n")
+	probes, err := reach.Load(filepath.Join(out, "probes.yaml"))
+	require.NoError(t, err)
+	assert.NotEmpty(t, probes)
+	_, err = os.Stat(filepath.Join(out, "fleet.yaml"))
+	assert.ErrorIs(t, err, os.ErrNotExist, "pk-lab render writes the fleet file")
 }

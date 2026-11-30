@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/platform-kit-org/lab/machine/qemu"
 	"github.com/platform-kit-org/lab/sim"
 	"github.com/platform-kit-org/lab/sim/fleet"
 	"github.com/platform-kit-org/lab/spec"
@@ -40,6 +41,8 @@ func TestLabRejects(t *testing.T) {
 		"arch":          {minimal + "arch: x86_64\n", `arch "x86_64" is not one of [amd64 arm64]`},
 		"accel":         {minimal + "accel: hvf\n", `accel "hvf" is not one of kvm, tcg`},
 		"all at a time": {"machines:\n  - { name: a, memoryMiB: 0, cpus: 0 }\n", "memoryMiB is 0: at least 1\nmachines[0].cpus is 0"},
+		"kind, no file": {minimal + "kindCluster: {}\n", "kindCluster.config is empty"},
+		"kind, a name":  {minimal + "kindCluster: { config: kind.yaml, name: lab }\n", "name"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			_, err := spec.Parse([]byte(tc.lab))
@@ -125,11 +128,46 @@ func TestResolve(t *testing.T) {
 func TestRender(t *testing.T) {
 	l, err := spec.Load(filepath.Join("testdata", "lab.yaml"))
 	require.NoError(t, err)
-	_, err = spec.Render(l, "lab.yaml")
+	// Load makes the path of the kind cluster definition absolute. The golden
+	// files must not name the folder of one workstation.
+	abs, err := filepath.Abs(filepath.Join("testdata", "kind.yaml"))
+	require.NoError(t, err)
+	require.Equal(t, abs, l.KindCluster.Config)
+	name, err := spec.KindName(l.KindCluster.Config)
+	require.NoError(t, err)
+	require.Equal(t, "lab-test", name)
+	l.KindCluster.Config = "testdata/kind.yaml"
+	o := spec.Options{Source: "lab.yaml", Dir: ".lab", KindName: name}
+
+	_, err = spec.Render(l, o)
 	require.ErrorContains(t, err, "call Resolve first")
 	require.NoError(t, l.Resolve(x86Host))
-	files, err := spec.Render(l, "lab.yaml")
+	_, err = spec.Render(l, spec.Options{Source: "lab.yaml", Dir: ".lab"})
+	require.ErrorContains(t, err, "its name is not known")
+	_, err = spec.Render(l, spec.Options{Source: "lab.yaml", KindName: name})
+	require.ErrorContains(t, err, "the lab directory is not known")
+	files, err := spec.Render(l, o)
 	require.NoError(t, err)
+
+	// The inventory has the same identities as the fleet file.
+	inv, err := spec.ParseInventory(files[spec.FileInventory])
+	require.NoError(t, err)
+	assert.Equal(t, spec.InventoryNetwork{Bridge: "pkbr0", Address: "10.77.0.1", Subnet: "10.77.0.0/24"}, inv.Network)
+	assert.Equal(t, &spec.InventoryKind{Name: "lab-test", Config: "testdata/kind.yaml", Kubeconfig: ".lab/kubeconfig"}, inv.KindCluster)
+	assert.Equal(t, "amd64", inv.Arch)
+	assert.Equal(t, "kvm", inv.Accel)
+	require.Len(t, inv.Machines, 3)
+	assert.Equal(t, spec.InventoryMachine{
+		Name: "right", Role: "compute", Address: "10.77.0.13",
+		Serial: "PKLAB0003", UUID: "9b1c0003-0000-4000-8000-000000000003",
+		NICMACs: []string{"52:54:00:77:00:13"}, DiskSerial: "pklab-disk-3",
+		MemoryMiB: 4096, CPUs: 4, Console: ".lab/state/right/console.log",
+		BMC: spec.InventoryBMC{
+			URL: "https://10.77.0.1:8443", MAC: "02:77:00:00:01:03",
+			Username: spec.BMCUsername, Password: spec.BMCPassword, Personality: "supermicro-x12",
+		},
+	}, inv.Machines[2])
+	assert.Empty(t, inv.Machines[1].Role)
 
 	cfg, err := fleet.Parse(files[spec.FileFleet])
 	require.NoError(t, err)
@@ -139,6 +177,15 @@ func TestRender(t *testing.T) {
 		require.NoError(t, err, "machine %s", m.Name)
 		assert.Equal(t, fleet.BackendQemu, m.Backend, "machine %s", m.Name)
 		assert.Equal(t, l.Machines[i].Name, m.Name)
+		assert.Equal(t, "https://"+m.Listen, inv.Machines[i].BMC.URL, "machine %s", m.Name)
+		assert.Equal(t, m.Identity.Serial, inv.Machines[i].Serial, "machine %s", m.Name)
+		// The fleet gives each machine a folder with its name in the state
+		// directory, and the machine writes its console there.
+		// The machine makes the path absolute.
+		console := qemu.New(qemu.Options{Dir: filepath.Join(cfg.StateDir, m.Name)}).ConsoleLog()
+		want, err := filepath.Abs(inv.Machines[i].Console)
+		require.NoError(t, err)
+		assert.Equal(t, console, want, "machine %s", m.Name)
 	}
 	fleetFile := string(files[spec.FileFleet])
 	assert.Contains(t, fleetFile, "  - name: left # storage\n", "the role is a comment")

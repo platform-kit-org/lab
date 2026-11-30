@@ -1,0 +1,14 @@
+# The lab file of the example scenario: two machines and a kind cluster, with
+# no component on them. pk-lab makes the lab from this file.
+#
+# Each machine gets its identities from its position in this list: the serial,
+# the MAC addresses, the address on the lab network and the address of its
+# BMC. The inventory (generated/inventory.yaml in the lab directory) has them.
+machines:
+  - { name: machine-1, memoryMiB: 1024, cpus: 1 }
+  # A BMC that speaks the dialect of a vendor.
+  - { name: machine-2, role: spare, memoryMiB: 1024, cpus: 1, personality: supermicro-x12 }
+# A kind cluster on the lab network. A scenario puts its component there.
+# Remove these lines for a lab that has machines only.
+kindCluster:
+  config: kind.yaml

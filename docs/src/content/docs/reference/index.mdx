@@ -32,9 +32,9 @@ Only the hardware is simulated.
   <dt>State</dt>
   <dd>The directory `.lab/`. Git ignores it. The lab does not read or write `~/.kube/config`.</dd>
   <dt>Root</dt>
-  <dd>Only `scripts/net.sh` uses `sudo`. See [](lab:page/what-runs-as-root).</dd>
+  <dd>Only the script `net.sh` inside `pk-lab` uses `sudo`. See [](lab:page/what-runs-as-root).</dd>
   <dt>Source</dt>
-  <dd>[scripts/tool.sh](/repo/scripts/tool.sh), [scenarios/metal/lab.sh](/repo/scenarios/metal/lab.sh)</dd>
+  <dd>The lab tool: [cmd/pk-lab](/repo/cmd/pk-lab/lab.go) and its shell part, [scripts/tool.sh](/repo/scripts/tool.sh). The scenario: [scenarios/metal/lab.sh](/repo/scenarios/metal/lab.sh).</dd>
 </dl>
 
 ## What runs where

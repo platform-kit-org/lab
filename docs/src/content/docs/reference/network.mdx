@@ -14,7 +14,7 @@ import Box from '@platform-kit/docs/components/diagram/Box.astro';
 import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 The lab network is one bridge on the workstation. The workstation routes between the bridge, the kind network and the outside.
-[scripts/net.sh](/repo/scripts/net.sh) makes the network and removes it.
+The script [net.sh](/repo/scripts/net.sh) makes the network and removes it. [`pk-lab`](lab:page/pk-lab) has the script inside and runs it.
 
 ## At a glance
 
@@ -30,9 +30,9 @@ The lab network is one bridge on the workstation. The workstation routes between
   <dt>Machines</dt>
   <dd>`10.77.0.11` and up, one tap for each: `pktap1`, `pktap2`, and so on.</dd>
   <dt>Made by</dt>
-  <dd>`scripts/net.sh up`, which [](lab:up) calls.</dd>
+  <dd>`pk-lab up network`, which [](lab:up) calls.</dd>
   <dt>Removed by</dt>
-  <dd>`scripts/net.sh down`, which [](lab:down) calls.</dd>
+  <dd>`pk-lab down`, which [](lab:down) calls.</dd>
 </dl>
 
 ## Paths
@@ -73,7 +73,7 @@ After a pivot, the BMCs get the boot media from the first control plane, at `htt
 
 ## Firewall rules
 
-Each rule has the comment `pk-metal-lab`. `scripts/net.sh down` removes only rules with this comment.
+Each rule has the comment `pk-lab`. `pk-lab down` removes only rules with this comment, and rules with the comment `pk-metal-lab` of an earlier version.
 
 | Table and chain | Rule | Purpose |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ Each rule has the comment `pk-metal-lab`. `scripts/net.sh down` removes only rul
 
 Without Docker, the forward rules go into the chain `FORWARD`.
 
-`scripts/net.sh` also does these things:
+The script also does these things:
 
 - With `firewalld`, it puts `pkbr0` into the zone `trusted`. This is a runtime setting only.
 - With an `nftables` ruleset that drops traffic by policy, it prints the `nft` commands that accept the lab traffic.
@@ -93,7 +93,7 @@ Without Docker, the forward rules go into the chain `FORWARD`.
 ## Check the network
 
 ```sh
-scripts/net.sh status pktap1 pktap2 pktap3
+bin/pk-lab status
 ```
 
 ```console
@@ -104,8 +104,15 @@ tap      pktap3
 forward  net.ipv4.ip_forward=1
 rule     filter DOCKER-USER -i pkbr0 -j ACCEPT
 ...
+kind     pk-metal
+fleet    pid 4711, log .lab/fleet.log
+bmc      https://10.77.0.1:8441
+...
+machine  node-1 10.77.0.11 power On, OSRunning
+...
 ```
 
+The first lines are the network. Then come the kind cluster, the fleet, the BMCs and the machines.
 A part that is missing has the word `MISSING` at the end of its line. The exit status is then not zero.
 
 ## Behind a proxy

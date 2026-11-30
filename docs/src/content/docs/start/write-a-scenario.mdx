@@ -1,0 +1,175 @@
+---
+title: Write a scenario
+description: How a scenario uses pk-lab. The scenario gives a lab file, gets an inventory, and calls the commands of pk-lab.
+type: start
+xref: { cat: lab, id: page/write-a-scenario }
+sidebar:
+  order: 2
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Zone from '@platform-kit/docs/components/diagram/Zone.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
+
+A scenario is what you put on a lab: a component, the objects that the component needs, and the rounds that test it.
+The lab tool [`pk-lab`](lab:page/pk-lab) knows no scenario. It makes the machines, the network and the kind cluster, and it tells the scenario what it made.
+
+## The contract
+
+<Figure
+  title="A scenario gives pk-lab a lab file. pk-lab makes the lab network, the kind cluster and the machines with their simulated BMCs, and writes the inventory. The component of the scenario reads the inventory and uses the kind cluster and the BMCs."
+  caption="The scenario gives a lab file and gets a lab and its inventory."
+  width={720}
+  height={270}
+>
+  <Zone x={10} y={10} w={220} h={250} label="Scenario" />
+  <Box x={30} y={40} w={180} h={44} label="lab.yaml" sub="machines, kind cluster" mono />
+  <Box x={30} y={176} w={180} h={44} label="Your component" sub="and its rounds" />
+
+  <Box x={280} y={40} w={150} h={44} label="pk-lab" sub="doctor, up, down" variant="accent" mono />
+  <Box x={280} y={176} w={150} h={44} label="inventory.yaml" sub="what the lab has" mono />
+
+  <Zone x={490} y={10} w={220} h={250} label="The lab" />
+  <Box x={510} y={40} w={180} h={40} label="Network" sub="pkbr0 · 10.77.0.0/24" />
+  <Box x={510} y={108} w={180} h={40} label="kind cluster" sub="optional" />
+  <Box x={510} y={176} w={180} h={44} label="Machines" sub="one simulated BMC for each" variant="ok" />
+
+  <Edge points={[[210, 62], [280, 62]]} label="gives" at={[245, 54]} />
+  <Edge points={[[430, 62], [490, 62]]} variant="accent" label="makes" at={[460, 54]} />
+  <Edge points={[[355, 84], [355, 176]]} label="writes" at={[362, 134]} anchor="start" />
+  <Edge points={[[280, 198], [210, 198]]} label="gets" at={[245, 190]} />
+  <Edge points={[[120, 220], [120, 246], [600, 246], [600, 220]]} label="uses: Redfish, kubeconfig" at={[360, 240]} />
+</Figure>
+
+| The scenario gives | The scenario gets |
+| --- | --- |
+| A [lab file](lab:page/pk-lab#the-lab-file): the machines, and a kind cluster definition if it needs a cluster | The lab network, the kind cluster, and one virtual machine with one simulated BMC for each entry |
+| A lab directory, or the default `.lab` | The [inventory](lab:page/pk-lab#the-inventory): the addresses, the identities, the BMC addresses and credentials, the kubeconfig of the kind cluster, the console file of each machine |
+| A [probe file](lab:page/pk-lab#pk-lab-reach), if it needs endpoints outside the workstation | A table of the endpoints that answer, and the fix for each one that does not |
+
+A scenario uses only the program `pk-lab` and the files in the lab directory.
+It does not run a script of this repository, because the shell part of the lab tool is inside the program.
+The test `TestAScenarioRunsNoScriptOfTheTool` holds this rule for the scenarios of this repository.
+
+## The example scenario
+
+The example has no component. It shows each step that a scenario does with the lab tool.
+
+| File | Contents |
+| --- | --- |
+| [scenarios/example/lab.yaml](/repo/scenarios/example/lab.yaml) | Two machines and a kind cluster. |
+| [scenarios/example/kind.yaml](/repo/scenarios/example/kind.yaml) | The kind cluster definition. |
+| [scenarios/example/run.sh](/repo/scenarios/example/run.sh) | The round: start the lab, give one machine power through its BMC, read its console, stop the lab. |
+
+```sh
+mise run lab:example
+```
+
+The task builds `bin/pk-lab` and runs the round with the lab directory `.lab-example`.
+The workflow [](lab:page/lab-e2e) runs the same task as the round of the lab tool.
+
+## The steps of a scenario
+
+1. Write the lab file.
+
+   ```yaml
+   machines:
+     - { name: machine-1, memoryMiB: 1024, cpus: 1 }
+     - { name: machine-2, role: spare, memoryMiB: 1024, cpus: 1, personality: supermicro-x12 }
+   kindCluster:
+     config: kind.yaml
+   ```
+
+2. Check the workstation.
+
+   ```sh
+   pk-lab doctor --lab lab.yaml
+   ```
+
+3. Start the lab.
+
+   ```sh
+   pk-lab up --lab lab.yaml
+   ```
+
+   If your component must run before the BMCs answer, start the parts one at a time.
+
+   ```sh
+   pk-lab render --lab lab.yaml
+   pk-lab up network cluster
+   # Put your component into the kind cluster here.
+   pk-lab up fleet
+   ```
+
+4. Read the inventory.
+
+   ```sh
+   inventory=.lab/generated/inventory.yaml
+   export KUBECONFIG=$(yq -r '.kindCluster.kubeconfig' "$inventory")
+   bmc=$(yq -r '.machines[0].bmc.url' "$inventory")
+   ```
+
+5. Use the machines through their BMCs. All machines are off after `pk-lab up`.
+
+   ```sh
+   curl --insecure --user admin:admin-pass --request POST \
+     --header 'Content-Type: application/json' --data '{"ResetType":"On"}' \
+     "$bmc/redfish/v1/Systems/1/Actions/ComputerSystem.Reset"
+   tail -f "$(yq -r '.machines[0].console' "$inventory")"
+   ```
+
+6. Stop the lab, and remove the disks.
+
+   ```sh
+   pk-lab down
+   pk-lab reset
+   ```
+
+## What a machine is
+
+Each machine is a UEFI virtual machine with one empty disk and one network interface on the lab bridge.
+
+| Property | Value |
+| --- | --- |
+| Start | The machine has no operating system. A BMC client mounts an image as virtual media and sets the boot override, as on real hardware. |
+| Address | The lab network has no DHCP server. Give the operating system the address of the inventory, the prefix length 24 and the gateway `10.77.0.1`. |
+| Outside | The workstation does NAT for the machines. The machines use the DNS servers that the scenario gives them. |
+| Console | The first serial port. Its text goes to the file `console` of the inventory. |
+| BMC | Redfish over HTTPS on `10.77.0.1`, with a self-signed certificate. The page [](lab:page/simulated-bmc) describes the models. |
+
+## Add checks to the doctor
+
+A scenario can add its own checks to the report of the doctor.
+With `--count`, `pk-lab doctor` and `pk-lab reach` print the number of misses and exit with 0.
+
+```sh
+misses=$(pk-lab doctor --lab lab.yaml --count)
+command -v helm >/dev/null || { echo "MISS  helm"; misses=$((misses + 1)); }
+misses=$((misses + $(pk-lab reach --probes probes.yaml --count)))
+[ "$misses" -eq 0 ] || exit 1
+```
+
+## Tasks around the commands
+
+A scenario that has tasks with the names of the commands sets `PK_LAB_HINT`.
+Then each message of `pk-lab` names the task, not the command.
+
+```sh
+export PK_LAB_HINT="mise run lab:"
+```
+
+## The scenario of metal
+
+[scenarios/metal](/repo/scenarios/metal/lab.sh) is the scenario of the operator of pk-metal. The tasks `mise run lab:*` run it.
+Its lab spec, [lab.yaml](lab:page/lab-yaml), has the words of the operator: control planes, workers, a Talos release.
+The scenario renders the manifests of the operator from the lab spec, and it writes a lab file for `pk-lab` in the same step.
+Thus the manifests and the machines agree.
+
+## Limits
+
+<Callout type="note">
+One lab runs on a workstation at a time. The bridge, the subnet and the ports of the BMCs are the same for each lab.
+All machines are on one network. A lab file cannot describe a switch or a second network.
+</Callout>

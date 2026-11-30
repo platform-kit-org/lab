@@ -1,0 +1,45 @@
+# Generated from lab.yaml. Do not edit: change the lab file and render again.
+#
+# What the lab tool builds from the lab file: the lab network, the kind
+# cluster and the machines with their simulated BMCs. All identities are
+# synthetic and come from the position of the machine in the lab file.
+network: { bridge: pkbr0, address: 10.77.0.1, subnet: 10.77.0.0/24 }
+kindCluster:
+  name: lab-test
+  config: "testdata/kind.yaml"
+  kubeconfig: ".lab/kubeconfig"
+arch: amd64
+accel: kvm
+machines:
+  - name: left
+    role: storage
+    address: 10.77.0.11
+    serial: PKLAB0001
+    uuid: 9b1c0001-0000-4000-8000-000000000001
+    nicMACs: ["52:54:00:77:00:11"]
+    diskSerial: pklab-disk-1
+    memoryMiB: 2048
+    cpus: 2
+    console: ".lab/state/left/console.log"
+    bmc: { url: "https://10.77.0.1:8441", mac: "02:77:00:00:01:01", username: admin, password: admin-pass, personality: generic }
+  - name: middle
+    address: 10.77.0.12
+    serial: PKLAB0002
+    uuid: 9b1c0002-0000-4000-8000-000000000002
+    nicMACs: ["52:54:00:77:00:12"]
+    diskSerial: pklab-disk-2
+    memoryMiB: 1024
+    cpus: 1
+    console: ".lab/state/middle/console.log"
+    bmc: { url: "https://10.77.0.1:8442", mac: "02:77:00:00:01:02", username: admin, password: admin-pass, personality: generic }
+  - name: right
+    role: compute
+    address: 10.77.0.13
+    serial: PKLAB0003
+    uuid: 9b1c0003-0000-4000-8000-000000000003
+    nicMACs: ["52:54:00:77:00:13"]
+    diskSerial: pklab-disk-3
+    memoryMiB: 4096
+    cpus: 4
+    console: ".lab/state/right/console.log"
+    bmc: { url: "https://10.77.0.1:8443", mac: "02:77:00:00:01:03", username: admin, password: admin-pass, personality: supermicro-x12 }

@@ -15,14 +15,17 @@ import (
 )
 
 // renderCmd renders the lab of metal from its one lab file into a directory:
-// the fleet file, the manifests, the tap list, the ledger of the operator and
-// lab.env for the lab script, which runs it on each lab:up and lab:doctor.
+// the lab file and the probe file for pk-lab, the manifests, the ledger of the
+// operator and lab.env for the lab script, which runs it on each lab:up and
+// lab:doctor.
 func renderCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "render --spec <lab.yaml> --out <dir>",
 		Short: "write the files of the lab from the lab file",
-		Long:  "The files are the fleet file, the manifests, the tap list, the ledger and lab.env.",
-		Args:  cobra.NoArgs,
+		Long: "The files are the lab file and the probe file for pk-lab, the manifests, the ledger and\n" +
+			"lab.env. pk-lab render writes the fleet file, the tap list and the inventory from the\n" +
+			"lab file for pk-lab.",
+		Args: cobra.NoArgs,
 	}
 	fs := cmd.Flags()
 	specPath := fs.String("spec", "", "the lab file (lab.yaml)")
@@ -31,6 +34,7 @@ func renderCmd() *cobra.Command {
 	workload := fs.String("workload", "", "add or size the second cluster of the pivot round: <control planes>cp+<workers>w")
 	accel := fs.String("accel", "", "override the accel of the lab file: kvm or tcg")
 	source := fs.String("source", "", "how the generated headers name the lab file (default: the value of --spec)")
+	kindConfig := fs.String("kind-config", "", "the kind cluster definition of the operator, as an absolute path (default: a lab without a kind cluster)")
 	_ = cmd.MarkFlagDirname("out")
 	_ = cmd.RegisterFlagCompletionFunc("accel", cobra.FixedCompletions([]string{"kvm", "tcg"}, cobra.ShellCompDirectiveNoFileComp))
 	cmd.RunE = func(*cobra.Command, []string) error {
@@ -40,16 +44,17 @@ func renderCmd() *cobra.Command {
 		if *source == "" {
 			*source = *specPath
 		}
-		return render(*specPath, *out, *nodes, *workload, *accel, *source)
+		return render(*specPath, *out, *nodes, *workload, *accel, *source, *kindConfig)
 	}
 	return cmd
 }
 
-func render(specPath, out, nodes, workload, accel, source string) error {
+func render(specPath, out, nodes, workload, accel, source, kindConfig string) error {
 	s, err := metal.Load(specPath)
 	if err != nil {
 		return err
 	}
+	s.KindConfig = kindConfig
 	if nodes != "" {
 		if err := s.Resize(nodes); err != nil {
 			return fmt.Errorf("PK_LAB_NODES: %w", err)
@@ -82,6 +87,9 @@ func render(specPath, out, nodes, workload, accel, source string) error {
 	files, err := metal.Render(s, source)
 	if err != nil {
 		return err
+	}
+	if files[metal.FileProbes], err = metal.RenderProbes(s, source); err != nil {
+		return fmt.Errorf("%s: %w", specPath, err)
 	}
 	return spec.Write(out, files)
 }

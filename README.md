@@ -33,10 +33,11 @@ Experimental. There is no release.
 
 | Part | Folder | What it is |
 | --- | --- | --- |
-| Tasks and scripts | [`mise.toml`](mise.toml), [`scripts/`](scripts) | `mise run lab:up` and the other tasks. They call `scripts/lab.sh`, which runs the scenario of metal. `scripts/tool.sh` has the functions of the lab tool: the machines, the network, the kind cluster and the checks of the workstation. |
+| Tasks and scripts | [`mise.toml`](mise.toml), [`scripts/`](scripts) | `mise run lab:up` and the other tasks. They call `scripts/lab.sh`, which runs the scenario of metal. `scripts/tool.sh` and `scripts/net.sh` are the shell part of the lab tool. `pk-lab` has them inside. |
 | Lab file | [`lab.yaml`](lab.yaml) | The size of the lab and the shape of the machines. The Go package at the root has the same file for the tests of other repositories. |
-| `pk-lab` | [`cmd/pk-lab/`](cmd/pk-lab) | The command that serves the simulated BMCs. |
-| Lab tool packages | [`spec/`](spec), [`reach/`](reach) | The machines of a lab and their identities, the fleet file, and the checks of the network. They know no operator. |
+| `pk-lab` | [`cmd/pk-lab/`](cmd/pk-lab) | The lab tool. It makes a lab from a lab file (`doctor`, `render`, `up`, `status`, `collect`, `down`, `reset`), and it serves the simulated BMCs (`sim`). A scenario uses only this program and the inventory that it writes. |
+| Lab tool packages | [`spec/`](spec), [`reach/`](reach) | The machines of a lab and their identities, the fleet file, the inventory, and the checks of the network. They know no operator. |
+| Example scenario | [`scenarios/example/`](scenarios/example) | A lab with no operator: two machines and a kind cluster. `mise run lab:example` runs it. It shows how a scenario uses `pk-lab`. |
 | Metal scenario | [`scenarios/metal/`](scenarios/metal) | What is only for the operator of metal: the lab file type, the manifests, the ledger, the list of the endpoints that Talos needs, and the script `lab.sh` with the operator and its rounds. |
 | Simulator | [`sim/`](sim), [`sim/fleet/`](sim/fleet) | A Redfish service for each machine, with the behavior of three BMC models. |
 | Machine drivers | [`machine/`](machine) | The QEMU machine or the Talos container behind a simulated BMC. |

@@ -4,3 +4,5 @@ machines:
   - { name: left, role: storage, memoryMiB: 2048, cpus: 2 }
   - { name: middle, memoryMiB: 1024, cpus: 1 }
   - { name: right, role: compute, memoryMiB: 4096, cpus: 4, personality: supermicro-x12 }
+kindCluster:
+  config: kind.yaml

@@ -17,6 +17,7 @@ The Go module is at the repository root. Run tasks from there.
 | `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, govulncheck. |
 | `mise run build` | Before `mise run lab:render` or `mise run sim:demo`. It builds `bin/pk-lab`, and `bin/pk-metal` from the metal tree. |
 | `mise run lab:render` | After a change to `lab.yaml`, `spec/`, `scenarios/metal/` or `scripts/tool.sh`. It writes `.lab/generated` and starts nothing. |
+| `mise run lab:example` | After a change to `cmd/pk-lab`, `scripts/tool.sh`, `scripts/net.sh` or `scenarios/example`. It runs the lab tool with no operator: it needs QEMU, Docker and root for the network. The job `tool` of the workflow `lab-e2e` runs it too. |
 | `mise run sim:demo` | After a change to the simulator or to `pk-lab sim`. |
 | `mise run docs:check` | After a change to a page. It also runs `docs:lint`. |
 
@@ -36,6 +37,8 @@ catches it.
 | A script uses the metal tree only through `scripts/metal.sh dir`, and runs Go there with `go -C <tree>`. | A fixed path works only on one workstation. A `cd` into the tree makes mise refuse its `mise.toml`. | `mise run build` and `mise run lab:render` in CI. |
 | The files that the render of the metal scenario writes (`scenarios/metal`) are valid for the metal commit in `metal.ref`. Change `metal.ref` and the render code together when an API type of metal changes. | The operator refuses the manifests of the lab. | The workflow `lab-e2e`. |
 | The lab tool does not know a scenario. A package outside `scenarios/` imports no package below it. What is only for the operator of metal (a manifest, a Talos value, a word of pk-metal) goes into `scenarios/metal`. For shell code, that is `scenarios/metal/lab.sh`, not `scripts/tool.sh`. | The tool cannot run a scenario of a different component. | `TestTheToolImportsNoScenario` (`go test .`). |
+| A scenario uses the lab tool only through the program `pk-lab` and the files of the lab directory (`generated/inventory.yaml`). The shell part of the lab tool (`scripts/tool.sh`, `scripts/net.sh`, `scripts/distro.sh`) is inside the program. A new file of the shell part gets a name in `scripts/embed.go`. | A scenario of a different repository has no `scripts/` folder of the lab. It has only the program. | `TestAScenarioRunsNoScriptOfTheTool` (`go test .`), and the job `tool` of the workflow `lab-e2e`. |
+| All state of one lab is in its lab directory (`--dir`, `PK_LAB_DIR`). A path in a rendered file comes from the lab directory, not from the folder where the command runs. | Two labs with two directories used the same disks. | `TestRenderWritesTheLabDirectory` (`go test ./cmd/pk-lab`). |
 
 <!-- kit:begin agents -->
 ## The common files

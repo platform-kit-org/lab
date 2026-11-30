@@ -26,7 +26,7 @@ It uses the same tasks as you do. [](lab:wait) does the approval, through the sa
   <dt>Runner</dt>
   <dd>`ubuntu-latest`, with KVM.</dd>
   <dt>Default run</dt>
-  <dd>The job `lab` only: three machines, one of them a simulated Supermicro X12.</dd>
+  <dd>The job `lab`: three machines, one of them a simulated Supermicro X12. And the job `tool`: the lab tool with the [example scenario](lab:page/write-a-scenario#the-example-scenario), which has no operator.</dd>
   <dt>Inputs</dt>
   <dd>Seven for the rounds, all `false` by default, and `metal-ref`.</dd>
   <dt>On failure</dt>
@@ -38,6 +38,7 @@ It uses the same tasks as you do. [](lab:wait) does the approval, through the sa
 | Round | Push to `claude/**` | Every night | By hand |
 | --- | --- | --- | --- |
 | Install and release (job `lab`) | Yes | Yes | Yes |
+| The example scenario (job `tool`) | Yes | Yes | Yes |
 | `day2` | No | Yes | With its input |
 | `observe` | No | Yes | With its input |
 | `upgrade` | No | Yes | With its input |
@@ -101,12 +102,15 @@ The input `huawei` changes the fleet, not the rounds. Thus the nightly run does 
 | Job | Size | Environment | Time limit |
 | --- | --- | --- | --- |
 | `lab` | `1cp+2w` (default) | `PK_LAB_RELEASE_TIMEOUT=600` | 75 minutes. 85 with `observe`, 135 with `day2`, 145 with both and at night. |
+| `tool` | Two machines, no operator | None | 20 minutes |
 | `pivot` | `1cp+0w` and `1cp+0w` | `PK_LAB_NODES`, `PK_LAB_WORKLOAD` | 90 minutes |
 | `backup-restore` | `1cp+0w` | `PK_LAB_NODES` | 90 minutes |
 | `scale` | `3cp+2w` | `PK_LAB_NODES`, a spec with 2560 MiB for each control plane | 150 minutes |
 | `upgrade` | `1cp+1w` | `PK_LAB_TALOS=v1.14.5`, `PK_LAB_ROLLOUT_TIMEOUT=3000` | 120 minutes |
 
 All jobs set `PK_LAB_MIN_FREE_GIB=10` and `PK_LAB_WAIT_TIMEOUT=2400`.
+The job `tool` runs [](lab:example). It does not run when a different repository calls the workflow.
+On failure, it uploads the directory `.lab-example/diagnostics` as the artifact `tool-diagnostics`.
 A hosted runner has 4 cores and 16 GB of memory. The workflow restores the Go caches. Then the `lab:up` step takes about three minutes, and the approval and the three installs take about four minutes more.
 
 ## Start a run by hand

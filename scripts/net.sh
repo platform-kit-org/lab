@@ -6,15 +6,16 @@
 #                                ├── host routing ── pkbr0 10.77.0.1/24 ── taps ── VMs
 #   uplink (NAT egress) ─────────┘
 #
-# The taps belong to the invoking user, so QEMU runs without root and this is the
-# only file in the lab that calls sudo. Everything it creates is marked (an
+# pk-lab has this file inside and runs it (pk-lab up, down, status). The taps
+# belong to the invoking user, so QEMU runs without root and this is the only
+# file in the lab that calls sudo. Everything it creates is marked (an
 # interface alias, a rule comment) and `down` removes marked things only: a
 # bridge or a rule somebody else made under the same name is left alone and
 # reported instead.
 #
 # What it changes on the workstation, as root:
 #   - a bridge (pkbr0 with 10.77.0.1/24) and one tap per machine;
-#   - iptables rules, each with the comment pk-metal-lab: ACCEPT for traffic
+#   - iptables rules, each with the comment pk-lab: ACCEPT for traffic
 #     from and to the bridge (DOCKER-USER, or FORWARD without Docker), ACCEPT
 #     for input to 10.77.0.1 from the bridge and from Docker's bridges, and a
 #     MASQUERADE for the lab subnet;
@@ -25,8 +26,11 @@ set -euo pipefail
 # shellcheck source=scripts/distro.sh
 source "$(dirname "$0")/distro.sh"
 
-# The path from the repository root, where a fix line is typed.
-SCRIPT=scripts/net.sh
+SCRIPT=net.sh
+# How a message names a command to run next (PK_LAB_HINT of tool.sh), and the
+# command that shows the state of the network.
+HINT=${PK_LAB_HINT:-pk-lab }
+STATUS_CMD=${PK_LAB_STATUS_CMD:-pk-lab status}
 HELP="usage: $SCRIPT up [tap...] | down | status [tap...]
 
   up      create the bridge, the named taps and the firewall rules (idempotent)
@@ -41,8 +45,11 @@ SUBNET=10.77.0.0/24
 TAP_USER=${SUDO_USER:-$(id -un)}
 
 # The mark on everything this script creates: the alias of an interface, the
-# comment of a firewall rule. `down` trusts nothing else.
-MARK=pk-metal-lab
+# comment of a firewall rule. `down` trusts nothing else. OLD_MARK is the mark
+# of the versions before the lab was a tool of its own: what a lab of such a
+# version left on the workstation is still the lab's, and down removes it.
+MARK=pk-lab
+OLD_MARK=pk-metal-lab
 
 usage() { echo "$HELP" >&2; }
 
@@ -73,15 +80,16 @@ preflight() {
   if (( EUID != 0 )); then
     need sudo "Run this script as root, or install sudo."
     sudo -v || die "sudo refused. The lab network needs root for ip and iptables;
-  run it from a terminal where sudo can ask, or as root: sudo $SCRIPT $*"
+  run the command from a terminal where sudo can ask, or as root"
   fi
 }
 
 link_exists() { ip link show dev "$1" >/dev/null 2>&1; }
 
 link_is_ours() {
-  local dev=$1
-  [[ $(cat "/sys/class/net/$dev/ifalias" 2>/dev/null) == "$MARK" ]]
+  local dev=$1 alias
+  alias=$(cat "/sys/class/net/$dev/ifalias" 2>/dev/null) || return 1
+  [[ $alias == "$MARK" || $alias == "$OLD_MARK" ]]
 }
 
 # The filter chain forwarded packets are accepted in. Docker sets the FORWARD
@@ -126,10 +134,15 @@ retired_rules() {
   echo "filter INPUT -d ${address%/*}/32 -j ACCEPT"
 }
 
+rule_present_marked() {
+  local mark=$1 table=$2 chain=$3
+  shift 3
+  as_root iptables -w -t "$table" -C "$chain" "$@" -m comment --comment "$mark" 2>/dev/null
+}
+
+# A rule with the old mark counts: up does not add it a second time.
 rule_present() {
-  local table=$1 chain=$2
-  shift 2
-  as_root iptables -w -t "$table" -C "$chain" "$@" -m comment --comment "$MARK" 2>/dev/null
+  rule_present_marked "$MARK" "$@" || rule_present_marked "$OLD_MARK" "$@"
 }
 
 add_rule() {
@@ -144,9 +157,12 @@ add_rule() {
 delete_rule() {
   local table=$1 chain=$2
   shift 2
+  local mark
   # A rule added twice by hand would survive a single -D, hence the loop.
-  while rule_present "$table" "$chain" "$@"; do
-    as_root iptables -w -t "$table" -D "$chain" "$@" -m comment --comment "$MARK"
+  for mark in "$MARK" "$OLD_MARK"; do
+    while rule_present_marked "$mark" "$table" "$chain" "$@"; do
+      as_root iptables -w -t "$table" -D "$chain" "$@" -m comment --comment "$mark"
+    done
   done
 }
 
@@ -208,7 +224,7 @@ up_firewalld() {
       as_root firewall-cmd --quiet --zone=trusted --add-interface="$bridge"
       ;;
     *) die "firewalld has $bridge in the zone $zone, which drops the lab's traffic.
-  Move it: sudo firewall-cmd --zone=trusted --change-interface=$bridge, then rerun: mise run lab:up" ;;
+  Move it: sudo firewall-cmd --zone=trusted --change-interface=$bridge, then rerun: ${HINT}up" ;;
   esac
 }
 
@@ -294,7 +310,7 @@ up() {
   # unusable (a rule removed by a firewall manager, an address that did not
   # stick). Checking the result is cheaper than debugging a VM without network.
   status "$bridge" "$address" "$@" >/dev/null \
-    || die "the lab network is not in the state up just asked for. See: $SCRIPT status $*"
+    || die "the lab network is not in the state up just asked for. See: $STATUS_CMD"
   echo "lab network up: $bridge ${address} (${#} taps, owner $user)" >&2
 }
 
@@ -385,7 +401,7 @@ status() {
   fi
   while read -r family table rule_chain hook; do
     [[ -n $rule_chain ]] || continue
-    echo "firewall nftables $family $table $rule_chain drops $hook traffic by policy and does not mention $bridge (see $SCRIPT up)"
+    echo "firewall nftables $family $table $rule_chain drops $hook traffic by policy and does not mention $bridge (see the warning of ${HINT}up)"
   done < <(foreign_drop_chains "$bridge")
   return "$missing"
 }
@@ -405,7 +421,7 @@ main() {
     status)
       preflight status "$@"
       status "$BRIDGE" "$ADDRESS" "$@" \
-        || die "the lab network is not (completely) up. Bring it up: mise run lab:up"
+        || die "the lab network is not (completely) up. Bring it up: ${HINT}up"
       ;;
     -h | --help | help)
       usage

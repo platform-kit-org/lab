@@ -1,14 +1,12 @@
-# Generated from lab.yaml. Do not edit: change the spec and run mise run lab:up.
+# Generated from lab.yaml. Do not edit: change the lab file and render again.
 #
-# The machines of the virtual lab, as `pk-lab sim fleet --config` serves them:
+# The machines of the lab, as `pk-lab sim fleet --config` serves them:
 # one simulated BMC per entry, each driving one QEMU machine. All values are
 # synthetic and derived from the machine's index: the MACs are locally
 # administered, the addresses are the lab bridge's, and the credentials open
 # nothing but a simulator.
-#
-# Relative paths are relative to the repository root.
-stateDir: .lab/state # per machine: disk, UEFI variables, console log
-mediaCache: .lab/cache # downloaded installer images, kept across lab:down
+stateDir: ".lab/state" # per machine: disk, UEFI variables, console log
+mediaCache: ".lab/cache" # downloaded installer images, kept when the lab stops
 machines:
   - name: node-1 # controlplane
     listen: 10.77.0.1:8441

@@ -23,7 +23,8 @@ Use the lab to learn the operator, to try a change of the operator, and to test 
 | --- | --- | --- |
 | The lab tasks | `mise run lab:up` and the other tasks. They call the script `scripts/lab.sh`, which runs the scenario of metal. | [](lab:page/tasks) |
 | The lab file | `lab.yaml`: the size of the lab and the shape of the machines. | [](lab:page/lab-yaml) |
-| `pk-lab` | The command that serves the simulated BMCs. | [](lab:page/pk-lab) |
+| `pk-lab` | The lab tool. It makes a lab from a lab file: the network, the kind cluster, the machines and their simulated BMCs. | [](lab:page/pk-lab) |
+| The example scenario | `scenarios/example`: a lab with no operator. It shows how a scenario uses `pk-lab`. | [](lab:page/write-a-scenario) |
 | The simulator | The Go packages `sim` and `sim/fleet`: a Redfish service for each machine, with the behavior of three BMC models. | [](lab:page/simulated-bmc) |
 | The machine drivers | The Go packages `machine/qemu` and `machine/docker`: the virtual machine or the container behind a BMC. | [](lab:page/simulated-bmc#fleet-file) |
 | The conformance checks | The Go package `bmctest`: the checks that a BMC client must pass on each simulated model. | [`bmctest.go`](/repo/bmctest/bmctest.go) |
@@ -77,5 +78,6 @@ The tutorial [](tut:lab-first-cluster) goes through this round step by step.
 
 - To prepare the workstation: [](lab:page/prerequisites).
 - To see what runs where: [](lab:page/index).
+- To put a different component on the lab: [](lab:page/write-a-scenario).
 - To change the size of the lab: [](lab:page/lab-yaml).
 - To run the lab in a workflow: [](lab:page/lab-e2e).

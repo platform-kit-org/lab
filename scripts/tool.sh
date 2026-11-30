@@ -1,11 +1,14 @@
-# shellcheck shell=bash
-# The tool part of the virtual lab, sourced by the script of a scenario, never
-# run: the machines (a fleet of simulated BMCs, each driving a QEMU machine),
-# the lab network, a kind cluster on that network, and the checks of the
-# workstation. It knows nothing about what a scenario runs on the machines.
+#!/usr/bin/env bash
+# The shell part of the lab tool. pk-lab has this file inside, writes it to a
+# temporary folder and runs it; a person does not run it. It does the work of
+# the commands of pk-lab that change the workstation: the lab network
+# (net.sh), a kind cluster on that network, the fleet of simulated BMCs with a
+# QEMU machine behind each, and the checks of the workstation.
 #
-# A scenario gives the files: the fleet file and the tap list (the package
-# spec renders them) and the kind cluster definition.
+# It knows nothing about what a scenario runs on the machines. It reads the
+# files that pk-lab render writes into the lab directory: the fleet file and
+# the tap list.
+set -euo pipefail
 
 # The tools below (realpath -m, /proc, ip) are those of Linux. Without this,
 # macOS stops at the first realpath with no word on why.
@@ -14,23 +17,28 @@
   exit 1
 }
 
-# The repository of the lab tool.
-ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-# The Go part of the lab, as mise run build puts it into bin/.
-PK_LAB=$ROOT/bin/pk-lab
+# The folder of this file, net.sh and distro.sh.
+TOOL_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+# The folder that the lab runs in. A relative path in the fleet file is
+# relative to it, and the fleet process starts there.
+WORK=$PWD
+# The program that runs this script. The fleet is the same program.
+PK_LAB=${PK_LAB:?this script is a part of pk-lab: run pk-lab}
 # shellcheck source=scripts/distro.sh
-source "$ROOT/scripts/distro.sh"
-LAB_DIR=$(realpath -m "${PK_LAB_DIR:-$ROOT/.lab}")
-# shellcheck disable=SC2034 # the scenario gives it to its render
-ACCEL=${PK_LAB_ACCEL:-}
-# Everything rendered from the spec. Generated, never edited, never committed.
+source "$TOOL_DIR/distro.sh"
+# The lab directory, as an absolute path.
+LAB_DIR=${PK_LAB_DIR:?this script is a part of pk-lab: run pk-lab}
+# Everything rendered from the lab file. Generated, never edited.
 GEN=$LAB_DIR/generated
-# shellcheck disable=SC2034 # the scenario gives it to fleet_up, collect and reset
 FLEET=$GEN/fleet.yaml
-# shellcheck disable=SC2034 # the scenario gives it to doctor_disk
-MIN_FREE_GIB=${PK_LAB_MIN_FREE_GIB:-15}
+# How a message names a command to run next. A scenario that has tasks of the
+# same names around pk-lab sets PK_LAB_HINT, for example to "mise run lab:".
+HINT=${PK_LAB_HINT:-pk-lab }
+export PK_LAB_HINT=$HINT
+# The command that shows the state of the lab, for the messages of net.sh.
+export PK_LAB_STATUS_CMD="$PK_LAB status --dir $LAB_DIR"
 
-# Every kubectl and kind call talks to the lab's own kubeconfig. The person's
+# Every kind call talks to the lab's own kubeconfig. The person's
 # ~/.kube/config is never read and never written.
 export KUBECONFIG=$LAB_DIR/kubeconfig
 
@@ -42,14 +50,18 @@ die() {
 step() { echo "== $*" >&2; }
 
 # The file fleet_up leaves in the fleet's state directory. reset removes a
-# directory outside the lab directory only when it carries this mark.
-STATE_MARK=.pk-metal-lab-state
+# directory outside the lab directory only when it carries this mark. A lab
+# that an older version started has the mark of that version.
+STATE_MARK=.pk-lab-state
+OLD_STATE_MARK=.pk-metal-lab-state
+
+state_dir_marked() { [[ -f $1/$STATE_MARK || -f $1/$OLD_STATE_MARK ]]; }
 
 # ---------------------------------------------------------------- fleet file
 
 fleet_query() {
   local fleet=$1 expression=$2
-  [[ -r $fleet ]] || die "$fleet is not readable. Render the lab: mise run lab:render"
+  [[ -r $fleet ]] || die "$fleet is not readable. Render the lab: ${HINT}render"
   yq -r "$expression" "$fleet"
 }
 
@@ -58,12 +70,12 @@ fleet_query() {
 fleet_listens() { fleet_query "$1" '.machines[].listen'; }
 
 # The directory the fleet keeps disks and firmware state in. Relative paths in
-# the fleet file are relative to the repository root, which is where `fleet`
-# starts the process.
+# the fleet file are relative to the folder that the lab runs in, which is
+# where `fleet` starts the process.
 fleet_state_dir() {
   local root=$1 fleet=$2 dir
   dir=$(fleet_query "$fleet" '.stateDir')
-  [[ -n $dir && $dir != null ]] || die "$fleet has no stateDir. Render the lab again: mise run lab:render"
+  [[ -n $dir && $dir != null ]] || die "$fleet has no stateDir. Render the lab again: ${HINT}render"
   case "$dir" in
     /*) echo "$dir" ;;
     *) echo "$root/$dir" ;;
@@ -175,7 +187,7 @@ firmware_fix() {
 }
 
 # The lab is built on Docker Engine on the host itself: kind's node sits on a
-# host bridge the lab network routes to, and scripts/net.sh puts its forwarding
+# host bridge the lab network routes to, and net.sh puts its forwarding
 # rules into Docker's DOCKER-USER chain. Podman (also behind the podman-docker
 # shim, where `docker` is podman) and Docker Desktop (the engine runs in a VM)
 # answer `docker info` as well, but neither gives that.
@@ -222,8 +234,6 @@ firewalld_active() { have systemctl && systemctl is-active --quiet firewalld 2>/
 
 nftables_service_active() { have systemctl && systemctl is-active --quiet nftables 2>/dev/null; }
 
-cgroup_v2() { [[ -f /sys/fs/cgroup/cgroup.controllers ]]; }
-
 enough_memory() {
   local need_mib=$1 available_kib
   available_kib=$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)
@@ -244,8 +254,7 @@ enough_disk() {
 
 # ---------------------------------------------------------------- doctor, in parts
 
-# The number of checks that failed. Each part below adds to it. A scenario
-# puts its own checks between the parts, and adds to it with doctor_miss.
+# The number of checks that failed. Each part below adds to it.
 DOCTOR_MISSES=0
 
 doctor_miss() { DOCTOR_MISSES=$((DOCTOR_MISSES + 1)); }
@@ -260,8 +269,8 @@ doctor_tools() {
   check "curl" "$(install_hint curl curl)" have curl || doctor_miss
 }
 
-# Docker, as the lab network and kind need it. It fails when the daemon does
-# not answer: then a scenario has no use for a check that asks Docker.
+# Docker, as kind and the lab network need it. It fails when the daemon does
+# not answer.
 doctor_docker() {
   if ! check "docker daemon answers" \
     "install Docker Engine (https://docs.docker.com/engine/install/), start it (sudo systemctl enable --now docker), and add yourself to its group: sudo usermod -aG docker \$USER, then log in again. Membership of the docker group is as good as root on this host; on a shared machine, decide that on purpose" \
@@ -270,13 +279,13 @@ doctor_docker() {
     return 1
   fi
   check "docker is Docker Engine on this host (not podman, not Docker Desktop)" \
-    "the lab needs Docker Engine: kind's node must sit on a host bridge, and scripts/net.sh uses Docker's DOCKER-USER chain. Podman and the podman-docker shim are not supported (on RHEL: sudo dnf remove podman-docker, then install Docker Engine from https://docs.docker.com/engine/install/rhel/); Docker Desktop runs the engine in a VM the lab bridge cannot reach" \
+    "the lab needs Docker Engine: kind's node must sit on a host bridge, and the lab network uses Docker's DOCKER-USER chain. Podman and the podman-docker shim are not supported (on RHEL: sudo dnf remove podman-docker, then install Docker Engine from https://docs.docker.com/engine/install/rhel/); Docker Desktop runs the engine in a VM the lab bridge cannot reach" \
     docker_is_engine || doctor_miss
   check "docker runs as root (rootless Docker is not supported)" \
     "the lab's network expects the kind node on a host bridge and Docker's rules in the host firewall; rootless Docker gives neither. Use the system Docker Engine: unset DOCKER_HOST, or docker context use default" \
     docker_is_rootful || doctor_miss
   # The machines' traffic is routed through the workstation. Docker Engine
-  # turns IPv4 forwarding on when it starts; scripts/net.sh does not.
+  # turns IPv4 forwarding on when it starts; net.sh does not.
   check "IPv4 forwarding is on (Docker Engine turns it on)" \
     "restart Docker: sudo systemctl restart docker. Do not set \"ip-forward\": false in /etc/docker/daemon.json" \
     ip_forward_on || doctor_miss
@@ -285,7 +294,7 @@ doctor_docker() {
 doctor_kind() {
   local kind_config=$1
   check "kind cluster definition $kind_config" \
-    "point PK_LAB_KIND_CONFIG at a kind config file, or unset it to use kind.yaml" \
+    "the lab file names this file as kindCluster.config, and it is not readable" \
     test -r "$kind_config" || doctor_miss
 }
 
@@ -307,7 +316,7 @@ doctor_machines() {
   check "UEFI firmware for $arch machines" "$(firmware_fix "$arch")" firmware_present "$arch" || doctor_miss
 }
 
-# What scripts/net.sh needs.
+# What net.sh needs.
 doctor_network() {
   check "ip and iptables" "$(install_hint "iproute2 iptables" "iproute iptables-nft")" \
     net_tools_present || doctor_miss
@@ -318,12 +327,12 @@ doctor_network() {
     sudo_usable || doctor_miss
   if firewalld_active; then
     # firewalld (RHEL, Fedora) keeps its own nftables table, and its reject
-    # there wins over the ACCEPT rules scripts/net.sh adds through iptables.
-    check "firewall-cmd (firewalld is active; scripts/net.sh puts pkbr0 into its trusted zone)" \
+    # there wins over the ACCEPT rules net.sh adds through iptables.
+    check "firewall-cmd (firewalld is active; the lab network puts pkbr0 into its trusted zone)" \
       "$(install_hint firewalld firewalld)" have firewall-cmd || doctor_miss
   fi
   if nftables_service_active; then
-    note "nftables.service is active. scripts/net.sh up warns if its ruleset drops input or forwarded traffic on pkbr0 by policy."
+    note "nftables.service is active. ${HINT}up warns if its ruleset drops input or forwarded traffic on pkbr0 by policy."
   fi
 }
 
@@ -347,13 +356,80 @@ doctor_result() {
   echo "the workstation has what the lab needs" >&2
 }
 
+# The checks of the workstation for one lab: machines of an architecture under
+# an accelerator, their memory together, and a kind cluster or none. pk-lab
+# reads these values from the lab file. source is the name of the file that a
+# person edits. With count=1, the number of failed checks goes to stdout and
+# the status is 0: a scenario adds its own checks and gives the verdict. The
+# last argument is the number of checks that failed before this script ran.
+doctor() {
+  local arch=$1 accel=$2 source=$3 memory_mib=$4 machines=$5 min_free_gib=$6 kind_config=$7 count=$8
+  local need_mib room_mib
+  # pk-lab counted a lab file that is not valid.
+  DOCTOR_MISSES=$9
+  if [[ -n $kind_config ]]; then
+    doctor_tools yq kind
+    doctor_docker || true
+    doctor_kind "$kind_config"
+    # Room for the kind node and the fleet process.
+    room_mib=3072
+  else
+    doctor_tools yq
+    # Docker Engine turns IPv4 forwarding on. Without Docker, nothing does.
+    check "IPv4 forwarding is on (the machines' traffic goes through the workstation)" \
+      "sudo sysctl -w net.ipv4.ip_forward=1" \
+      ip_forward_on || doctor_miss
+    # Room for the fleet process.
+    room_mib=512
+  fi
+  doctor_machines "$arch" "$accel" "$source"
+  doctor_network
+  if proxy_in_use; then
+    doctor_no_proxy
+  fi
+  if (( machines > 0 )); then
+    need_mib=$((memory_mib + room_mib))
+    check "$need_mib MiB of available memory for $machines machines" \
+      "close something, give the machines less memory in $source (memoryMiB), or run fewer machines" \
+      enough_memory "$need_mib" || doctor_miss
+  fi
+  doctor_disk "$LAB_DIR" "$min_free_gib"
+  if (( count )); then
+    echo "$DOCTOR_MISSES"
+  else
+    doctor_result
+  fi
+}
+
+# ---------------------------------------------------------------- render guard
+
+# A running lab is not resized or given other machines: the fleet reads its
+# file once, at the start, and collect and reset go by the files rendered for
+# the lab that runs. So when the fleet runs, a new render must give the
+# machines that the fleet was started with. pk-lab asks this before it writes
+# a file. Other changes of a scenario (versions, patches) are not in the
+# fleet file.
+render_guard() {
+  local lab_dir=$1 new_fleet=$2 source=$3
+  fleet_running "$lab_dir" || return 0
+  # A fleet started some other way has no copy to compare with.
+  [[ -e $lab_dir/fleet.running.yaml ]] || return 0
+  # Only the machines count. A header or a comment that a newer pk-lab writes
+  # in a different way does not make other machines.
+  [[ $(fleet_query "$new_fleet" '.machines') == "$(fleet_query "$lab_dir/fleet.running.yaml" '.machines')" ]] \
+    || die "the lab runs other machines than $source describes now.
+  Take it down first, then bring it up with the new machines:
+    ${HINT}down && ${HINT}reset && ${HINT}up"
+}
+
 # ---------------------------------------------------------------- up, in parts
 
 network_up() {
-  local root=$1 gen=$2 taps
+  local gen=$1 taps
   step "lab network"
+  [[ -r $gen/taps ]] || die "$gen/taps is not readable. Render the lab: ${HINT}render"
   mapfile -t taps <"$gen/taps"
-  "$root/scripts/net.sh" up "${taps[@]}"
+  bash "$TOOL_DIR/net.sh" up "${taps[@]}"
 }
 
 # The host addresses the kind config publishes ports on, other than "all".
@@ -372,7 +448,7 @@ cluster_listen_guard() {
   while read -r address; do
     [[ -n $address ]] || continue
     ip -o addr show | grep -qF " $address/" || die "$kind_config publishes a port on $address, and no interface has that address.
-  The lab network gives it to the bridge; bring that up first: mise run lab:up (or: scripts/net.sh up)"
+  The lab network gives it to the bridge; bring that up first: ${HINT}up"
   done < <(kind_listen_addresses "$kind_config")
 }
 
@@ -386,26 +462,27 @@ cluster_up() {
     node=$cluster-control-plane
     if [[ $(docker inspect --format '{{.State.Running}}' "$node" 2>/dev/null) == false ]]; then
       echo "  its node container $node is stopped, starting it" >&2
-      docker start "$node" >&2 || die "docker could not start $node. Its message above says why; start over with: mise run lab:down && mise run lab:up"
+      docker start "$node" >&2 || die "docker could not start $node. Its message above says why; start over with: ${HINT}down && ${HINT}up"
     fi
     kind export kubeconfig --name "$cluster" --kubeconfig "$lab_dir/kubeconfig" >&2
   else
     kind create cluster --name "$cluster" --config "$kind_config" --kubeconfig "$lab_dir/kubeconfig" --wait 180s >&2 \
       || die "kind could not create the cluster. Its own message above says why; a leftover
-  from an earlier run is removed with: mise run lab:down"
+  from an earlier run is removed with: ${HINT}down"
   fi
   chmod 600 "$lab_dir/kubeconfig"
 }
 
-# Succeeds when the pid file names a live fleet process started from this
-# repository. The command line is compared, not just the pid: a pid file outlives
-# its process, and the number may belong to something else by now.
+# Succeeds when the pid file names a live fleet process of this lab directory.
+# The command line is compared, not just the pid: a pid file outlives its
+# process, and the number may belong to something else by now. The fleet file
+# of the lab directory is in the command line, whatever path pk-lab ran from.
 fleet_running() {
   local lab_dir=$1 pid
   [[ -s $lab_dir/fleet.pid ]] || return 1
   pid=$(<"$lab_dir/fleet.pid")
   [[ $pid =~ ^[0-9]+$ && -r /proc/$pid/cmdline ]] || return 1
-  [[ $(tr '\0' ' ' <"/proc/$pid/cmdline") == "$PK_LAB sim fleet "* ]]
+  [[ $(tr '\0' ' ' <"/proc/$pid/cmdline") == *" sim fleet --config $lab_dir/generated/fleet.yaml "* ]]
 }
 
 # Marks the fleet's state directory as the lab's, for reset. Only a directory
@@ -414,11 +491,11 @@ fleet_running() {
 # refuses it.
 mark_state_dir() {
   local dir=$1
-  if [[ ! -e $dir/$STATE_MARK && -d $dir && -n $(ls -A "$dir") ]]; then
+  if ! state_dir_marked "$dir" && [[ -d $dir && -n $(ls -A "$dir") ]]; then
     return 0
   fi
   mkdir -p "$dir"
-  echo "The virtual lab's machine disks (stateDir of the rendered fleet). mise run lab:reset removes this directory." \
+  echo "The virtual lab's machine disks (stateDir of the rendered fleet). ${HINT}reset removes this directory." \
     >"$dir/$STATE_MARK"
 }
 
@@ -426,7 +503,6 @@ fleet_up() {
   local root=$1 lab_dir=$2 fleet=$3
   local listen deadline pid
   step "simulated fleet"
-  [[ -x $PK_LAB ]] || die "$PK_LAB is missing. Build it: mise run build"
   mkdir -p "$lab_dir"
   mark_state_dir "$(fleet_state_dir "$root" "$fleet")"
   if fleet_running "$lab_dir"; then
@@ -435,7 +511,8 @@ fleet_up() {
     # What the fleet was started with, for rerender_guard.
     cp "$fleet" "$lab_dir/fleet.running.yaml"
     # Its own session, so it outlives this script and the terminal; started in
-    # the repository root, which the relative paths in the fleet file refer to.
+    # the folder that the lab runs in, which the relative paths in the fleet
+    # file refer to.
     (
       cd "$root" || exit
       setsid nohup "$PK_LAB" sim fleet --config "$fleet" >>"$lab_dir/fleet.log" 2>&1 </dev/null &
@@ -456,7 +533,7 @@ fleet_up() {
 $(tail -n 20 "$lab_dir/fleet.log" 2>/dev/null)
   Full log: $lab_dir/fleet.log"
       (( SECONDS < deadline )) || die "the BMC at https://$listen/redfish/v1 does not answer after 60s.
-  Is the lab network up (scripts/net.sh status)? Log: $lab_dir/fleet.log"
+  Is the lab network up ($PK_LAB_STATUS_CMD)? Log: $lab_dir/fleet.log"
       sleep 1
     done
     echo "  BMC https://$listen answers" >&2
@@ -496,7 +573,7 @@ collect_lab() {
   local state_dir log taps=()
   # net.sh status checks only the taps it is given.
   mapfile -t taps <"$(dirname "$fleet")/taps" || true
-  "$root/scripts/net.sh" status "${taps[@]}" >"$out/network.txt" 2>&1 || true
+  bash "$TOOL_DIR/net.sh" status "${taps[@]}" >"$out/network.txt" 2>&1 || true
   cp "$lab_dir/fleet.log" "$out/" 2>/dev/null || true
   state_dir=$(fleet_state_dir "$root" "$fleet")
   if [[ -d $state_dir ]]; then
@@ -515,12 +592,12 @@ kind_down() {
 }
 
 network_down() {
-  local root=$1
-  "$root/scripts/net.sh" down
+  bash "$TOOL_DIR/net.sh" down
 }
 
 # Succeeds when a directory may be removed as the fleet's state: it is not the
-# file system root, the home directory, the repository or a directory above it,
+# file system root, the home directory, the folder that the lab runs in or a
+# directory above it,
 # and it is either inside the lab directory or carries the mark fleet_up
 # leaves. The path comes out of a file somebody edits; `stateDir: .` or
 # `stateDir: metal` must not take the source tree with it.
@@ -543,7 +620,7 @@ state_dir_removable() {
       esac
       ;;
   esac
-  [[ -f $dir/$STATE_MARK ]]
+  state_dir_marked "$dir"
 }
 
 # Removes the disks and the firmware state of the machines. It refuses while
@@ -552,7 +629,7 @@ state_wipe() {
   local root=$1 lab_dir=$2 fleet=$3
   local state_dir
   fleet_running "$lab_dir" \
-    && die "the fleet is running and has the disks open. Take the lab down first: mise run lab:down"
+    && die "the fleet is running and has the disks open. Take the lab down first: ${HINT}down"
   state_dir=$(fleet_state_dir "$root" "$fleet")
   if [[ ! -e $state_dir ]]; then
     echo "nothing to wipe: $state_dir does not exist" >&2
@@ -560,8 +637,85 @@ state_wipe() {
   fi
   state_dir_removable "$state_dir" "$root" "$lab_dir" \
     || die "stateDir in $fleet resolves to $state_dir. That is not inside $lab_dir and has no
-  $STATE_MARK file, so it may not be the lab's (or it holds the repository). Nothing was removed.
+  $STATE_MARK file, so it may not be the lab's (or it holds the folder that the lab runs in). Nothing was removed.
   Remove the directory by hand if it really holds the lab's disks."
   rm -rf "$state_dir"
-  echo "wiped $state_dir. The next lab:up installs every machine from scratch." >&2
+  echo "wiped $state_dir. The next ${HINT}up starts every machine from an empty disk." >&2
 }
+
+# ---------------------------------------------------------------- the verbs
+
+# Prints the state of the parts that this script starts, one line per part,
+# and fails when a part is missing. pk-lab adds the machines.
+status() {
+  local lab_dir=$1 gen=$2 fleet=$3 kind_name=$4
+  local taps=() listen missing=0
+  [[ -r $gen/taps ]] || die "nothing is rendered in $lab_dir. Render the lab: ${HINT}render"
+  mapfile -t taps <"$gen/taps"
+  bash "$TOOL_DIR/net.sh" status "${taps[@]}" || missing=1
+  if [[ -n $kind_name ]]; then
+    if have kind && kind get clusters 2>/dev/null | grep -qx "$kind_name"; then
+      echo "kind     $kind_name"
+    else
+      echo "kind     $kind_name MISSING"
+      missing=1
+    fi
+  fi
+  if fleet_running "$lab_dir"; then
+    echo "fleet    pid $(<"$lab_dir/fleet.pid"), log $lab_dir/fleet.log"
+  else
+    echo "fleet    MISSING"
+    missing=1
+  fi
+  while read -r listen; do
+    if curl --silent --insecure --fail --max-time 3 --output /dev/null "https://$listen/redfish/v1"; then
+      echo "bmc      https://$listen"
+    else
+      echo "bmc      https://$listen MISSING"
+      missing=1
+    fi
+  done < <(fleet_listens "$fleet")
+  return "$missing"
+}
+
+# Writes what the lab tool knows after a failed run into one directory that is
+# safe to publish: the state of the network, the log of the fleet and the logs
+# of the machines. The disks and the image cache stay out. A scenario adds its
+# own files to the same directory.
+collect() {
+  local root=$1 lab_dir=$2 fleet=$3
+  local out=$lab_dir/diagnostics
+  rm -rf "$out"
+  mkdir -p "$out"
+  step "collecting diagnostics into $out"
+  collect_lab "$root" "$lab_dir" "$fleet" "$out"
+}
+
+down() {
+  local lab_dir=$1 kind_name=$2
+  step "lab down"
+  fleet_down "$lab_dir"
+  [[ -z $kind_name ]] || kind_down "$kind_name"
+  rm -f "$lab_dir/kubeconfig"
+  network_down
+  echo "kept: the machines' disks and the image cache. Wipe the disks with: ${HINT}reset" >&2
+}
+
+main() {
+  local verb=${1:-}
+  [[ $# -gt 0 ]] && shift
+  case "$verb" in
+    doctor) doctor "$@" ;;
+    guard) render_guard "$LAB_DIR" "$1" "$2" ;;
+    network) network_up "$GEN" ;;
+    cluster) cluster_up "$LAB_DIR" "$1" "$2" ;;
+    fleet) fleet_up "$WORK" "$LAB_DIR" "$FLEET" ;;
+    status) status "$LAB_DIR" "$GEN" "$FLEET" "${1:-}" ;;
+    collect) collect "$WORK" "$LAB_DIR" "$FLEET" ;;
+    down) down "$LAB_DIR" "${1:-}" ;;
+    reset) state_wipe "$WORK" "$LAB_DIR" "$FLEET" ;;
+    *) die "$verb is not a verb of the lab tool script. Run pk-lab --help" ;;
+  esac
+}
+
+main "$@"

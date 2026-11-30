@@ -67,6 +67,10 @@ type Spec struct {
 	// tcg (an emulated CPU, several times slower). Empty is kvm where the
 	// workstation can run the machines with it, else tcg (Resolve).
 	Accel string `yaml:"accel"`
+	// KindConfig is the kind cluster definition of the operator. It is not a
+	// key of the lab file: the lab script gives it (kind.yaml, or
+	// PK_LAB_KIND_CONFIG). Empty is a lab without a kind cluster.
+	KindConfig string `yaml:"-"`
 }
 
 // Resolve fills an empty Arch and Accel from what the host offers: the

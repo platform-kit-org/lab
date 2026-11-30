@@ -11,6 +11,7 @@ import (
 	"go.yaml.in/yaml/v4"
 
 	"github.com/platform-kit-org/lab/machine/qemu"
+	"github.com/platform-kit-org/lab/reach"
 	"github.com/platform-kit-org/lab/spec"
 )
 
@@ -63,7 +64,11 @@ func (s *Spec) Lab() *spec.Lab {
 			CPUs:        shape.CPUs,
 		})
 	}
-	return &spec.Lab{Machines: machines, Arch: s.Arch, Accel: s.Accel}
+	l := &spec.Lab{Machines: machines, Arch: s.Arch, Accel: s.Accel}
+	if s.KindConfig != "" {
+		l.KindCluster = &spec.KindCluster{Config: s.KindConfig}
+	}
+	return l
 }
 
 // Plan lists the machines of Lab with their identities: the ones of the lab
@@ -77,9 +82,16 @@ func (s *Spec) Plan() []Node {
 	return nodes
 }
 
-// The files Render produces in addition to the ones of the lab tool
-// (spec.FileFleet, spec.FileTaps), relative to the output directory.
+// The files Render produces, relative to the output directory. The lab tool
+// writes its own files (spec.FileFleet, spec.FileTaps, spec.FileInventory)
+// from FileLab.
 const (
+	// FileLab is the lab file for pk-lab: the machines of the spec and the
+	// kind cluster of the operator.
+	FileLab = "pk-lab.yaml"
+	// FileProbes is the probe file for pk-lab reach: the endpoints that the
+	// operator and Talos need.
+	FileProbes   = "probes.yaml"
 	FileMachines = "manifests/10-machines.yaml"
 	FileTalos    = "manifests/20-talos.yaml"
 	FileClaims   = "manifests/30-claims.yaml"
@@ -111,9 +123,27 @@ type clusterData struct {
 	Mirrors       []mirror
 }
 
-// Render produces every file of the lab from a valid, resolved spec: the
-// files of the lab tool, and the files of the operator. source names the
-// spec in the generated headers.
+// RenderProbes produces the probe file for pk-lab reach (FileProbes): the
+// endpoints outside the workstation that the operator and Talos need. It
+// reads the Talos patches of the spec, so it fails for a patch that is not a
+// Talos document.
+func RenderProbes(s *Spec, source string) ([]byte, error) {
+	probes, err := s.Probes()
+	if err != nil {
+		return nil, err
+	}
+	raw, err := reach.Marshal(probes)
+	if err != nil {
+		return nil, err
+	}
+	return append([]byte("# Generated from "+source+". Do not edit.\n#\n"+
+		"# The endpoints outside the workstation that the operator and Talos need,\n"+
+		"# for pk-lab reach.\n"), raw...), nil
+}
+
+// Render produces the files of the scenario from a valid, resolved spec: the
+// lab file for pk-lab and the files of the operator. source names the spec in
+// the generated headers.
 func Render(s *Spec, source string) (spec.Files, error) {
 	if err := s.Validate(); err != nil {
 		return nil, err
@@ -121,10 +151,7 @@ func Render(s *Spec, source string) (spec.Files, error) {
 	if s.Arch == "" || s.Accel == "" {
 		return nil, errors.New("the spec's arch and accel are not resolved: call Resolve first")
 	}
-	files, err := spec.Render(s.Lab(), source)
-	if err != nil {
-		return nil, err
-	}
+	files := spec.Files{}
 	patches, err := renderPatches(s.Patches)
 	if err != nil {
 		return nil, err
@@ -171,6 +198,7 @@ func Render(s *Spec, source string) (spec.Files, error) {
 		Username   string
 		Password   string
 		MemoryMiB  int
+		KindConfig string
 	}
 	base := data{
 		clusterData: management,
@@ -186,6 +214,7 @@ func Render(s *Spec, source string) (spec.Files, error) {
 		Username:    spec.BMCUsername,
 		Password:    spec.BMCPassword,
 		MemoryMiB:   memory,
+		KindConfig:  s.KindConfig,
 	}
 
 	execute := func(path string, tmpl *template.Template, d data) error {
@@ -247,12 +276,31 @@ func indent(n int, s string) string {
 }
 
 var templates = map[string]*template.Template{
+	FileLab:      spec.Template(FileLab, labTemplate),
 	FileMachines: spec.Template(FileMachines, machinesTemplate),
 	FileTalos:    spec.Template(FileTalos, talosTemplate),
 	FileClaims:   spec.Template(FileClaims, claimsTemplate),
 	FileLedger:   spec.Template(FileLedger, ledgerTemplate),
 	FileEnv:      spec.Template(FileEnv, envTemplate),
 }
+
+// The lab file for pk-lab. The machines are in the order of Lab, so the lab
+// tool gives each one the identities that the manifests name.
+const labTemplate = `# Generated from {{.Source}}. Do not edit: change the spec and run mise run lab:up.
+#
+# The lab file for pk-lab: the machines that the lab tool builds for this
+# spec, and the kind cluster that runs the operator.
+machines:
+{{- range .Machines}}
+  - { name: {{.Name}}, role: {{.Role}}, personality: {{.Personality}}, memoryMiB: {{.MemoryMiB}}, cpus: {{.CPUs}} }
+{{- end}}
+arch: {{.Arch}}
+accel: {{.Accel}}
+{{- with .KindConfig}}
+kindCluster:
+  config: {{quote .}}
+{{- end}}
+`
 
 const machinesTemplate = `# Generated from {{.Source}}. Do not edit: change the spec and run mise run lab:up.
 #

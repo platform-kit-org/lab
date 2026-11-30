@@ -1,0 +1,21 @@
+# The kind cluster of the example scenario: one node. pk-lab reads the name
+# of the cluster from this file.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: pk-lab-example
+nodes:
+  - role: control-plane
+    # Pinned by digest because kind documents node images as only guaranteed
+    # to work with the kind release they were built for; this is the image of
+    # the kind version pinned in mise.toml.
+    image: kindest/node:v1.36.1@sha256:3489c7674813ba5d8b1a9977baea8a6e553784dab7b84759d1014dbd78f7ebd5
+    extraPortMappings:
+      # A service of the cluster that the machines and the BMCs must reach
+      # gets a port on the address of the lab bridge. The example has no such
+      # service; the lines show the form. pk-lab starts the network before
+      # the cluster, because Docker can bind the address only while the
+      # bridge has it.
+      - containerPort: 30080
+        hostPort: 30080
+        listenAddress: 10.77.0.1
+        protocol: TCP
