@@ -16,7 +16,7 @@ The Go module is at the repository root. Run tasks from there.
 | `go test ./scenarios/metal -update`, `go test ./spec -update` | After a change to `lab.yaml` or to the render code. It writes the golden files in `testdata` of the package again. Read the diff. |
 | `mise run lint` | Before each commit: the common files, golangci-lint, shellcheck, govulncheck. |
 | `mise run build` | Before `mise run lab:render` or `mise run sim:demo`. It builds `bin/pk-lab`, and `bin/pk-metal` from the metal tree. |
-| `mise run lab:render` | After a change to `lab.yaml`, `spec/`, `scenarios/metal/` or `scripts/lab.sh`. It writes `.lab/generated` and starts nothing. |
+| `mise run lab:render` | After a change to `lab.yaml`, `spec/`, `scenarios/metal/` or `scripts/tool.sh`. It writes `.lab/generated` and starts nothing. |
 | `mise run sim:demo` | After a change to the simulator or to `pk-lab sim`. |
 | `mise run docs:check` | After a change to a page. It also runs `docs:lint`. |
 
@@ -35,7 +35,7 @@ catches it.
 | The lab imports no Go package of metal. It uses metal as a tree at the commit in `metal.ref` (`scripts/metal.sh`). | Each module needs the other at a commit, because metal imports the simulator for its tests. Then one change needs pull requests in a circle. | `go build ./...`: `go.mod` has no line for metal. |
 | A script uses the metal tree only through `scripts/metal.sh dir`, and runs Go there with `go -C <tree>`. | A fixed path works only on one workstation. A `cd` into the tree makes mise refuse its `mise.toml`. | `mise run build` and `mise run lab:render` in CI. |
 | The files that the render of the metal scenario writes (`scenarios/metal`) are valid for the metal commit in `metal.ref`. Change `metal.ref` and the render code together when an API type of metal changes. | The operator refuses the manifests of the lab. | The workflow `lab-e2e`. |
-| The lab tool does not know a scenario. A package outside `scenarios/` imports no package below it. What is only for the operator of metal (a manifest, a Talos value, a word of pk-metal) goes into `scenarios/metal`. | The tool cannot run a scenario of a different component. | `TestTheToolImportsNoScenario` (`go test .`). |
+| The lab tool does not know a scenario. A package outside `scenarios/` imports no package below it. What is only for the operator of metal (a manifest, a Talos value, a word of pk-metal) goes into `scenarios/metal`. For shell code, that is `scenarios/metal/lab.sh`, not `scripts/tool.sh`. | The tool cannot run a scenario of a different component. | `TestTheToolImportsNoScenario` (`go test .`). |
 
 <!-- kit:begin agents -->
 ## The common files
