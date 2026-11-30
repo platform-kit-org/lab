@@ -1,4 +1,4 @@
-# The machines of the virtual lab, as `pk-metal sim fleet --config` serves them:
+# The machines of the virtual lab, as `pk-lab sim fleet --config` serves them:
 # one simulated BMC per entry, each driving one QEMU machine.
 #
 # Everything else in the lab is derived from this file or has to agree with it:
