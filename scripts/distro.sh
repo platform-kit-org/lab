@@ -1,5 +1,5 @@
 # shellcheck shell=bash
-# Sourced by scripts/lab.sh and scripts/net.sh, never run: what the workstation's
+# Sourced by scripts/tool.sh and scripts/net.sh, never run: what the workstation's
 # distribution calls the packages the lab needs. Every fix the two scripts
 # print goes through here, so a RHEL host is not told to run apt-get.
 

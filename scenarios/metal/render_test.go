@@ -1,4 +1,4 @@
-package spec_test
+package metal_test
 
 import (
 	"bytes"
@@ -16,6 +16,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v4"
 
+	metal "github.com/platform-kit-org/lab/scenarios/metal"
 	"github.com/platform-kit-org/lab/sim"
 	"github.com/platform-kit-org/lab/sim/fleet"
 	"github.com/platform-kit-org/lab/spec"
@@ -24,7 +25,7 @@ import (
 var update = flag.Bool("update", false, "rewrite the golden files under testdata/golden")
 
 // The committed spec, the one lab:up and the lab-e2e workflow render.
-var specPath = filepath.Join("..", "lab.yaml")
+var specPath = filepath.Join("..", "..", "lab.yaml")
 
 // The workstations the tests render for: the x86-64 host with KVM the
 // lab-e2e workflow runs on, and an arm64 VM without nested virtualization
@@ -34,14 +35,14 @@ var (
 	armHost = spec.Host{Arch: "arm64", KVM: false}
 )
 
-func loadSpec(t *testing.T, size string) *spec.Spec {
+func loadSpec(t *testing.T, size string) *metal.Spec {
 	t.Helper()
 	return loadSpecOn(t, size, x86Host)
 }
 
-func loadSpecOn(t *testing.T, size string, host spec.Host) *spec.Spec {
+func loadSpecOn(t *testing.T, size string, host spec.Host) *metal.Spec {
 	t.Helper()
-	s, err := spec.Load(specPath)
+	s, err := metal.Load(specPath)
 	require.NoError(t, err)
 	if size != "" {
 		require.NoError(t, s.Resize(size))
@@ -52,7 +53,7 @@ func loadSpecOn(t *testing.T, size string, host spec.Host) *spec.Spec {
 
 func render(t *testing.T, size string) spec.Files {
 	t.Helper()
-	files, err := spec.Render(loadSpec(t, size), "lab.yaml")
+	files, err := metal.Render(loadSpec(t, size), "lab.yaml")
 	require.NoError(t, err)
 	return files
 }
@@ -85,7 +86,7 @@ func yamlDocs(t *testing.T, raw []byte) []any {
 func TestDefaultRenderMatchesHandWrittenLab(t *testing.T) {
 	files := render(t, "")
 	reference := filepath.Join("testdata", "handwritten")
-	for _, path := range []string{spec.FileFleet, spec.FileMachines, spec.FileTalos, spec.FileClaims} {
+	for _, path := range []string{spec.FileFleet, metal.FileMachines, metal.FileTalos, metal.FileClaims} {
 		t.Run(path, func(t *testing.T) {
 			want, err := os.ReadFile(filepath.Join(reference, path))
 			require.NoError(t, err)
@@ -96,7 +97,7 @@ func TestDefaultRenderMatchesHandWrittenLab(t *testing.T) {
 
 // pivotSpec is the lab of the pivot round: a first cluster of one control
 // plane the operator moves onto, and a second it installs from there.
-func pivotSpec(t *testing.T, size, workload string) *spec.Spec {
+func pivotSpec(t *testing.T, size, workload string) *metal.Spec {
 	t.Helper()
 	s := loadSpec(t, size)
 	require.NoError(t, s.SetWorkload(workload))
@@ -104,15 +105,15 @@ func pivotSpec(t *testing.T, size, workload string) *spec.Spec {
 }
 
 func TestGolden(t *testing.T) {
-	for name, load := range map[string]func() *spec.Spec{
-		"default": func() *spec.Spec { return loadSpec(t, "") },
-		"3cp+2w":  func() *spec.Spec { return loadSpec(t, "3cp+2w") },
-		"1cp+0w":  func() *spec.Spec { return loadSpec(t, "1cp+0w") },
-		"pivot":   func() *spec.Spec { return pivotSpec(t, "1cp+0w", "1cp+0w") },
-		"arm64":   func() *spec.Spec { return loadSpecOn(t, "", armHost) },
+	for name, load := range map[string]func() *metal.Spec{
+		"default": func() *metal.Spec { return loadSpec(t, "") },
+		"3cp+2w":  func() *metal.Spec { return loadSpec(t, "3cp+2w") },
+		"1cp+0w":  func() *metal.Spec { return loadSpec(t, "1cp+0w") },
+		"pivot":   func() *metal.Spec { return pivotSpec(t, "1cp+0w", "1cp+0w") },
+		"arm64":   func() *metal.Spec { return loadSpecOn(t, "", armHost) },
 	} {
 		t.Run(name, func(t *testing.T) {
-			files, err := spec.Render(load(), "lab.yaml")
+			files, err := metal.Render(load(), "lab.yaml")
 			require.NoError(t, err)
 			dir := filepath.Join("testdata", "golden", name)
 			if *update {
@@ -121,7 +122,7 @@ func TestGolden(t *testing.T) {
 			}
 			for path, got := range files {
 				want, err := os.ReadFile(filepath.Join(dir, path))
-				require.NoError(t, err, "run go test ./spec -update to write the golden files")
+				require.NoError(t, err, "run go test ./scenarios/metal -update to write the golden files")
 				assert.Equal(t, string(want), string(got), path)
 			}
 			var stored []string
@@ -134,7 +135,7 @@ func TestGolden(t *testing.T) {
 				return err
 			}))
 			assert.ElementsMatch(t, slices.Collect(maps.Keys(files)), stored,
-				"a golden file that Render no longer writes; run go test ./spec -update")
+				"a golden file that Render no longer writes; run go test ./scenarios/metal -update")
 		})
 	}
 }
@@ -146,13 +147,13 @@ func TestGolden(t *testing.T) {
 func TestRenderedFilesAreValid(t *testing.T) {
 	for _, size := range []string{"", "1cp+0w", "3cp+2w", "5cp+10w", "pivot"} {
 		t.Run(size, func(t *testing.T) {
-			var s *spec.Spec
+			var s *metal.Spec
 			if size == "pivot" {
 				s = pivotSpec(t, "1cp+0w", "1cp+1w")
 			} else {
 				s = loadSpec(t, size)
 			}
-			files, err := spec.Render(s, "lab.yaml")
+			files, err := metal.Render(s, "lab.yaml")
 			require.NoError(t, err)
 			nodes := s.Plan()
 
@@ -166,7 +167,7 @@ func TestRenderedFilesAreValid(t *testing.T) {
 			}
 
 			kinds := map[string]int{}
-			for _, path := range []string{spec.FileMachines, spec.FileTalos, spec.FileClaims, spec.FileWorkloadTalos, spec.FileWorkloadClaims} {
+			for _, path := range []string{metal.FileMachines, metal.FileTalos, metal.FileClaims, metal.FileWorkloadTalos, metal.FileWorkloadClaims} {
 				if files[path] == nil {
 					continue
 				}
@@ -187,7 +188,7 @@ func TestRenderedFilesAreValid(t *testing.T) {
 			}, kinds)
 
 			var ledger map[string]string
-			require.NoError(t, yaml.Unmarshal(files[spec.FileLedger], &ledger))
+			require.NoError(t, yaml.Unmarshal(files[metal.FileLedger], &ledger))
 			require.Len(t, ledger, len(nodes))
 			for _, n := range nodes {
 				assert.Equal(t, "https://"+n.Listen, ledger[n.BMCMAC], n.Name)
@@ -202,7 +203,7 @@ func TestRenderedFilesAreValid(t *testing.T) {
 // endpoint; without workers the control planes take ordinary workloads.
 func TestControlPlaneShapes(t *testing.T) {
 	cluster := func(files spec.Files) any {
-		c, _ := talosDocs(t, files[spec.FileTalos])
+		c, _ := talosDocs(t, files[metal.FileTalos])
 		return c
 	}
 
@@ -264,13 +265,13 @@ func field(t *testing.T, doc any, path ...any) any {
 // the workstation's registry.
 func TestWorkload(t *testing.T) {
 	plain := render(t, "")
-	assert.NotContains(t, plain, spec.FileWorkloadTalos)
-	assert.NotContains(t, string(plain[spec.FileEnv]), "WORKLOAD")
-	mgmt, _ := talosDocs(t, plain[spec.FileTalos])
+	assert.NotContains(t, plain, metal.FileWorkloadTalos)
+	assert.NotContains(t, string(plain[metal.FileEnv]), "WORKLOAD")
+	mgmt, _ := talosDocs(t, plain[metal.FileTalos])
 	assert.Nil(t, field(t, mgmt, "spec", "registryMirrors"), "the default lab pulls nothing from the workstation")
 
 	s := pivotSpec(t, "1cp+0w", "1cp+1w")
-	files, err := spec.Render(s, "lab.yaml")
+	files, err := metal.Render(s, "lab.yaml")
 	require.NoError(t, err)
 
 	var names, roles []string
@@ -282,15 +283,15 @@ func TestWorkload(t *testing.T) {
 	assert.Equal(t, []string{"controlplane", "controlplane", "worker"}, roles)
 	assert.Equal(t, "supermicro-x12", s.Plan()[2].Personality, "the node overrides go by name")
 
-	mgmt, mgmtNodes := talosDocs(t, files[spec.FileTalos])
+	mgmt, mgmtNodes := talosDocs(t, files[metal.FileTalos])
 	assert.Equal(t, "lab", field(t, mgmt, "metadata", "name"))
 	require.Len(t, mgmtNodes, 1)
 	assert.Equal(t, "node-1", field(t, mgmtNodes[0], "metadata", "name"))
-	assert.Equal(t, []any{map[string]any{"registry": spec.Registry, "endpoints": []any{"http://" + spec.Registry}}},
+	assert.Equal(t, []any{map[string]any{"registry": metal.Registry, "endpoints": []any{"http://" + metal.Registry}}},
 		field(t, mgmt, "spec", "registryMirrors"))
 	assert.Equal(t, true, field(t, mgmt, "spec", "controlPlane", "allowScheduling"))
 
-	work, workNodes := talosDocs(t, files[spec.FileWorkloadTalos])
+	work, workNodes := talosDocs(t, files[metal.FileWorkloadTalos])
 	assert.Equal(t, "work", field(t, work, "metadata", "name"))
 	assert.Equal(t, "https://10.77.0.9:6443", field(t, work, "spec", "endpoint"))
 	assert.Equal(t, "work-talos-secrets", field(t, work, "spec", "secretsRef", "name"))
@@ -302,13 +303,13 @@ func TestWorkload(t *testing.T) {
 	}
 	assert.Equal(t, []any{"10.77.0.12/24"}, field(t, workNodes[0], "spec", "network", "links", 0, "addresses"))
 
-	assert.Equal(t, 3, strings.Count(string(files[spec.FileMachines]), "kind: Asset"),
+	assert.Equal(t, 3, strings.Count(string(files[metal.FileMachines]), "kind: Asset"),
 		"every machine is enrolled from the start, on kind")
-	assert.Equal(t, 1, strings.Count(string(files[spec.FileClaims]), "kind: HostClaim"))
-	assert.Equal(t, 2, strings.Count(string(files[spec.FileWorkloadClaims]), "kind: HostClaim"))
+	assert.Equal(t, 1, strings.Count(string(files[metal.FileClaims]), "kind: HostClaim"))
+	assert.Equal(t, 2, strings.Count(string(files[metal.FileWorkloadClaims]), "kind: HostClaim"))
 	assert.Len(t, strings.Fields(string(files[spec.FileTaps])), 3)
 
-	env := string(files[spec.FileEnv])
+	env := string(files[metal.FileEnv])
 	assert.Contains(t, env, "NODES=1\n", "lab:wait waits for the first cluster")
 	assert.Contains(t, env, "MEMORY_MIB=10240\n", "doctor counts every machine")
 	assert.Contains(t, env, "WORKLOAD_CLUSTER=work\n")
@@ -321,7 +322,7 @@ func TestWorkload(t *testing.T) {
 // tcg, and the kernel's serial console is the virt board's PL011 UART.
 func TestArm64Lab(t *testing.T) {
 	s := loadSpecOn(t, "", armHost)
-	files, err := spec.Render(s, "lab.yaml")
+	files, err := metal.Render(s, "lab.yaml")
 	require.NoError(t, err)
 
 	cfg, err := fleet.Parse(files[spec.FileFleet])
@@ -331,19 +332,19 @@ func TestArm64Lab(t *testing.T) {
 		assert.Equal(t, "arm64", m.Qemu.Arch, m.Name)
 		assert.Equal(t, "tcg", m.Qemu.Accel, m.Name)
 	}
-	cluster, _ := talosDocs(t, files[spec.FileTalos])
+	cluster, _ := talosDocs(t, files[metal.FileTalos])
 	assert.Equal(t, []any{"console=ttyAMA0"}, field(t, cluster, "spec", "schematic", "customization", "extraKernelArgs"))
-	assert.Contains(t, string(files[spec.FileEnv]), "ARCH=arm64\nACCEL=tcg\n")
+	assert.Contains(t, string(files[metal.FileEnv]), "ARCH=arm64\nACCEL=tcg\n")
 
 	x86 := render(t, "")
-	cluster, _ = talosDocs(t, x86[spec.FileTalos])
+	cluster, _ = talosDocs(t, x86[metal.FileTalos])
 	assert.Equal(t, []any{"console=ttyS0"}, field(t, cluster, "spec", "schematic", "customization", "extraKernelArgs"))
-	assert.Contains(t, string(x86[spec.FileEnv]), "ARCH=amd64\nACCEL=kvm\n")
+	assert.Contains(t, string(x86[metal.FileEnv]), "ARCH=amd64\nACCEL=kvm\n")
 
-	_, err = spec.Render(&spec.Spec{}, "lab.yaml")
+	_, err = metal.Render(&metal.Spec{}, "lab.yaml")
 	require.Error(t, err)
-	unresolved, err := spec.Load(specPath)
+	unresolved, err := metal.Load(specPath)
 	require.NoError(t, err)
-	_, err = spec.Render(unresolved, "lab.yaml")
+	_, err = metal.Render(unresolved, "lab.yaml")
 	assert.ErrorContains(t, err, "call Resolve first")
 }

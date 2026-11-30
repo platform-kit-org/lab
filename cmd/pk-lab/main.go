@@ -1,7 +1,6 @@
-// pk-lab runs the parts of the virtual lab that are Go code: it renders the
-// files of the lab from the lab file, checks what the lab needs from the
-// network, and serves simulated BMCs. The scripts of the lab (scripts/lab.sh)
-// and people run it.
+// pk-lab is the program of the lab tool. It serves simulated BMCs: one, or a
+// fleet with a machine behind each one. The scripts of the lab and people run
+// it.
 package main
 
 import (
@@ -35,7 +34,7 @@ func init() { log.SetOutput(termtext.NewEscapeWriter(os.Stderr)) }
 func newRoot() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "pk-lab",
-		Short: "run the parts of the virtual lab: render its files, check the network, serve simulated BMCs",
+		Short: "run the parts of the virtual lab: serve simulated BMCs",
 		Long: `exit status:
   0  success
   1  error; the message is on stderr, as "pk-lab: <message>"`,
@@ -46,7 +45,7 @@ func newRoot() *cobra.Command {
 	root.SetHelpTemplate("{{.Short}}\n\n{{with .Long}}{{. | trimTrailingWhitespaces}}\n\n{{end}}" +
 		"{{if or .Runnable .HasSubCommands}}{{.UsageString}}{{end}}")
 	cobra.EnableCommandSorting = false
-	root.AddCommand(renderCmd(), reachCmd(), simCmd())
+	root.AddCommand(simCmd())
 	cobratree.Strict(root)
 	root.SetFlagErrorFunc(cobratree.FlagError)
 	return root

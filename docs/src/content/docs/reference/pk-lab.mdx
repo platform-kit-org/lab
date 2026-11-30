@@ -1,6 +1,6 @@
 ---
 title: pk-lab
-description: The command of the lab. It writes the files of the lab, checks the network and serves simulated BMCs.
+description: The command of the lab. It serves simulated BMCs, with or without a machine behind each one.
 type: lab
 xref: { cat: lab, id: page/pk-lab }
 sidebar:
@@ -27,38 +27,8 @@ It does not talk to a cluster, and it touches no real machine.
 
 | Command | Effect |
 | --- | --- |
-| [`pk-lab render`](#pk-lab-render) | Writes the files of the lab from the lab file. |
-| [`pk-lab reach`](#pk-lab-reach) | Checks that the workstation reaches what the lab needs from the network. |
 | [`pk-lab sim serve`](#pk-lab-sim-serve) | Serves one simulated BMC. No machine is behind it. |
 | [`pk-lab sim fleet`](#pk-lab-sim-fleet) | Serves many simulated BMCs from one file, with a machine behind each one. |
-
-## pk-lab render
-
-`pk-lab render --spec <lab.yaml> --out <dir> [--nodes <size>] [--workload <size>] [--accel kvm|tcg] [--source <name>]`
-
-Writes the fleet file, the manifests, the tap list, the ledger and `lab.env` into a directory. [](lab:render) runs it.
-The files are in [](lab:page/lab-yaml#rendered-files).
-
-| Flag | Default | Meaning |
-| --- | --- | --- |
-| `--spec` | Necessary | The lab file. |
-| `--out` | Necessary | The directory for the files. |
-| `--nodes` | The size in the lab file | The size, as `<control planes>cp+<workers>w`. For example `3cp+2w`. |
-| `--workload` | The lab file | The size of the second cluster of the pivot round. |
-| `--accel` | The lab file, then KVM if it is usable | `kvm` or `tcg`. |
-| `--source` | The value of `--spec` | The name of the lab file in the headers of the generated files. |
-
-## pk-lab reach
-
-`pk-lab reach --spec <lab.yaml> [--timeout <duration>]`
-
-Checks each endpoint that the lab needs outside the workstation. [](lab:doctor) runs it.
-The table goes to stderr. The number of necessary endpoints without an answer goes to stdout.
-
-| Flag | Default | Meaning |
-| --- | --- | --- |
-| `--spec` | Necessary | The lab file. The DNS and NTP servers of its patches are in the check. |
-| `--timeout` | `5s` | The time that each check waits for an answer. |
 
 ## pk-lab sim serve
 

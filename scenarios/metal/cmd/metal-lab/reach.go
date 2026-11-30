@@ -6,13 +6,14 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
-	"github.com/platform-kit-org/lab/spec"
+	"github.com/platform-kit-org/lab/reach"
+	metal "github.com/platform-kit-org/lab/scenarios/metal"
 )
 
-// reachCmd checks that this workstation reaches what the virtual lab needs
+// reachCmd checks that this workstation reaches what the lab of metal needs
 // outside it: what the workstation downloads, and what the Talos machines
 // reach through its NAT (their DNS and NTP servers, the registries, the
-// discovery service). scripts/lab.sh doctor runs it.
+// discovery service). The verb doctor of the lab script runs it.
 func reachCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "reach --spec <lab.yaml>",
@@ -23,12 +24,12 @@ func reachCmd() *cobra.Command {
 	}
 	fs := cmd.Flags()
 	specPath := fs.String("spec", "", "the lab file (lab.yaml)")
-	timeout := fs.Duration("timeout", spec.ProbeTimeout, "how long each check waits for an answer")
+	timeout := fs.Duration("timeout", reach.ProbeTimeout, "how long each check waits for an answer")
 	cmd.RunE = func(cmd *cobra.Command, _ []string) error {
 		if *specPath == "" {
 			return cobratree.Usagef("--spec is required")
 		}
-		s, err := spec.Load(*specPath)
+		s, err := metal.Load(*specPath)
 		if err != nil {
 			return err
 		}
@@ -36,7 +37,7 @@ func reachCmd() *cobra.Command {
 		if err != nil {
 			return fmt.Errorf("%s: %w", *specPath, err)
 		}
-		misses := spec.FormatReach(cmd.ErrOrStderr(), spec.Check(cmd.Context(), probes, *timeout))
+		misses := reach.FormatReach(cmd.ErrOrStderr(), reach.Check(cmd.Context(), probes, *timeout))
 		fmt.Fprintln(cmd.OutOrStdout(), misses)
 		return nil
 	}

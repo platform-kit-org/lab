@@ -74,9 +74,7 @@ func TestUsageErrors(t *testing.T) {
 		want string
 	}{
 		"an unknown command":      {[]string{"up"}, "pk-lab: unknown command"},
-		"an unknown flag":         {[]string{"render", "--size", "3"}, "pk-lab: unknown flag: --size"},
-		"render without --out":    {[]string{"render", "--spec", "lab.yaml"}, "pk-lab: --spec and --out are required"},
-		"reach without --spec":    {[]string{"reach"}, "pk-lab: --spec is required"},
+		"an unknown flag":         {[]string{"sim", "serve", "--size", "3"}, "pk-lab: unknown flag: --size"},
 		"fleet without --config":  {[]string{"sim", "fleet"}, "pk-lab: --config is required"},
 		"an argument too many":    {[]string{"sim", "serve", "generic"}, "pk-lab: "},
 		"a hostile flag, escaped": {[]string{"--\x1b]52;c;aGlp\x07"}, `pk-lab: unknown flag: --\x1b]52;c;aGlp\x07`},
@@ -89,32 +87,6 @@ func TestUsageErrors(t *testing.T) {
 			assert.NotContains(t, stderr, "\x1b")
 		})
 	}
-}
-
-// A file that is not there is an error of the command, not a wrong command
-// line: the message does not name the help.
-func TestRenderReportsAMissingLabFile(t *testing.T) {
-	code, _, stderr := runCLI(t, "render", "--spec", filepath.Join(t.TempDir(), "none.yaml"), "--out", t.TempDir())
-	assert.Equal(t, 1, code)
-	assert.Contains(t, stderr, "pk-lab: ")
-	assert.Contains(t, stderr, "none.yaml")
-	assert.NotContains(t, stderr, "--help")
-}
-
-// pk-lab render writes the files of the committed lab file.
-func TestRenderWritesTheLab(t *testing.T) {
-	out := t.TempDir()
-	code, _, stderr := runCLI(t, "render", "--spec", filepath.Join("..", "..", "lab.yaml"), "--out", out,
-		"--nodes", "1cp+1w", "--accel", "tcg", "--source", "lab.yaml")
-	require.Equal(t, 0, code, stderr)
-	fleetFile, err := os.ReadFile(filepath.Join(out, "fleet.yaml"))
-	require.NoError(t, err)
-	assert.True(t, strings.HasPrefix(string(fleetFile), "# Generated from lab.yaml."), "--source names the lab file")
-	assert.Equal(t, 2, strings.Count(string(fleetFile), "- name: node-"), "--nodes sets the size")
-	assert.Contains(t, string(fleetFile), "accel: tcg")
-	env, err := os.ReadFile(filepath.Join(out, "lab.env"))
-	require.NoError(t, err)
-	assert.Contains(t, string(env), "ACCEL=tcg\n")
 }
 
 func TestCompleteFixtures(t *testing.T) {
