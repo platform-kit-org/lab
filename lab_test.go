@@ -13,28 +13,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/platform-kit-org/lab"
-	metal "github.com/platform-kit-org/lab/scenarios/metal"
 	"github.com/platform-kit-org/lab/scripts"
-	"github.com/platform-kit-org/lab/spec"
 )
 
-// A test of another repository renders the lab from SpecFile, so it must be
-// a lab that renders.
-func TestSpecFileRenders(t *testing.T) {
-	s, err := metal.Parse(lab.SpecFile)
-	require.NoError(t, err)
-	require.NoError(t, s.Resolve(spec.Host{Arch: "amd64", KVM: true}))
-	files, err := metal.Render(s, "lab.yaml")
-	require.NoError(t, err)
-	l, err := spec.Parse(files[metal.FileLab])
-	require.NoError(t, err, "the lab file for pk-lab is one that pk-lab reads")
-	require.NotEmpty(t, l.Machines)
-}
-
 // The lab tool does not know a scenario: no package outside scenarios/
-// imports a package below it. This package is the exception: it holds the
-// lab file of the metal scenario for a test of another repository.
+// imports a package below it.
 func TestTheToolImportsNoScenario(t *testing.T) {
 	const scenarios = "github.com/platform-kit-org/lab/scenarios"
 	checked := 0
@@ -51,7 +34,7 @@ func TestTheToolImportsNoScenario(t *testing.T) {
 			}
 			return nil
 		}
-		if filepath.Ext(path) != ".go" || filepath.Dir(path) == "." {
+		if filepath.Ext(path) != ".go" {
 			return nil
 		}
 		file, err := parser.ParseFile(token.NewFileSet(), path, nil, parser.ImportsOnly)
