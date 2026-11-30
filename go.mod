@@ -4,7 +4,7 @@ go 1.26.5
 
 require (
 	github.com/GSI-HPC/go-clikit v0.11.0
-	github.com/platform-kit-org/kit v0.0.0-20261130152212-b386986db8c2
+	github.com/platform-kit-org/kit v0.0.0-20261130153340-4bbcacdff1fe
 	github.com/siderolabs/talos/pkg/machinery v1.14.6
 	github.com/spf13/cobra v1.10.2
 	github.com/stretchr/testify v1.12.1
