@@ -1,0 +1,115 @@
+{
+ "version": 1,
+ "title": "mise run lab:up",
+ "mode": "lines",
+ "events": [
+  {
+   "at": 0.25,
+   "cmd": "mise run lab:up"
+  },
+  {
+   "at": 1.05,
+   "out": "[[b|== render /home/alice/platform-kit/lab/lab.yaml into /home/alice/platform-kit/.lab/generated]]"
+  },
+  {
+   "at": 1.95,
+   "out": "[[b|== lab network]]"
+  },
+  {
+   "at": 2.2,
+   "out": "  bridge pkbr0"
+  },
+  {
+   "at": 2.45,
+   "out": "  tap pktap1 (owner alice)"
+  },
+  {
+   "at": 2.7,
+   "out": "  tap pktap2 (owner alice)"
+  },
+  {
+   "at": 2.95,
+   "out": "  tap pktap3 (owner alice)"
+  },
+  {
+   "at": 3.2,
+   "out": "  enable IPv4 forwarding"
+  },
+  {
+   "at": 3.45,
+   "out": "  firewall rules (forwarding in DOCKER-USER)"
+  },
+  {
+   "at": 4.35,
+   "out": "[[b|== kind cluster pk-metal]]"
+  },
+  {
+   "at": 5.75,
+   "out": "[[dim|Creating cluster \"pk-metal\" ...]]"
+  },
+  {
+   "at": 6.95,
+   "out": "[[b|== operator image]]"
+  },
+  {
+   "at": 8.15,
+   "out": "[[b|== operator deployment (pk-metal:4f2a9c1)]]"
+  },
+  {
+   "at": 9.05,
+   "out": "[[dim|deployment \"pk-metal-manager\" successfully rolled out]]"
+  },
+  {
+   "at": 9.95,
+   "out": "[[b|== simulated fleet]]"
+  },
+  {
+   "at": 10.2,
+   "out": "  started (pid 48213, log /home/alice/platform-kit/.lab/fleet.log)"
+  },
+  {
+   "at": 10.8,
+   "out": "  BMC https://10.77.0.1:8441 answers"
+  },
+  {
+   "at": 11.05,
+   "out": "  BMC https://10.77.0.1:8442 answers"
+  },
+  {
+   "at": 11.3,
+   "out": "  BMC https://10.77.0.1:8443 answers"
+  },
+  {
+   "at": 12.2,
+   "out": "[[b|== lab manifests]]"
+  },
+  {
+   "at": 12.45,
+   "out": "[[dim|asset.metal.platform-kit.org/node-1 serverside-applied]]"
+  },
+  {
+   "at": 12.7,
+   "out": "[[dim|...]]"
+  },
+  {
+   "at": 12.95,
+   "out": "[[dim|hostclaim.metal.platform-kit.org/node-3 serverside-applied]]"
+  },
+  {
+   "at": 13.75,
+   "out": ""
+  },
+  {
+   "at": 14.0,
+   "out": "The lab is up. The operator now enrolls the machines and proposes to boot them."
+  },
+  {
+   "at": 14.25,
+   "out": "  watch and approve: mise run lab:top   (a shows a plan, y approves it)"
+  },
+  {
+   "at": 14.5,
+   "out": "  afterwards:        mise run lab:kubeconfig"
+  }
+ ]
+}

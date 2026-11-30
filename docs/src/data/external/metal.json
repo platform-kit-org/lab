@@ -1,0 +1,3146 @@
+{
+ "from": "https://metal.platform-kit.org/xref.json",
+ "xrefs": {
+  "act:ApplyBios": {
+   "cat": "act",
+   "title": "ApplyBios",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#applybios",
+   "text": "ApplyBios"
+  },
+  "act:AwaitCheckIn": {
+   "cat": "act",
+   "title": "AwaitCheckIn",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#awaitcheckin",
+   "text": "AwaitCheckIn"
+  },
+  "act:Cordon": {
+   "cat": "act",
+   "title": "Cordon",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#cordon",
+   "text": "Cordon"
+  },
+  "act:DeleteKubernetesNode": {
+   "cat": "act",
+   "title": "DeleteKubernetesNode",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#deletekubernetesnode",
+   "text": "DeleteKubernetesNode"
+  },
+  "act:Drain": {
+   "cat": "act",
+   "title": "Drain",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#drain",
+   "text": "Drain"
+  },
+  "act:EjectMedia": {
+   "cat": "act",
+   "title": "EjectMedia",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#ejectmedia",
+   "text": "EjectMedia"
+  },
+  "act:EtcdForfeitLeadership": {
+   "cat": "act",
+   "title": "EtcdForfeitLeadership",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#etcdforfeitleadership",
+   "text": "EtcdForfeitLeadership"
+  },
+  "act:EtcdLeave": {
+   "cat": "act",
+   "title": "EtcdLeave",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#etcdleave",
+   "text": "EtcdLeave"
+  },
+  "act:EtcdRecover": {
+   "cat": "act",
+   "title": "EtcdRecover",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#etcdrecover",
+   "text": "EtcdRecover"
+  },
+  "act:EtcdRemoveMember": {
+   "cat": "act",
+   "title": "EtcdRemoveMember",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#etcdremovemember",
+   "text": "EtcdRemoveMember"
+  },
+  "act:FlashFirmware": {
+   "cat": "act",
+   "title": "FlashFirmware",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#flashfirmware",
+   "text": "FlashFirmware"
+  },
+  "act:InsertMedia": {
+   "cat": "act",
+   "title": "InsertMedia",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#insertmedia",
+   "text": "InsertMedia"
+  },
+  "act:PowerCycle": {
+   "cat": "act",
+   "title": "PowerCycle",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#powercycle",
+   "text": "PowerCycle"
+  },
+  "act:PowerOff": {
+   "cat": "act",
+   "title": "PowerOff",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#poweroff",
+   "text": "PowerOff"
+  },
+  "act:SetBootOverride": {
+   "cat": "act",
+   "title": "SetBootOverride",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#setbootoverride",
+   "text": "SetBootOverride"
+  },
+  "act:StageFirmware": {
+   "cat": "act",
+   "title": "StageFirmware",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#stagefirmware",
+   "text": "StageFirmware"
+  },
+  "act:TalosApplyConfig": {
+   "cat": "act",
+   "title": "TalosApplyConfig",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#talosapplyconfig",
+   "text": "TalosApplyConfig"
+  },
+  "act:TalosReboot": {
+   "cat": "act",
+   "title": "TalosReboot",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#talosreboot",
+   "text": "TalosReboot"
+  },
+  "act:TalosReset": {
+   "cat": "act",
+   "title": "TalosReset",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#talosreset",
+   "text": "TalosReset"
+  },
+  "act:TalosShutdown": {
+   "cat": "act",
+   "title": "TalosShutdown",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#talosshutdown",
+   "text": "TalosShutdown"
+  },
+  "act:TalosUpgrade": {
+   "cat": "act",
+   "title": "TalosUpgrade",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#talosupgrade",
+   "text": "TalosUpgrade"
+  },
+  "act:Uncordon": {
+   "cat": "act",
+   "title": "Uncordon",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#uncordon",
+   "text": "Uncordon"
+  },
+  "act:WaitEtcdHealthy": {
+   "cat": "act",
+   "title": "WaitEtcdHealthy",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#waitetcdhealthy",
+   "text": "WaitEtcdHealthy"
+  },
+  "act:WaitNodeReady": {
+   "cat": "act",
+   "title": "WaitNodeReady",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/#waitnodeready",
+   "text": "WaitNodeReady"
+  },
+  "act:index": {
+   "cat": "act",
+   "title": "Actions",
+   "description": "The 24 actions that a HostOperation can run, with what each one does, what it needs and how long it can wait.",
+   "href": "reference/actions/",
+   "text": "Actions"
+  },
+  "cli:abort": {
+   "cat": "cli",
+   "title": "pk-metal abort",
+   "description": "Stops an operation before its next step. The operator then removes what the operation left on the machine.",
+   "href": "reference/cli/abort/",
+   "text": "pk-metal abort",
+   "prefixed": true
+  },
+  "cli:approve": {
+   "cat": "cli",
+   "title": "pk-metal approve",
+   "description": "Shows the plan of a proposed operation, asks, and approves it as your cluster user.",
+   "href": "reference/cli/approve/",
+   "text": "pk-metal approve",
+   "prefixed": true
+  },
+  "cli:backup": {
+   "cat": "cli",
+   "title": "pk-metal backup",
+   "description": "Takes an etcd snapshot now, lists the snapshots, downloads one, or decrypts one on your workstation.",
+   "href": "reference/cli/backup/",
+   "text": "pk-metal backup",
+   "prefixed": true
+  },
+  "cli:boot": {
+   "cat": "cli",
+   "title": "pk-metal boot",
+   "description": "Mounts a machine configuration ISO through a BMC and restarts the machine into it, without the operator.",
+   "href": "reference/cli/boot/",
+   "text": "pk-metal boot",
+   "prefixed": true
+  },
+  "cli:bootstrap": {
+   "cat": "cli",
+   "title": "pk-metal bootstrap",
+   "description": "Starts a new Talos cluster on machines that run Talos, and waits until each node is ready, without the operator.",
+   "href": "reference/cli/bootstrap/",
+   "text": "pk-metal bootstrap",
+   "prefixed": true
+  },
+  "cli:check": {
+   "cat": "cli",
+   "title": "pk-metal check",
+   "description": "Tests that a BMC answers, and lists its virtual media slots and its systems.",
+   "href": "reference/cli/check/",
+   "text": "pk-metal check",
+   "prefixed": true
+  },
+  "cli:completion": {
+   "cat": "cli",
+   "title": "pk-metal completion",
+   "description": "Prints the script that completes pk-metal commands, flags and object names in bash, zsh, fish or PowerShell.",
+   "href": "reference/cli/completion/",
+   "text": "pk-metal completion",
+   "prefixed": true
+  },
+  "cli:global-flags": {
+   "cat": "cli",
+   "title": "Global flags",
+   "description": "The flags that all pk-metal commands accept, and that select the cluster.",
+   "href": "reference/cli/global-flags/",
+   "text": "Global flags",
+   "prefixed": true
+  },
+  "cli:hold": {
+   "cat": "cli",
+   "title": "pk-metal hold",
+   "description": "Stops the operator from new proposals for one claim. Nothing on the machine changes.",
+   "href": "reference/cli/hold/",
+   "text": "pk-metal hold",
+   "prefixed": true
+  },
+  "cli:index": {
+   "cat": "cli",
+   "title": "Commands",
+   "description": "All pk-metal commands. A badge marks each command that changes machines.",
+   "href": "reference/cli/",
+   "text": "Commands",
+   "prefixed": true
+  },
+  "cli:inventory": {
+   "cat": "cli",
+   "title": "pk-metal inventory",
+   "description": "Reads the hardware inventory from a BMC and prints it as YAML.",
+   "href": "reference/cli/inventory/",
+   "text": "pk-metal inventory",
+   "prefixed": true
+  },
+  "cli:pivot": {
+   "cat": "cli",
+   "title": "pk-metal pivot",
+   "description": "Moves the operator and its objects from this cluster to a different cluster.",
+   "href": "reference/cli/pivot/",
+   "text": "pk-metal pivot",
+   "prefixed": true
+  },
+  "cli:reboot": {
+   "cat": "cli",
+   "title": "pk-metal reboot",
+   "description": "Proposes a clean reboot of one Talos node - cordon, drain, reboot, wait, uncordon.",
+   "href": "reference/cli/reboot/",
+   "text": "pk-metal reboot",
+   "prefixed": true
+  },
+  "cli:reinstall": {
+   "cat": "cli",
+   "title": "pk-metal reinstall",
+   "description": "Asks the operator to wipe a node and install it again on the same machine.",
+   "href": "reference/cli/reinstall/",
+   "text": "pk-metal reinstall",
+   "prefixed": true
+  },
+  "cli:relay": {
+   "cat": "cli",
+   "title": "pk-metal relay",
+   "description": "Runs on a host that can reach the BMCs and passes the boot media traffic to pk-metal boot.",
+   "href": "reference/cli/relay/",
+   "text": "pk-metal relay",
+   "prefixed": true
+  },
+  "cli:render": {
+   "cat": "cli",
+   "title": "pk-metal render",
+   "description": "Writes the Talos machine configs, the talosconfig and the kubeconfig from manifest files. It touches no machine.",
+   "href": "reference/cli/render/",
+   "text": "pk-metal render",
+   "prefixed": true
+  },
+  "cli:replace": {
+   "cat": "cli",
+   "title": "pk-metal replace",
+   "description": "Moves a node to a different machine, for hardware that failed. The operator releases the old machine first.",
+   "href": "reference/cli/replace/",
+   "text": "pk-metal replace",
+   "prefixed": true
+  },
+  "cli:restore": {
+   "cat": "cli",
+   "title": "pk-metal restore",
+   "description": "Finds what is wrong with the etcd of a cluster, proposes the operations that restore it, and uploads an approved snapshot.",
+   "href": "reference/cli/restore/",
+   "text": "pk-metal restore",
+   "prefixed": true
+  },
+  "cli:retry": {
+   "cat": "cli",
+   "title": "pk-metal retry",
+   "description": "Deletes a failed or aborted operation, so that the operator proposes the same plan again.",
+   "href": "reference/cli/retry/",
+   "text": "pk-metal retry",
+   "prefixed": true
+  },
+  "cli:rollout": {
+   "cat": "cli",
+   "title": "pk-metal rollout",
+   "description": "Lists the rollouts of a Talos cluster, shows a plan, and approves, pauses, resumes or aborts a rollout.",
+   "href": "reference/cli/rollout/",
+   "text": "pk-metal rollout",
+   "prefixed": true
+  },
+  "cli:scale": {
+   "cat": "cli",
+   "title": "pk-metal scale",
+   "description": "Shows which machines a cluster gets or gives back to reach a size. With --apply, it writes the claims.",
+   "href": "reference/cli/scale/",
+   "text": "pk-metal scale",
+   "prefixed": true
+  },
+  "cli:status": {
+   "cat": "cli",
+   "title": "pk-metal status",
+   "description": "Shows the machines, the BMCs, the claims, the operations, the clusters and the rollouts, with the reason for each block.",
+   "href": "reference/cli/status/",
+   "text": "pk-metal status",
+   "prefixed": true
+  },
+  "cli:top": {
+   "cat": "cli",
+   "title": "pk-metal top",
+   "description": "Shows a live view of each machine, with keys to approve, hold and retry.",
+   "href": "reference/cli/top/",
+   "text": "pk-metal top",
+   "prefixed": true
+  },
+  "cli:unhold": {
+   "cat": "cli",
+   "title": "pk-metal unhold",
+   "description": "Removes a hold from a claim, so that the operator proposes operations for it again.",
+   "href": "reference/cli/unhold/",
+   "text": "pk-metal unhold",
+   "prefixed": true
+  },
+  "cli:upgrade": {
+   "cat": "cli",
+   "title": "pk-metal upgrade",
+   "description": "Sets the Talos or Kubernetes version that a cluster asks for, and shows the rollout that the operator proposes.",
+   "href": "reference/cli/upgrade/",
+   "text": "pk-metal upgrade",
+   "prefixed": true
+  },
+  "cli:version": {
+   "cat": "cli",
+   "title": "pk-metal version",
+   "description": "Prints the version of the pk-metal program.",
+   "href": "reference/cli/version/",
+   "text": "pk-metal version",
+   "prefixed": true
+  },
+  "cli:wipe": {
+   "cat": "cli",
+   "title": "pk-metal wipe",
+   "description": "Asks the operator to wipe a released machine that can still hold the install of a node.",
+   "href": "reference/cli/wipe/",
+   "text": "pk-metal wipe",
+   "prefixed": true
+  },
+  "concept:approval": {
+   "cat": "concept",
+   "title": "Approval",
+   "description": "The operator proposes a change. A person approves it. Then the operator does it.",
+   "href": "concepts/approval/",
+   "text": "Approval"
+  },
+  "concept:architecture": {
+   "cat": "concept",
+   "title": "Architecture",
+   "description": "The management cluster runs the operator. The operator reaches the BMCs over Redfish and the nodes over the Talos API.",
+   "href": "concepts/architecture/",
+   "text": "Architecture"
+  },
+  "concept:assert-vs-observe": {
+   "cat": "concept",
+   "title": "Assert and observe",
+   "description": "You write what must be true. The operator writes what it finds. The two never mix.",
+   "href": "concepts/assert-vs-observe/",
+   "text": "Assert and observe"
+  },
+  "concept:cluster-guard": {
+   "cat": "concept",
+   "title": "Cluster guard",
+   "description": "The operator takes down one control plane at a time, and only while etcd keeps a healthy majority without it.",
+   "href": "concepts/cluster-guard/",
+   "text": "Cluster guard"
+  },
+  "concept:convergence": {
+   "cat": "concept",
+   "title": "Convergence",
+   "description": "Profiles say what BIOS and firmware a class of machines must have. The operator proposes the changes that make each machine agree.",
+   "href": "concepts/convergence/",
+   "text": "Convergence"
+  },
+  "concept:credentials": {
+   "cat": "concept",
+   "title": "Cluster credentials",
+   "description": "The admin kubeconfig and talosconfig that the operator publishes have a short lifetime, because nobody can revoke them.",
+   "href": "concepts/credentials/",
+   "text": "Cluster credentials"
+  },
+  "concept:drift": {
+   "cat": "concept",
+   "title": "Drift",
+   "description": "Each rendered config is a Secret named by its digest. A dry run on each node shows whether the machine runs what the operator renders.",
+   "href": "concepts/drift/",
+   "text": "Drift"
+  },
+  "concept:etcd-backup": {
+   "cat": "concept",
+   "title": "etcd backup",
+   "description": "The operator takes etcd snapshots on a schedule, encrypts them to your age keys and checks each one. It cannot read its own backups.",
+   "href": "concepts/etcd-backup/",
+   "text": "etcd backup"
+  },
+  "concept:gitops": {
+   "cat": "concept",
+   "title": "Git and GitOps",
+   "description": "Which objects belong in git, which objects the operator owns, what a prune does, and why the approval stays outside git.",
+   "href": "concepts/gitops/",
+   "text": "Git and GitOps"
+  },
+  "concept:ledger": {
+   "cat": "concept",
+   "title": "Ledger",
+   "description": "The ledger maps the MAC address of each BMC to its HTTPS address. The operator never invents an address.",
+   "href": "concepts/ledger/",
+   "text": "Ledger"
+  },
+  "concept:node-lifecycle": {
+   "cat": "concept",
+   "title": "Node lifecycle",
+   "description": "A node becomes a member when a claim gives it a machine. Control planes join and leave etcd one at a time, decided on the live member list.",
+   "href": "concepts/node-lifecycle/",
+   "text": "Node lifecycle"
+  },
+  "concept:observability": {
+   "cat": "concept",
+   "title": "Observability",
+   "description": "Three views of the same state - pk-metal status for a look, pk-metal top to watch, and Prometheus metrics for dashboards and alerts.",
+   "href": "concepts/observability/",
+   "text": "Observability"
+  },
+  "concept:phases-and-conditions": {
+   "cat": "concept",
+   "title": "Phases and conditions",
+   "description": "Conditions are the facts. The phase is a summary of them for people.",
+   "href": "concepts/phases-and-conditions/",
+   "text": "Phases and conditions"
+  },
+  "concept:pivot-model": {
+   "cat": "concept",
+   "title": "Pivot model",
+   "description": "What moves when the operator moves to another cluster, in which order, and how the copy keeps references correct.",
+   "href": "concepts/pivot-model/",
+   "text": "Pivot model"
+  },
+  "concept:relay": {
+   "cat": "concept",
+   "title": "Relay",
+   "description": "The relay forwards boot media and Redfish calls when the workstation that runs pk-metal boot cannot reach the BMCs.",
+   "href": "concepts/relay/",
+   "text": "Relay"
+  },
+  "concept:release-and-wipe": {
+   "cat": "concept",
+   "title": "Release and wipe",
+   "description": "A released machine never keeps its node. If Talos could not wipe the disk, the Host stays marked until an approved wipe.",
+   "href": "concepts/release-and-wipe/",
+   "text": "Release and wipe"
+  },
+  "concept:rollouts": {
+   "cat": "concept",
+   "title": "Rollouts",
+   "description": "A TalosRollout changes a cluster node by node. One approval covers the plan, and the plan hash fixes what the person approved.",
+   "href": "concepts/rollouts/",
+   "text": "Rollouts"
+  },
+  "concept:self-protection": {
+   "cat": "concept",
+   "title": "Self-protection",
+   "description": "The operator does not reboot or stop the machines that it runs on, unless a person allows it.",
+   "href": "concepts/self-protection/",
+   "text": "Self-protection"
+  },
+  "concept:talos-rendering": {
+   "cat": "concept",
+   "title": "Talos rendering",
+   "description": "The operator renders the machine config of each node from its TalosCluster and TalosNode.",
+   "href": "concepts/talos-rendering/",
+   "text": "Talos rendering"
+  },
+  "concept:virtual-media-boot": {
+   "cat": "concept",
+   "title": "Virtual media boot",
+   "description": "The operator boots a machine from an image on the BMC. It does not use PXE. A BMC with one slot gets one installer that holds the node configuration.",
+   "href": "concepts/virtual-media-boot/",
+   "text": "Virtual media boot"
+  },
+  "ctrl:asset": {
+   "cat": "ctrl",
+   "title": "Asset controller",
+   "description": "Finds the BMC of each Asset through the ledger and makes its ManagementEndpoint.",
+   "href": "reference/controllers/asset/",
+   "text": "Asset controller"
+  },
+  "ctrl:bootasset": {
+   "cat": "ctrl",
+   "title": "BootAsset controller",
+   "description": "Makes the boot media that a BMC mounts, from the image factory, from a rendered config, or with the imager Job.",
+   "href": "reference/controllers/bootasset/",
+   "text": "BootAsset controller"
+  },
+  "ctrl:convergence": {
+   "cat": "ctrl",
+   "title": "Convergence controller",
+   "description": "Compares the BIOS and the firmware of each Host with the matching profiles, and proposes an operation for the difference.",
+   "href": "reference/controllers/convergence/",
+   "text": "Convergence controller"
+  },
+  "ctrl:endpointconvergence": {
+   "cat": "ctrl",
+   "title": "Endpoint convergence controller",
+   "description": "Applies the matching EndpointProfiles to the BMC itself, such as its accounts, its time servers and its TLS certificate.",
+   "href": "reference/controllers/endpointconvergence/",
+   "text": "Endpoint convergence controller"
+  },
+  "ctrl:etcdbackup": {
+   "cat": "ctrl",
+   "title": "Etcd backup controllers",
+   "description": "Schedule, take, encrypt, verify and prune the etcd snapshots of each TalosCluster.",
+   "href": "reference/controllers/etcdbackup/",
+   "text": "Etcd backup controllers"
+  },
+  "ctrl:etcdbackuppolicy": {
+   "cat": "ctrl",
+   "title": "EtcdBackupPolicy controller",
+   "description": "Schedule, take, encrypt, verify and prune the etcd snapshots of each TalosCluster.",
+   "href": "reference/controllers/etcdbackup/#policy-loop",
+   "text": "EtcdBackupPolicy controller"
+  },
+  "ctrl:etcdsnapshot": {
+   "cat": "ctrl",
+   "title": "EtcdSnapshot controller",
+   "description": "Schedule, take, encrypt, verify and prune the etcd snapshots of each TalosCluster.",
+   "href": "reference/controllers/etcdbackup/#snapshot-loop",
+   "text": "EtcdSnapshot controller"
+  },
+  "ctrl:host": {
+   "cat": "ctrl",
+   "title": "Host controller",
+   "description": "Reads each machine through its BMC, writes the Host status and derives the phase.",
+   "href": "reference/controllers/host/",
+   "text": "Host controller"
+  },
+  "ctrl:hostclaim": {
+   "cat": "ctrl",
+   "title": "HostClaim controller",
+   "description": "Binds a claim to a free Host and proposes the install operation.",
+   "href": "reference/controllers/hostclaim/",
+   "text": "HostClaim controller"
+  },
+  "ctrl:hostoperation": {
+   "cat": "ctrl",
+   "title": "HostOperation controller",
+   "description": "Runs the actions of an approved operation, one at a time.",
+   "href": "reference/controllers/hostoperation/",
+   "text": "HostOperation controller"
+  },
+  "ctrl:index": {
+   "cat": "ctrl",
+   "title": "Controllers",
+   "description": "All controllers of the manager and what each one watches.",
+   "href": "reference/controllers/",
+   "text": "Controllers"
+  },
+  "ctrl:maintenancewindow": {
+   "cat": "ctrl",
+   "title": "MaintenanceWindow controller",
+   "description": "Keeps the status of each maintenance window current, and describes how the executor holds work outside the windows.",
+   "href": "reference/controllers/maintenancewindow/",
+   "text": "MaintenanceWindow controller"
+  },
+  "ctrl:managementendpoint": {
+   "cat": "ctrl",
+   "title": "ManagementEndpoint controller",
+   "description": "Reads each BMC through Redfish, records what it finds and compares it with the Asset. It never writes to the BMC.",
+   "href": "reference/controllers/managementendpoint/",
+   "text": "ManagementEndpoint controller"
+  },
+  "ctrl:manager": {
+   "cat": "ctrl",
+   "title": "Manager",
+   "description": "The process that runs all controllers, with its flags, the ledger, leader election, the media service, the imager Job and the metrics.",
+   "href": "reference/controllers/manager/",
+   "text": "Manager"
+  },
+  "ctrl:protection": {
+   "cat": "ctrl",
+   "title": "Protection controller",
+   "description": "Keeps a claimed machine and its BMC endpoints alive until the claim lets go, and describes the self guard and the cluster guard.",
+   "href": "reference/controllers/protection/",
+   "text": "Protection controller"
+  },
+  "ctrl:rolloutproposer": {
+   "cat": "ctrl",
+   "title": "Rollout proposer",
+   "description": "Plans a rollout of a Talos cluster, waits for one approval of the whole plan, then runs it node by node behind live health gates.",
+   "href": "reference/controllers/talosrollout/#the-proposer",
+   "text": "Rollout proposer"
+  },
+  "ctrl:taloscluster": {
+   "cat": "ctrl",
+   "title": "TalosCluster controller",
+   "description": "Bootstraps etcd once, publishes the admin credentials, and reports whether the cluster is available.",
+   "href": "reference/controllers/taloscluster/",
+   "text": "TalosCluster controller"
+  },
+  "ctrl:talosnode": {
+   "cat": "ctrl",
+   "title": "TalosNode controller",
+   "description": "Renders the machine config of each node into a Secret, checks in with the machine, and holds a deleted node until it left its cluster.",
+   "href": "reference/controllers/talosnode/",
+   "text": "TalosNode controller"
+  },
+  "ctrl:talosnode-member": {
+   "cat": "ctrl",
+   "title": "TalosNode member controller",
+   "description": "Renders the machine config of each node into a Secret, checks in with the machine, and holds a deleted node until it left its cluster.",
+   "href": "reference/controllers/talosnode/#the-member-finalizer",
+   "text": "TalosNode member controller"
+  },
+  "ctrl:talosrollout": {
+   "cat": "ctrl",
+   "title": "TalosRollout controller",
+   "description": "Plans a rollout of a Talos cluster, waits for one approval of the whole plan, then runs it node by node behind live health gates.",
+   "href": "reference/controllers/talosrollout/",
+   "text": "TalosRollout controller"
+  },
+  "howto:air-gapped-site": {
+   "cat": "howto",
+   "title": "Air-gapped site",
+   "description": "Mirror the image factory, the container images and the operator image for a site with no internet access.",
+   "href": "operate/day-1/air-gapped-site/",
+   "text": "Air-gapped site"
+  },
+  "howto:apply-bios-settings": {
+   "cat": "howto",
+   "title": "Apply BIOS settings",
+   "description": "Write a BiosProfile, approve the operation for each machine, and let the operator drain the node before the reset.",
+   "href": "operate/day-2/apply-bios-settings/",
+   "text": "Apply BIOS settings"
+  },
+  "howto:approval-permissions": {
+   "cat": "howto",
+   "title": "Set up approval permissions",
+   "description": "Choose who proposes, who approves, and if a person can approve a change that they proposed.",
+   "href": "operate/day-1/approval-permissions/",
+   "text": "Set up approval permissions"
+  },
+  "howto:approve-hold-retry": {
+   "cat": "howto",
+   "title": "Approve, hold, retry and abort",
+   "description": "Say yes, not now, again or stop to the operations that the operator proposes.",
+   "href": "operate/day-2/approve-hold-retry/",
+   "text": "Approve, hold, retry and abort"
+  },
+  "howto:back-up-etcd": {
+   "cat": "howto",
+   "title": "Back up etcd",
+   "description": "Make age keys, choose a sink and write an EtcdBackupPolicy that takes encrypted snapshots on a schedule.",
+   "href": "operate/day-2/back-up-etcd/",
+   "text": "Back up etcd"
+  },
+  "howto:behind-a-proxy": {
+   "cat": "howto",
+   "title": "Behind a proxy",
+   "description": "Give the operator and the Talos nodes an HTTPS proxy, and keep local traffic off it.",
+   "href": "operate/day-1/behind-a-proxy/",
+   "text": "Behind a proxy"
+  },
+  "howto:bootstrap-without-operator": {
+   "cat": "howto",
+   "title": "Bootstrap without the operator",
+   "description": "Render the configs, boot each machine through its BMC and start a Talos cluster, with no management cluster.",
+   "href": "operate/day-1/bootstrap-without-operator/",
+   "text": "Bootstrap without the operator"
+  },
+  "howto:check-a-bmc": {
+   "cat": "howto",
+   "title": "Check a BMC",
+   "description": "Make sure that a BMC answers Redfish and read its inventory, before you enroll the machine.",
+   "href": "operate/day-1/check-a-bmc/",
+   "text": "Check a BMC"
+  },
+  "howto:collect-diagnostics": {
+   "cat": "howto",
+   "title": "Collect diagnostics",
+   "description": "Gather the status, the objects, the events and the logs that a person needs to find a fault.",
+   "href": "operate/day-2/collect-diagnostics/",
+   "text": "Collect diagnostics"
+  },
+  "howto:day-1": {
+   "cat": "howto",
+   "title": "Day 1 overview",
+   "description": "The tasks that take new machines from the rack to a running Talos cluster, in their order.",
+   "href": "operate/day-1/",
+   "text": "Day 1 overview"
+  },
+  "howto:day-2": {
+   "cat": "howto",
+   "title": "Day 2 overview",
+   "description": "The tasks for clusters that run workloads, and the approval that each one needs.",
+   "href": "operate/day-2/",
+   "text": "Day 2 overview"
+  },
+  "howto:define-a-cluster": {
+   "cat": "howto",
+   "title": "Define a cluster",
+   "description": "Write the secrets bundle, the TalosCluster and one TalosNode for each machine.",
+   "href": "operate/day-1/define-a-cluster/",
+   "text": "Define a cluster"
+  },
+  "howto:enroll-hosts": {
+   "cat": "howto",
+   "title": "Enroll machines",
+   "description": "Write an Asset, a credentials Secret and a ledger line for each machine.",
+   "href": "operate/day-1/enroll-hosts/",
+   "text": "Enroll machines"
+  },
+  "howto:flash-firmware": {
+   "cat": "howto",
+   "title": "Flash firmware",
+   "description": "Write a FirmwareProfile for the BMC or for system firmware, and approve the flash for each machine.",
+   "href": "operate/day-2/flash-firmware/",
+   "text": "Flash firmware"
+  },
+  "howto:install-hosts": {
+   "cat": "howto",
+   "title": "Install machines",
+   "description": "Claim a machine, approve the install and watch the node join the cluster.",
+   "href": "operate/day-1/install-hosts/",
+   "text": "Install machines"
+  },
+  "howto:install-operator": {
+   "cat": "howto",
+   "title": "Install the operator",
+   "description": "Build the operator image, write a site overlay and apply it to the management cluster.",
+   "href": "operate/day-1/install-operator/",
+   "text": "Install the operator"
+  },
+  "howto:maintenance-mode": {
+   "cat": "howto",
+   "title": "Put a machine in maintenance",
+   "description": "Take a machine out of the operator's hands for hardware work.",
+   "href": "operate/day-2/maintenance-mode/",
+   "text": "Put a machine in maintenance"
+  },
+  "howto:maintenance-windows": {
+   "cat": "howto",
+   "title": "Use maintenance windows",
+   "description": "Say when approved work may start on a set of machines.",
+   "href": "operate/day-2/maintenance-windows/",
+   "text": "Use maintenance windows"
+  },
+  "howto:monitor": {
+   "cat": "howto",
+   "title": "Monitor the fleet",
+   "description": "Read the state of machines and clusters with pk-metal status and top, and page on the metrics with the alert rules.",
+   "href": "operate/day-2/monitor/",
+   "text": "Monitor the fleet"
+  },
+  "howto:network-checklist": {
+   "cat": "howto",
+   "title": "Network checklist",
+   "description": "The connections that the operator, the BMCs and the nodes need before the first install.",
+   "href": "operate/day-1/network-checklist/",
+   "text": "Network checklist"
+  },
+  "howto:pivot": {
+   "cat": "howto",
+   "title": "Pivot the operator",
+   "description": "Move the operator and its objects from the bootstrap cluster onto the Talos cluster that it built.",
+   "href": "operate/day-1/pivot/",
+   "text": "Pivot the operator"
+  },
+  "howto:reboot-a-node": {
+   "cat": "howto",
+   "title": "Reboot a node",
+   "description": "Propose a clean reboot of one Talos node - cordon, drain, reboot, wait until ready, uncordon.",
+   "href": "operate/day-2/reboot-a-node/",
+   "text": "Reboot a node"
+  },
+  "howto:reinstall-a-node": {
+   "cat": "howto",
+   "title": "Reinstall a node",
+   "description": "Wipe and install a node again on the same machine, after a corrupted install or a new install disk.",
+   "href": "operate/day-2/reinstall-a-node/",
+   "text": "Reinstall a node"
+  },
+  "howto:remove-a-node": {
+   "cat": "howto",
+   "title": "Remove a node and free its machine",
+   "description": "Delete the claim of a node, approve the release, and let the operator drain the node, reset the machine and give it back to the pool.",
+   "href": "operate/day-2/remove-a-node/",
+   "text": "Remove a node and free its machine"
+  },
+  "howto:replace-a-node": {
+   "cat": "howto",
+   "title": "Replace a node",
+   "description": "Move a node to another machine after a hardware failure, or replace a working machine by adding before removing.",
+   "href": "operate/day-2/replace-a-node/",
+   "text": "Replace a node"
+  },
+  "howto:restore-etcd": {
+   "cat": "howto",
+   "title": "Restore etcd",
+   "description": "Find what is wrong with the etcd of a cluster and restore it - one member, a lost majority, or the operator's own cluster.",
+   "href": "operate/day-2/restore-etcd/",
+   "text": "Restore etcd"
+  },
+  "howto:roll-out-a-change": {
+   "cat": "howto",
+   "title": "Roll out a change to a cluster",
+   "description": "Change the machine config, the Talos release or the Kubernetes version of a cluster, and approve the rollout that changes one node at a time.",
+   "href": "operate/day-2/roll-out-a-change/",
+   "text": "Roll out a change to a cluster"
+  },
+  "howto:rotate-bmc-credentials": {
+   "cat": "howto",
+   "title": "Rotate BMC credentials",
+   "description": "Let the operator run its own BMC account and change its password on a schedule.",
+   "href": "operate/day-2/rotate-bmc-credentials/",
+   "text": "Rotate BMC credentials"
+  },
+  "howto:rotate-cluster-credentials": {
+   "cat": "howto",
+   "title": "Rotate cluster credentials",
+   "description": "Set the lifetime of the published admin credentials, and rotate a cluster CA by hand.",
+   "href": "operate/day-2/rotate-cluster-credentials/",
+   "text": "Rotate cluster credentials"
+  },
+  "howto:scale-a-cluster": {
+   "cat": "howto",
+   "title": "Scale a cluster",
+   "description": "Add or remove workers and control planes with pk-metal scale, without a loss of the etcd majority.",
+   "href": "operate/day-2/scale-a-cluster/",
+   "text": "Scale a cluster"
+  },
+  "howto:upgrade-operator": {
+   "cat": "howto",
+   "title": "Upgrade the operator",
+   "description": "Read what the new version changes in the API, apply the new image and CRDs, and see what happens to the work that runs.",
+   "href": "operate/day-2/upgrade-operator/",
+   "text": "Upgrade the operator"
+  },
+  "kind:Asset": {
+   "cat": "kind",
+   "title": "Asset",
+   "description": "One machine as your records know it. You write it, and the operator finds the BMC from it.",
+   "href": "reference/kinds/asset/",
+   "text": "Asset"
+  },
+  "kind:BiosProfile": {
+   "cat": "kind",
+   "title": "BiosProfile",
+   "description": "A set of BIOS values that a group of machines must have. You write it in git. It selects Hosts by label.",
+   "href": "reference/kinds/biosprofile/",
+   "text": "BiosProfile"
+  },
+  "kind:BiosSchema": {
+   "cat": "kind",
+   "title": "BiosSchema",
+   "description": "The BIOS attributes that one machine has, what each one accepts, and which are read-only. The operator reads it from the BMC.",
+   "href": "reference/kinds/biosschema/",
+   "text": "BiosSchema"
+  },
+  "kind:BiosSettings": {
+   "cat": "kind",
+   "title": "BiosSettings",
+   "description": "The BIOS state of one machine. It shows the merged wanted values, the values on the machine and where each value came from.",
+   "href": "reference/kinds/biossettings/",
+   "text": "BiosSettings"
+  },
+  "kind:BootAsset": {
+   "cat": "kind",
+   "title": "BootAsset",
+   "description": "A boot artifact that the operator builds or addresses, and how a BMC fetches it. Three strategies, with or without secrets.",
+   "href": "reference/kinds/bootasset/",
+   "text": "BootAsset"
+  },
+  "kind:EndpointProfile": {
+   "cat": "kind",
+   "title": "EndpointProfile",
+   "description": "The account, the time servers and the certificate for a set of BMCs. You write it, and no approval is necessary.",
+   "href": "reference/kinds/endpointprofile/",
+   "text": "EndpointProfile"
+  },
+  "kind:EtcdBackupPolicy": {
+   "cat": "kind",
+   "title": "EtcdBackupPolicy",
+   "description": "Takes encrypted etcd snapshots of one TalosCluster on a schedule, and keeps a limited number of them.",
+   "href": "reference/kinds/etcdbackuppolicy/",
+   "text": "EtcdBackupPolicy"
+  },
+  "kind:EtcdSnapshot": {
+   "cat": "kind",
+   "title": "EtcdSnapshot",
+   "description": "One encrypted etcd snapshot of a TalosCluster, and the record of where it is and how the operator checked it.",
+   "href": "reference/kinds/etcdsnapshot/",
+   "text": "EtcdSnapshot"
+  },
+  "kind:FirmwareProfile": {
+   "cat": "kind",
+   "title": "FirmwareProfile",
+   "description": "The firmware that a group of machines must run, for the BMC and for system parts such as BIOS, network cards and RAID controllers.",
+   "href": "reference/kinds/firmwareprofile/",
+   "text": "FirmwareProfile"
+  },
+  "kind:Host": {
+   "cat": "kind",
+   "title": "Host",
+   "description": "One physical machine as the operator finds it through its BMC. The operator writes it. You read it.",
+   "href": "reference/kinds/host/",
+   "text": "Host"
+  },
+  "kind:HostClaim": {
+   "cat": "kind",
+   "title": "HostClaim",
+   "description": "A request for one machine. It binds a Host and names the TalosNode to install. You write it.",
+   "href": "reference/kinds/hostclaim/",
+   "text": "HostClaim"
+  },
+  "kind:HostOperation": {
+   "cat": "kind",
+   "title": "HostOperation",
+   "description": "One planned change to one machine, as a list of actions. A person approves it before it runs.",
+   "href": "reference/kinds/hostoperation/",
+   "text": "HostOperation"
+  },
+  "kind:MaintenanceWindow": {
+   "cat": "kind",
+   "title": "MaintenanceWindow",
+   "description": "The times when an approved operation can start on a set of machines. You write it.",
+   "href": "reference/kinds/maintenancewindow/",
+   "text": "MaintenanceWindow"
+  },
+  "kind:ManagementEndpoint": {
+   "cat": "kind",
+   "title": "ManagementEndpoint",
+   "description": "One BMC and the facts that it reports through Redfish. The operator writes it. You read it.",
+   "href": "reference/kinds/managementendpoint/",
+   "text": "ManagementEndpoint"
+  },
+  "kind:TalosCluster": {
+   "cat": "kind",
+   "title": "TalosCluster",
+   "description": "One Talos cluster. It holds what all its nodes share, and shows the state of the cluster that they make.",
+   "href": "reference/kinds/taloscluster/",
+   "text": "TalosCluster"
+  },
+  "kind:TalosNode": {
+   "cat": "kind",
+   "title": "TalosNode",
+   "description": "The configuration of one Talos node. The machine that a claim binds boots this configuration.",
+   "href": "reference/kinds/talosnode/",
+   "text": "TalosNode"
+  },
+  "kind:TalosRollout": {
+   "cat": "kind",
+   "title": "TalosRollout",
+   "description": "One change rolled through the nodes of a cluster in a safe order, under one approval of a frozen plan.",
+   "href": "reference/kinds/talosrollout/",
+   "text": "TalosRollout"
+  },
+  "kind:index": {
+   "cat": "kind",
+   "title": "Kinds",
+   "description": "All kinds of pk-metal, with their group, their scope, who writes them and which controller reconciles them.",
+   "href": "reference/kinds/",
+   "text": "Kinds"
+  },
+  "rb:admission-gate-degraded": {
+   "cat": "rb",
+   "title": "Admission gate degraded",
+   "description": "An admission policy of the approval gate, or its binding, is missing or does not deny. The rules that it holds are open until you apply it again.",
+   "href": "operate/runbooks/admission-gate-degraded/",
+   "text": "Admission gate degraded"
+  },
+  "rb:backup-failing": {
+   "cat": "rb",
+   "title": "Backup failing",
+   "description": "An EtcdBackupPolicy cannot take, store or verify snapshots, or the newest snapshot is too old.",
+   "href": "operate/runbooks/backup-failing/",
+   "text": "Backup failing"
+  },
+  "rb:bmc-unreachable": {
+   "cat": "rb",
+   "title": "BMC unreachable",
+   "description": "The operator cannot reach a BMC, or cannot find its address in the ledger.",
+   "href": "operate/runbooks/bmc-unreachable/",
+   "text": "BMC unreachable"
+  },
+  "rb:bootstrap-refused": {
+   "cat": "rb",
+   "title": "Bootstrap refused",
+   "description": "The operator does not bootstrap etcd - data lost after a bootstrap, old data present, or a restore pending.",
+   "href": "operate/runbooks/bootstrap-refused/",
+   "text": "Bootstrap refused"
+  },
+  "rb:claim-ambiguous": {
+   "cat": "rb",
+   "title": "Claim ambiguous",
+   "description": "A claim cannot bind one machine - the BMC controls several systems, or another claim holds the Host.",
+   "href": "operate/runbooks/claim-ambiguous/",
+   "text": "Claim ambiguous"
+  },
+  "rb:cluster-unavailable": {
+   "cat": "rb",
+   "title": "Cluster unavailable",
+   "description": "A bootstrapped TalosCluster reports Available=False. Find out if the Kubernetes API or a node is the cause, then go to the right runbook.",
+   "href": "operate/runbooks/cluster-unavailable/",
+   "text": "Cluster unavailable"
+  },
+  "rb:credentials-not-renewed": {
+   "cat": "rb",
+   "title": "Credentials not renewed",
+   "description": "A published kubeconfig or talosconfig comes near its expiry, and the operator did not mint a new one.",
+   "href": "operate/runbooks/credentials-not-renewed/",
+   "text": "Credentials not renewed"
+  },
+  "rb:disk-not-wiped": {
+   "cat": "rb",
+   "title": "Disk not wiped",
+   "description": "A released machine may still hold a node and its cluster credentials. The operator installs nothing on it until a wipe.",
+   "href": "operate/runbooks/disk-not-wiped/",
+   "text": "Disk not wiped"
+  },
+  "rb:drain-stuck": {
+   "cat": "rb",
+   "title": "Drain stuck",
+   "description": "A drain step ran out of time. The node stays cordoned.",
+   "href": "operate/runbooks/drain-stuck/",
+   "text": "Drain stuck"
+  },
+  "rb:etcd-unhealthy": {
+   "cat": "rb",
+   "title": "etcd unhealthy or quorum lost",
+   "description": "An etcd member is down, or etcd lost its majority. Find the case and never bootstrap again over the data.",
+   "href": "operate/runbooks/etcd-unhealthy/",
+   "text": "etcd unhealthy or quorum lost"
+  },
+  "rb:host-mismatch": {
+   "cat": "rb",
+   "title": "Host in Mismatch",
+   "description": "The serial in the Asset is not the serial that the BMC reports.",
+   "href": "operate/runbooks/host-mismatch/",
+   "text": "Host in Mismatch"
+  },
+  "rb:index": {
+   "cat": "rb",
+   "title": "Runbooks",
+   "description": "Find the runbook for what you see - a phase, a blocked reason or a condition.",
+   "href": "operate/runbooks/",
+   "text": "Runbooks"
+  },
+  "rb:management-cluster-lost": {
+   "cat": "rb",
+   "title": "Management cluster lost",
+   "description": "The cluster that runs the operator lost its etcd. Rebuild it from kind, git and the S3 snapshots.",
+   "href": "operate/runbooks/management-cluster-lost/",
+   "text": "Management cluster lost"
+  },
+  "rb:media-slot-busy": {
+   "cat": "rb",
+   "title": "Media slot busy or missing",
+   "description": "The install cannot mount its boot media - the slot refuses, the BMC has one slot, or the installer is not built.",
+   "href": "operate/runbooks/media-slot-busy/",
+   "text": "Media slot busy or missing"
+  },
+  "rb:node-not-ready": {
+   "cat": "rb",
+   "title": "Node not ready",
+   "description": "A Talos node does not reach running and ready, or the cluster reports nodes that are not Ready.",
+   "href": "operate/runbooks/node-not-ready/",
+   "text": "Node not ready"
+  },
+  "rb:operation-failed": {
+   "cat": "rb",
+   "title": "Operation failed",
+   "description": "An action of a HostOperation failed. The operator does not retry it.",
+   "href": "operate/runbooks/operation-failed/",
+   "text": "Operation failed"
+  },
+  "rb:operation-held": {
+   "cat": "rb",
+   "title": "Operation blocked",
+   "description": "An approved operation does not start, or a claim proposes nothing. A guard, a window or a claim hold blocks it.",
+   "href": "operate/runbooks/operation-held/",
+   "text": "Operation blocked"
+  },
+  "rb:operation-stuck": {
+   "cat": "rb",
+   "title": "Operation stuck",
+   "description": "A HostOperation stays Running in the same step for too long. Stop it safely with pk-metal abort.",
+   "href": "operate/runbooks/operation-stuck/",
+   "text": "Operation stuck"
+  },
+  "rb:reconcile-failing": {
+   "cat": "rb",
+   "title": "Controller failing",
+   "description": "Most passes of one controller fail, or a controller panicked. Read the error in the manager log and correct what the API server refuses.",
+   "href": "operate/runbooks/reconcile-failing/",
+   "text": "Controller failing"
+  },
+  "rb:rollout-paused": {
+   "cat": "rb",
+   "title": "Rollout paused or plan changed",
+   "description": "A TalosRollout does not go on - it pauses, waits for health, or ended because its plan changed or a node failed.",
+   "href": "operate/runbooks/rollout-paused/",
+   "text": "Rollout paused or plan changed"
+  },
+  "rb:workers-busy": {
+   "cat": "rb",
+   "title": "Operation workers busy",
+   "description": "Each HostOperation worker of the manager has been busy for an hour. Approved operations of other hosts wait. Wait for a planned change, or give the manager more workers.",
+   "href": "operate/runbooks/workers-busy/",
+   "text": "Operation workers busy"
+  },
+  "ref:admission-policies": {
+   "cat": "ref",
+   "title": "Admission policies",
+   "description": "The six ValidatingAdmissionPolicies that guard approval, provisioning, backups, BMC settings, guard lifts, the name of the requester and the site settings, rule by rule, and the MutatingAdmissionPolicies that write your username for you.",
+   "href": "reference/security/admission-policies/",
+   "text": "Admission policies"
+  },
+  "ref:audit-trail": {
+   "cat": "ref",
+   "title": "Audit trail",
+   "description": "Where pk-metal records who changed a machine, who approved it and who lifted a guard, and how long each record stays.",
+   "href": "reference/security/audit-trail/",
+   "text": "Audit trail"
+  },
+  "ref:compared-with": {
+   "cat": "ref",
+   "title": "Compared with other tools",
+   "description": "How the objects of pk-metal map to Cluster API with Metal3, Tinkerbell and Sidero Omni, and where the model is different.",
+   "href": "start/compared-with/",
+   "text": "Compared with other tools"
+  },
+  "ref:conditions": {
+   "cat": "ref",
+   "title": "Conditions and reasons",
+   "description": "All condition types and reasons that the operator writes, for the groups metal.platform-kit.org and os.platform-kit.org.",
+   "href": "reference/conditions/",
+   "text": "Conditions and reasons"
+  },
+  "ref:develop": {
+   "cat": "ref",
+   "title": "Develop pk-metal",
+   "description": "How to build and test the operator, the rules that the code must keep, and the places to change when you add an action.",
+   "href": "project/develop/",
+   "text": "Develop pk-metal"
+  },
+  "ref:glossary": {
+   "cat": "ref",
+   "title": "Glossary",
+   "description": "The words that this site uses with one meaning, each with a short definition and the page that explains it.",
+   "href": "reference/glossary/",
+   "text": "Glossary"
+  },
+  "ref:hardware": {
+   "cat": "ref",
+   "title": "Supported hardware",
+   "description": "The BMC models that the operator knows, what each test level proves for them, and what is not tested on real hardware.",
+   "href": "reference/hardware/",
+   "text": "Supported hardware"
+  },
+  "ref:labels-annotations": {
+   "cat": "ref",
+   "title": "Labels, annotations and finalizers",
+   "description": "All keys under metal.platform-kit.org and os.platform-kit.org that the operator reads or writes, and who sets each key.",
+   "href": "reference/labels-annotations/",
+   "text": "Labels, annotations and finalizers"
+  },
+  "ref:media-store": {
+   "cat": "ref",
+   "title": "Media store",
+   "description": "The volume and the HTTPS service from which BMCs fetch all boot media, under short grants.",
+   "href": "reference/media-store/",
+   "text": "Media store"
+  },
+  "ref:phases": {
+   "cat": "ref",
+   "title": "Phases",
+   "description": "All phases of Host, HostClaim, HostOperation and ManagementEndpoint, with the rule that gives each phase.",
+   "href": "reference/phases/",
+   "text": "Phases"
+  },
+  "ref:protocol-model": {
+   "cat": "ref",
+   "title": "Protocol model",
+   "description": "A TLA+ specification and three model tests check many orders of events in the claim and operation protocol, not one path at a time.",
+   "href": "project/protocol-model/",
+   "text": "Protocol model"
+  },
+  "ref:rbac": {
+   "cat": "ref",
+   "title": "RBAC",
+   "description": "The roles of pk-metal, what binds them, and who may propose and approve a change.",
+   "href": "reference/security/rbac/",
+   "text": "RBAC"
+  },
+  "ref:status": {
+   "cat": "ref",
+   "title": "Project status",
+   "description": "How mature pk-metal is - what is released, how stable the API is, what the tests cover and what is not tested on real hardware.",
+   "href": "project/status/",
+   "text": "Project status"
+  },
+  "ref:threat-model": {
+   "cat": "ref",
+   "title": "Threat model",
+   "description": "The trust boundaries of pk-metal, the secrets that cross them, and the control at each crossing.",
+   "href": "reference/security/threat-model/",
+   "text": "Threat model"
+  },
+  "ref:versions": {
+   "cat": "ref",
+   "title": "Versions",
+   "description": "The Talos, Kubernetes and architecture range that the operator accepts, and which releases the tests use.",
+   "href": "project/versions/",
+   "text": "Versions"
+  },
+  "tut:first-real-server": {
+   "cat": "tut",
+   "title": "First real server",
+   "description": "Take one real machine from a BMC check to an installed Talos node, with the operator in kind on your workstation.",
+   "href": "learn/first-real-server/",
+   "text": "First real server"
+  },
+  "tut:lab-day-2": {
+   "cat": "tut",
+   "title": "Day 2 in the lab",
+   "description": "Reboot a node, change the configuration of all nodes without a reboot, and upgrade Talos, each through an approval.",
+   "href": "learn/lab-day-2/",
+   "text": "Day 2 in the lab"
+  },
+  "tut:lab-disaster-recovery": {
+   "cat": "tut",
+   "title": "Disaster recovery in the lab",
+   "description": "Back up etcd, lose the etcd data on each control plane, and restore the cluster from an encrypted snapshot.",
+   "href": "learn/lab-disaster-recovery/",
+   "text": "Disaster recovery in the lab"
+  },
+  "tut:lab-first-cluster": {
+   "cat": "tut",
+   "title": "Your first cluster in the lab",
+   "description": "Make a Talos cluster with one control plane and two workers in the virtual lab, and approve each install.",
+   "href": "learn/lab-first-cluster/",
+   "text": "Your first cluster in the lab"
+  },
+  "tut:lab-pivot": {
+   "cat": "tut",
+   "title": "Pivot in the lab",
+   "description": "Move the operator from kind to the Talos cluster that it installed, then install a second cluster from there.",
+   "href": "learn/lab-pivot/",
+   "text": "Pivot in the lab"
+  },
+  "tut:lab-scaling": {
+   "cat": "tut",
+   "title": "Scaling in the lab",
+   "description": "Add control planes, remove a worker and replace the machine of a control plane, each through approved operations.",
+   "href": "learn/lab-scaling/",
+   "text": "Scaling in the lab"
+  }
+ },
+ "domains": {
+  "hw": {
+   "name": "Hardware and BMC",
+   "icon": "chip"
+  },
+  "k8s": {
+   "name": "Kubernetes and operator",
+   "icon": "wheel"
+  },
+  "lab": {
+   "name": "Virtual lab",
+   "icon": "flask"
+  },
+  "ops": {
+   "name": "Day-2 operations",
+   "icon": "calendar"
+  },
+  "redfish": {
+   "name": "Redfish",
+   "icon": "plug"
+  },
+  "safety": {
+   "name": "Approval and safety",
+   "icon": "shield"
+  },
+  "talos": {
+   "name": "Talos and nodes",
+   "icon": "layers"
+  }
+ },
+ "terms": {
+  "abort": {
+   "term": "abort",
+   "kind": "verb",
+   "domain": "safety",
+   "def": "To stop an operation before its next step. The operator then ejects the media, clears the boot override and uncordons the node.",
+   "href": "reference/glossary/#abort",
+   "forms": [
+    "abort",
+    "aborts",
+    "aborted"
+   ]
+  },
+  "ack-etcd-risk": {
+   "term": "ack-etcd-risk",
+   "kind": "annotation",
+   "domain": "safety",
+   "def": "The metal.platform-kit.org/ack-etcd-risk annotation on a HostClaim or a TalosNode. It lets a removal go on that puts quorum at risk. Its value is \"<username>: <reason>\". With config/name-stamp, the reason alone is enough.",
+   "href": "reference/glossary/#ack-etcd-risk",
+   "forms": [
+    "ack-etcd-risk"
+   ]
+  },
+  "action": {
+   "term": "action",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "One step of a HostOperation, for example a power cycle, a media insert or a Talos upgrade. Each action has one goal, and the operator checks that the machine reaches it.",
+   "href": "reference/glossary/#action",
+   "forms": [
+    "action",
+    "actions"
+   ]
+  },
+  "admin-group": {
+   "term": "admin group",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "The group whose members make the decisions that no approval covers. A site setting names it, pk-metal:admins by default. Membership comes from your credential, not from a RoleBinding.",
+   "href": "reference/glossary/#admin-group",
+   "forms": [
+    "admin group"
+   ]
+  },
+  "admission-policy": {
+   "term": "admission policy",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A rule in the API server that refuses a change to an object. pk-metal uses them to make sure that a person approves as themselves.",
+   "href": "reference/glossary/#admission-policy",
+   "forms": [
+    "admission policy",
+    "admission policies"
+   ]
+  },
+  "age": {
+   "term": "age",
+   "kind": "tool",
+   "domain": "ops",
+   "def": "A file encryption tool. The operator encrypts each etcd snapshot with age to public keys. Only a holder of an age identity can decrypt it.",
+   "href": "reference/glossary/#age",
+   "forms": [
+    "age"
+   ],
+   "guards": {
+    "not_before": "^\\s+(of|limit)"
+   }
+  },
+  "age-identity": {
+   "term": "age identity",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The private key that decrypts an etcd snapshot. The operator has only the public keys. Keep the identities away from the cluster.",
+   "href": "reference/glossary/#age-identity",
+   "forms": [
+    "age identity",
+    "age identities"
+   ]
+  },
+  "approval": {
+   "term": "approval",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "The decision of a person that a proposed change can run. You approve with pk-metal approve. A site setting tells if you can approve your own change.",
+   "href": "reference/glossary/#approval",
+   "forms": [
+    "approval",
+    "approvals",
+    "approve",
+    "approves",
+    "approved"
+   ],
+   "scope": "page"
+  },
+  "approver": {
+   "term": "approver",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "A person who can approve operations and rollouts: a person with patch on them. Bind the ClusterRole pk-metal-approver to these persons. The ClusterRole pk-metal-admin can approve too.",
+   "href": "reference/glossary/#approver",
+   "forms": [
+    "approver",
+    "approvers",
+    "pk-metal-approver"
+   ]
+  },
+  "asset": {
+   "term": "Asset",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind that you write for each physical machine: its serial number and the MAC address of its BMC. The operator does nothing with a machine until an Asset names it.",
+   "href": "reference/glossary/#asset",
+   "forms": [
+    "Asset",
+    "Assets"
+   ]
+  },
+  "baseline": {
+   "term": "baseline",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "The state of the machine that an operation records before its first step. The operator compares later observations with it.",
+   "href": "reference/glossary/#baseline",
+   "forms": [
+    "baseline"
+   ]
+  },
+  "bios": {
+   "term": "BIOS",
+   "abbr": "Basic Input/Output System",
+   "kind": "abbr",
+   "domain": "hw",
+   "def": "The firmware that starts a server before the operating system. In this documentation, BIOS settings are the settings of that firmware, also on UEFI machines.",
+   "href": "reference/glossary/#bios",
+   "forms": [
+    "BIOS"
+   ]
+  },
+  "biosprofile": {
+   "term": "BiosProfile",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind that sets BIOS settings for a group of Hosts. More than one profile can apply to one Host. The result is its BiosSettings.",
+   "href": "reference/glossary/#biosprofile",
+   "forms": [
+    "BiosProfile",
+    "BiosProfiles"
+   ]
+  },
+  "biosschema": {
+   "term": "BIOS schema",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The list of BIOS attributes that one machine has, with the values that each attribute accepts. The operator reads it from the machine. A BiosProfile can ask only for these attributes.",
+   "href": "reference/glossary/#biosschema",
+   "forms": [
+    "BiosSchema",
+    "BiosSchemas",
+    "BIOS schema"
+   ]
+  },
+  "biossettings": {
+   "term": "BiosSettings",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind that holds the BIOS state of one Host: the wanted values, the actual values and the source profile of each value.",
+   "href": "reference/glossary/#biossettings",
+   "forms": [
+    "BiosSettings"
+   ]
+  },
+  "blocked-on": {
+   "term": "blockedOn",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A status field that gives the reason why an object cannot go on. pk-metal status shows it in the BLOCKED column.",
+   "href": "reference/glossary/#blocked-on",
+   "forms": [
+    "blockedOn",
+    "BLOCKED"
+   ]
+  },
+  "bmc": {
+   "term": "BMC",
+   "abbr": "Baseboard Management Controller",
+   "kind": "abbr",
+   "domain": "hw",
+   "def": "A small computer on the main board of a server. It controls the power, the boot order and the virtual media of the server, also when the server is off. The operator talks to it through Redfish.",
+   "href": "reference/glossary/#bmc",
+   "forms": [
+    "BMC",
+    "BMCs"
+   ]
+  },
+  "boot-override": {
+   "term": "boot override",
+   "kind": "noun",
+   "domain": "hw",
+   "def": "A setting on the BMC that tells the server which device to boot from at the next start. The operator sets a one-time override to the virtual CD.",
+   "href": "reference/glossary/#boot-override",
+   "forms": [
+    "boot override",
+    "boot overrides"
+   ]
+  },
+  "bootasset": {
+   "term": "BootAsset",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind for one boot image. It is a config ISO, an image from the image factory, or an installer with the config inside.",
+   "href": "reference/glossary/#bootasset",
+   "forms": [
+    "BootAsset",
+    "BootAssets"
+   ]
+  },
+  "bootstrap": {
+   "term": "bootstrap",
+   "kind": "verb",
+   "domain": "talos",
+   "def": "To start etcd on the first control plane of a new Talos cluster. The operator does this one time, when all control planes answer.",
+   "href": "reference/glossary/#bootstrap",
+   "forms": [
+    "bootstrap",
+    "bootstraps",
+    "bootstrapped"
+   ]
+  },
+  "bootstrap-cluster": {
+   "term": "bootstrap cluster",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "A small, temporary Kubernetes cluster, often kind on a workstation. The operator starts in it and installs the first Talos cluster. In a pivot it is the source cluster.",
+   "href": "reference/glossary/#bootstrap-cluster",
+   "forms": [
+    "bootstrap cluster",
+    "bootstrap clusters",
+    "source cluster"
+   ]
+  },
+  "canary-pause": {
+   "term": "pause after the first node",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "Each rollout stops after its first node. Examine that node, then continue with pk-metal rollout resume.",
+   "href": "reference/glossary/#canary-pause",
+   "forms": [
+    "canary pause",
+    "CanaryPause"
+   ]
+  },
+  "cel": {
+   "term": "CEL",
+   "abbr": "Common Expression Language",
+   "kind": "abbr",
+   "domain": "k8s",
+   "def": "A small expression language. CRD validation rules and admission policies use CEL to check an object before the API server stores it.",
+   "href": "reference/glossary/#cel",
+   "forms": [
+    "CEL"
+   ]
+  },
+  "check-in": {
+   "term": "check-in",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The moment when a booted machine answers on the Talos API with the config of its node. After the check-in, the operator ejects the boot media.",
+   "href": "reference/glossary/#check-in",
+   "forms": [
+    "check-in",
+    "check-ins",
+    "checks in",
+    "checked in"
+   ]
+  },
+  "cluster-guard": {
+   "term": "cluster guard",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "A rule that holds a step that stops a control plane. The step waits while another control plane is down, or while etcd can lose its quorum.",
+   "href": "reference/glossary/#cluster-guard",
+   "forms": [
+    "cluster guard"
+   ]
+  },
+  "clusterrolebinding": {
+   "term": "ClusterRoleBinding",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The Kubernetes kind that gives a ClusterRole to users, groups or service accounts in all namespaces. pk-metal uses them for the operator, the approvers and the administrators.",
+   "href": "reference/glossary/#clusterrolebinding",
+   "forms": [
+    "ClusterRoleBinding",
+    "ClusterRoleBindings"
+   ]
+  },
+  "condition": {
+   "term": "condition",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "One observation in the status of an object, with a type, a status (True, False or Unknown), a reason and a message. Read the conditions to find why an object waits.",
+   "href": "reference/glossary/#condition",
+   "forms": [
+    "condition",
+    "conditions"
+   ]
+  },
+  "control-plane": {
+   "term": "control plane",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "A node that runs the Kubernetes API server and an etcd member. A cluster needs a majority of its control planes to work.",
+   "href": "reference/glossary/#control-plane",
+   "forms": [
+    "control plane",
+    "control planes",
+    "control-plane"
+   ]
+  },
+  "controller": {
+   "term": "controller",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "One control loop in the manager. Each controller watches one primary kind and reconciles its objects.",
+   "href": "reference/glossary/#controller",
+   "forms": [
+    "controller",
+    "controllers",
+    "reconciler",
+    "reconcilers"
+   ]
+  },
+  "convergence": {
+   "term": "convergence",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The process that makes the BIOS, firmware and BMC settings of a machine agree with its profiles. For BIOS and firmware, the operator proposes an operation.",
+   "href": "reference/glossary/#convergence",
+   "forms": [
+    "convergence",
+    "converge",
+    "converges",
+    "converged"
+   ]
+  },
+  "cordon": {
+   "term": "cordon",
+   "kind": "verb",
+   "domain": "ops",
+   "def": "To mark a Kubernetes node so that no new pods start on it. Pods that run continue to run.",
+   "href": "reference/glossary/#cordon",
+   "forms": [
+    "cordon",
+    "cordons",
+    "cordoned"
+   ]
+  },
+  "crd": {
+   "term": "CRD",
+   "abbr": "CustomResourceDefinition",
+   "kind": "abbr",
+   "domain": "k8s",
+   "def": "A Kubernetes object that adds a kind and its schema to the API server. pk-metal adds its kinds in the groups metal.platform-kit.org and os.platform-kit.org.",
+   "href": "reference/glossary/#crd",
+   "forms": [
+    "CRD",
+    "CRDs"
+   ]
+  },
+  "credential-rotation": {
+   "term": "credential rotation",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The change of the BMC password to a new value that the operator manages. An EndpointProfile asks for it. The factory login stays as a way back in.",
+   "href": "reference/glossary/#credential-rotation",
+   "forms": [
+    "credential rotation",
+    "password rotation"
+   ]
+  },
+  "credentials-ttl": {
+   "term": "credentials TTL",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The lifetime of the admin kubeconfig and talosconfig that the operator publishes. The default is 24 hours. The operator issues new ones when one third of the time remains.",
+   "href": "reference/glossary/#credentials-ttl",
+   "forms": [
+    "credentials TTL"
+   ]
+  },
+  "credentialsref": {
+   "term": "credentialsRef",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "The field of an Asset that names a Secret with the user name and password of the BMC. The Secret is in the namespace of the operator.",
+   "href": "reference/glossary/#credentialsref",
+   "forms": [
+    "credentialsRef"
+   ]
+  },
+  "day-0": {
+   "term": "day 0",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The first machines of a site, before a cluster exists. pk-metal boot and pk-metal bootstrap work without the operator for this.",
+   "href": "reference/glossary/#day-0",
+   "forms": [
+    "day 0"
+   ]
+  },
+  "day-1": {
+   "term": "day 1",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The install: a machine goes from powered off to a Ready node.",
+   "href": "reference/glossary/#day-1",
+   "forms": [
+    "day 1",
+    "day-1"
+   ]
+  },
+  "day-2": {
+   "term": "day 2",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "All work after the install, while workloads run: reboots, upgrades, config changes, backups and changes to the hardware.",
+   "href": "reference/glossary/#day-2",
+   "forms": [
+    "day 2",
+    "day-2"
+   ]
+  },
+  "dhcp": {
+   "term": "DHCP",
+   "abbr": "Dynamic Host Configuration Protocol",
+   "kind": "abbr",
+   "domain": "hw",
+   "def": "A protocol that gives a network address to a machine when it starts. pk-metal does not need DHCP for the BMCs. Talos nodes can use it or static addresses.",
+   "href": "reference/glossary/#dhcp",
+   "forms": [
+    "DHCP"
+   ]
+  },
+  "dialect": {
+   "term": "dialect",
+   "kind": "noun",
+   "domain": "redfish",
+   "def": "The way a BMC vendor implements a Redfish function, for example the standard InsertMedia action or an OEM action. The operator reads the dialect from the BMC and uses it.",
+   "href": "reference/glossary/#dialect",
+   "forms": [
+    "dialect",
+    "dialects"
+   ]
+  },
+  "disk-not-wiped": {
+   "term": "not wiped",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The state of a Host after a release that could not reset the node. The disk still holds the node. The operator installs nothing on it until a wipe.",
+   "href": "reference/glossary/#disk-not-wiped",
+   "forms": [
+    "not wiped",
+    "DiskWiped"
+   ]
+  },
+  "doctor": {
+   "term": "doctor",
+   "kind": "tool",
+   "domain": "lab",
+   "def": "The lab task that checks the workstation before the first start: the tools, Docker and the host resources that the lab needs.",
+   "href": "reference/glossary/#doctor",
+   "forms": [
+    "doctor"
+   ]
+  },
+  "drain": {
+   "term": "drain",
+   "kind": "verb",
+   "domain": "ops",
+   "def": "To move the pods away from a node through the eviction API. The node is cordoned first. A PodDisruptionBudget can make the drain wait.",
+   "href": "reference/glossary/#drain",
+   "forms": [
+    "drain",
+    "drains",
+    "drained"
+   ]
+  },
+  "drift": {
+   "term": "drift",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "A difference between the wanted state and the machine. A reset that no operation explains sets the Host condition Drifted. This is information, not an error.",
+   "href": "reference/glossary/#drift",
+   "forms": [
+    "drift",
+    "Drifted"
+   ]
+  },
+  "embedded-installer": {
+   "term": "embedded installer",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "An installer ISO with the machine config of one node inside. The operator builds it for a blank machine behind a one-slot BMC.",
+   "href": "reference/glossary/#embedded-installer",
+   "forms": [
+    "embedded installer",
+    "embedded installers"
+   ]
+  },
+  "endpointprofile": {
+   "term": "EndpointProfile",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind that sets the configuration of the BMCs themselves: users, time sources and certificates. It applies to the endpoints that its selector selects, without an approval.",
+   "href": "reference/glossary/#endpointprofile",
+   "forms": [
+    "EndpointProfile",
+    "EndpointProfiles"
+   ]
+  },
+  "enroll": {
+   "term": "enroll",
+   "kind": "verb",
+   "domain": "ops",
+   "def": "To add a machine to the operator: write its Asset and its credentials Secret, and add its BMC to the ledger.",
+   "href": "reference/glossary/#enroll",
+   "forms": [
+    "enroll",
+    "enrolls",
+    "enrolled",
+    "enrolling"
+   ]
+  },
+  "ephemeral-partition": {
+   "term": "EPHEMERAL partition",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The Talos partition that holds the pod data and the etcd data of a node. A reset of this partition removes the etcd data of the node.",
+   "href": "reference/glossary/#ephemeral-partition",
+   "forms": [
+    "EPHEMERAL"
+   ]
+  },
+  "etcd": {
+   "term": "etcd",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The database that keeps the state of a Kubernetes cluster. Each control plane runs one etcd member.",
+   "href": "reference/glossary/#etcd",
+   "forms": [
+    "etcd"
+   ]
+  },
+  "etcd-member": {
+   "term": "etcd member",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "One etcd process in the cluster, on one control plane. A member that leaves or goes down changes the quorum.",
+   "href": "reference/glossary/#etcd-member",
+   "forms": [
+    "etcd member",
+    "etcd members"
+   ]
+  },
+  "etcd-recover": {
+   "term": "EtcdRecover",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The action that bootstraps etcd again from a snapshot on one control plane. Use it only when etcd has lost its data on all control planes.",
+   "href": "reference/glossary/#etcd-recover",
+   "forms": [
+    "EtcdRecover"
+   ]
+  },
+  "etcdbackuppolicy": {
+   "term": "EtcdBackupPolicy",
+   "kind": "api-kind",
+   "domain": "ops",
+   "def": "The kind that takes encrypted etcd snapshots of one TalosCluster on a schedule. A snapshot changes no machine, so it needs no approval.",
+   "href": "reference/glossary/#etcdbackuppolicy",
+   "forms": [
+    "EtcdBackupPolicy",
+    "EtcdBackupPolicies",
+    "backup policy"
+   ]
+  },
+  "etcdsnapshot": {
+   "term": "EtcdSnapshot",
+   "kind": "api-kind",
+   "domain": "ops",
+   "def": "The kind for one encrypted etcd snapshot of a cluster. A restore from a snapshot is an operation that waits for approval.",
+   "href": "reference/glossary/#etcdsnapshot",
+   "forms": [
+    "EtcdSnapshot",
+    "EtcdSnapshots",
+    "snapshot",
+    "snapshots"
+   ]
+  },
+  "executor": {
+   "term": "executor",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "The HostOperation controller. It runs the steps of an approved HostOperation, one at a time.",
+   "href": "reference/glossary/#executor",
+   "forms": [
+    "executor"
+   ]
+  },
+  "field-manager": {
+   "term": "field manager",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "The name of the writer that the API server records for each field that the writer sets. Two writers of one object use two field managers.",
+   "href": "reference/glossary/#field-manager",
+   "forms": [
+    "field manager",
+    "field managers"
+   ]
+  },
+  "finalizer": {
+   "term": "finalizer",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A key on an object that stops its deletion until a controller removes the key. The operator uses finalizers to release a machine before its claim goes away.",
+   "href": "reference/glossary/#finalizer",
+   "forms": [
+    "finalizer",
+    "finalizers"
+   ]
+  },
+  "firmware": {
+   "term": "firmware",
+   "kind": "noun",
+   "domain": "hw",
+   "def": "The software inside a hardware part, for example the BMC, the BIOS, a network card or a RAID controller. A FirmwareProfile sets the version that a group of machines must have.",
+   "href": "reference/glossary/#firmware",
+   "forms": [
+    "firmware"
+   ]
+  },
+  "firmware-hang-guard": {
+   "term": "firmware-hang guard",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "A check of the simulated fleet. When OVMF stops after a power-on, before a boot, the fleet power cycles the virtual machine one time.",
+   "href": "reference/glossary/#firmware-hang-guard",
+   "forms": [
+    "firmware-hang guard"
+   ]
+  },
+  "firmwareprofile": {
+   "term": "FirmwareProfile",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind that sets the firmware versions for a group of Hosts. If a machine has a different version, the operator proposes a HostOperation to flash it.",
+   "href": "reference/glossary/#firmwareprofile",
+   "forms": [
+    "FirmwareProfile",
+    "FirmwareProfiles",
+    "firmware profile",
+    "firmware profiles"
+   ]
+  },
+  "fleet": {
+   "term": "fleet",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "A group of simulated BMCs from one file, with pk-lab sim fleet. Each BMC has a machine behind it.",
+   "href": "reference/glossary/#fleet",
+   "forms": [
+    "fleet"
+   ]
+  },
+  "grant": {
+   "term": "grant",
+   "kind": "noun",
+   "domain": "redfish",
+   "def": "A random token in the media URL for one medium of one operation. The first address that fetches it owns it. The grant stops when the operation ends. A medium that carries a secret also gets a one-time user name and password.",
+   "href": "reference/glossary/#grant",
+   "forms": [
+    "grant",
+    "grants",
+    "media grant",
+    "media grants"
+   ]
+  },
+  "hand-off-record": {
+   "term": "hand-off record",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The field status.handOff of a HostClaim. It records which machine runs which node, and since when. The operator does not install a machine with a hand-off record again.",
+   "href": "reference/glossary/#hand-off-record",
+   "forms": [
+    "hand-off record",
+    "hand-off",
+    "handOff"
+   ]
+  },
+  "health-gate": {
+   "term": "health gate",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The checks before each node of a rollout. etcd has a leader, no member has an error or is a learner, and the Kubernetes nodes are Ready.",
+   "href": "reference/glossary/#health-gate",
+   "forms": [
+    "health gate",
+    "health gates"
+   ]
+  },
+  "hold": {
+   "term": "hold",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "The metal.platform-kit.org/hold annotation on a HostClaim. While it is there, the operator proposes nothing for the claim. Nothing on the machine changes.",
+   "href": "reference/glossary/#hold",
+   "forms": [
+    "hold"
+   ],
+   "guards": {
+    "only_after": "(?:\\b(?:a|the|no|its|their|this|any|on|of|per|with|without|new)\\s+|metal\\.platform-kit\\.org/)$"
+   }
+  },
+  "host": {
+   "term": "Host",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind for one physical machine as the operator found it through its BMC. The operator makes it and names it after the serial number.",
+   "href": "reference/glossary/#host",
+   "forms": [
+    "Host",
+    "Hosts"
+   ],
+   "scope": "page"
+  },
+  "host-maintenance": {
+   "term": "Maintenance (Host)",
+   "kind": "phase",
+   "domain": "safety",
+   "def": "The phase of a Host with the metal.platform-kit.org/maintenance annotation. The operator proposes nothing for the machine. A step that runs finishes.",
+   "href": "reference/glossary/#host-maintenance",
+   "forms": []
+  },
+  "hostclaim": {
+   "term": "HostClaim",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind that takes one Host for your use. With spec.os it is an install order. When you delete it, the operator releases the machine.",
+   "href": "reference/glossary/#hostclaim",
+   "forms": [
+    "HostClaim",
+    "HostClaims",
+    "claim",
+    "claims"
+   ]
+  },
+  "hostoperation": {
+   "term": "HostOperation",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind for one change to one machine: a list of actions that run in sequence after one approval. The operator proposes it. A person approves it.",
+   "href": "reference/glossary/#hostoperation",
+   "forms": [
+    "HostOperation",
+    "HostOperations",
+    "operation",
+    "operations"
+   ]
+  },
+  "identity": {
+   "term": "identity",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "The facts that name one machine: serial number and BMC MAC address. The operator compares the identity in the Asset with the identity that the BMC reports.",
+   "href": "reference/glossary/#identity",
+   "forms": [
+    "identity"
+   ]
+  },
+  "image-factory": {
+   "term": "image factory",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The Talos service that builds boot images and installer images from a schematic. The default is factory.talos.dev. You can run your own.",
+   "href": "reference/glossary/#image-factory",
+   "forms": [
+    "image factory",
+    "Image Factory"
+   ]
+  },
+  "imager": {
+   "term": "imager",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The Talos tool that builds an ISO. The operator runs it as a Kubernetes Job to build embedded installers.",
+   "href": "reference/glossary/#imager",
+   "forms": [
+    "imager",
+    "Talos imager"
+   ]
+  },
+  "impersonation": {
+   "term": "impersonation",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A request that a user sends as another user or group, with the kubectl flags --as and --as-group. The API server checks the permission of the user to impersonate.",
+   "href": "reference/glossary/#impersonation",
+   "forms": [
+    "impersonation",
+    "impersonate",
+    "impersonates"
+   ]
+  },
+  "install": {
+   "term": "install",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The boot operation that puts Talos and the node config on the install disk of a machine. A HostClaim with spec.os starts it, after approval.",
+   "href": "reference/glossary/#install",
+   "forms": [
+    "install",
+    "installs"
+   ],
+   "scope": "page"
+  },
+  "install-disk": {
+   "term": "install disk",
+   "kind": "noun",
+   "domain": "hw",
+   "def": "The disk that Talos installs onto. The installDiskSelector of the TalosNode selects it. The install erases all data on this disk.",
+   "href": "reference/glossary/#install-disk",
+   "forms": [
+    "install disk",
+    "install disks"
+   ]
+  },
+  "installer-image": {
+   "term": "installer image",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The Talos image that installs Talos on the install disk. The machine boots it from virtual media, or a node pulls it for an upgrade.",
+   "href": "reference/glossary/#installer-image",
+   "forms": [
+    "installer image",
+    "installer images",
+    "installer"
+   ]
+  },
+  "inventory": {
+   "term": "inventory",
+   "kind": "noun",
+   "domain": "redfish",
+   "def": "The hardware facts that a BMC reports: vendor, model, serial numbers, systems, media slots and firmware versions. The operator keeps them in the status of the ManagementEndpoint and the Host.",
+   "href": "reference/glossary/#inventory",
+   "forms": [
+    "inventory"
+   ]
+  },
+  "iso": {
+   "term": "ISO",
+   "abbr": "ISO 9660 disk image",
+   "kind": "abbr",
+   "domain": "hw",
+   "def": "A file that holds the content of a CD or DVD. The BMC attaches an ISO as virtual media, and the machine boots from it.",
+   "href": "reference/glossary/#iso",
+   "forms": [
+    "ISO",
+    "ISOs"
+   ]
+  },
+  "kind": {
+   "term": "kind",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "The type of a Kubernetes API object, for example Host or HostClaim. Each kind has a schema, and a CRD adds a kind to the cluster.",
+   "href": "reference/glossary/#kind",
+   "forms": [
+    "kind",
+    "kinds"
+   ],
+   "guards": {
+    "not_before": "^\\s+cluster"
+   }
+  },
+  "kind-tool": {
+   "term": "kind (the tool)",
+   "abbr": "Kubernetes in Docker",
+   "kind": "tool",
+   "domain": "lab",
+   "def": "A tool that runs a Kubernetes cluster in containers. The lab uses a kind cluster as the first management cluster.",
+   "href": "reference/glossary/#kind-tool",
+   "forms": [
+    "kind cluster",
+    "kind clusters"
+   ]
+  },
+  "kubeconfig": {
+   "term": "kubeconfig",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A file with the address of a Kubernetes cluster and the credentials to connect to it. kubectl and pk-metal read it.",
+   "href": "reference/glossary/#kubeconfig",
+   "forms": [
+    "kubeconfig",
+    "kubeconfigs"
+   ]
+  },
+  "kubectl": {
+   "term": "kubectl",
+   "kind": "tool",
+   "domain": "k8s",
+   "def": "The command-line client of Kubernetes. Use it to apply, read and delete the objects of the operator.",
+   "href": "reference/glossary/#kubectl",
+   "forms": [
+    "kubectl"
+   ]
+  },
+  "kubernetes": {
+   "term": "Kubernetes",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A system that runs containers on a group of machines and keeps the state of the cluster as API objects. pk-metal runs in one Kubernetes cluster and installs others.",
+   "href": "reference/glossary/#kubernetes",
+   "forms": [
+    "Kubernetes"
+   ]
+  },
+  "lab-bridge": {
+   "term": "lab bridge",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "The Linux network bridge of the lab. The lab machines and the BMCs connect to it. Only the network script needs root.",
+   "href": "reference/glossary/#lab-bridge",
+   "forms": [
+    "lab bridge",
+    "pkbr0"
+   ]
+  },
+  "lab-spec": {
+   "term": "lab spec",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "The file lab.yaml of the repository lab. It gives the cluster name, the versions, the size and the shape of the lab machines.",
+   "href": "reference/glossary/#lab-spec",
+   "forms": [
+    "lab spec"
+   ]
+  },
+  "lab-yaml": {
+   "term": "lab.yaml",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "The one file that describes the virtual lab: the cluster, the machines and their addresses. PK_LAB_NODES sets its size.",
+   "href": "reference/glossary/#lab-yaml",
+   "forms": [
+    "lab.yaml"
+   ]
+  },
+  "lane": {
+   "term": "lane",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A group of controllers that the manager starts together, in a fixed order. A lane has one main controller and can have helper controllers.",
+   "href": "reference/glossary/#lane",
+   "forms": [
+    "lane",
+    "lanes"
+   ]
+  },
+  "leader": {
+   "term": "leader",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The etcd member that orders all writes. A rollout updates the leader last, so that etcd elects a new leader only one time.",
+   "href": "reference/glossary/#leader",
+   "forms": [
+    "leader",
+    "etcd leader"
+   ]
+  },
+  "leader-election": {
+   "term": "leader election",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "With the --leader-elect flag, only one manager pod runs the controllers. That pod holds a Lease. The other pods wait until the Lease is free.",
+   "href": "reference/glossary/#leader-election",
+   "forms": [
+    "leader election"
+   ]
+  },
+  "learner": {
+   "term": "learner",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "A new etcd member that copies the data but does not vote. etcd promotes it when it has the data. The operator adds one control plane at a time.",
+   "href": "reference/glossary/#learner",
+   "forms": [
+    "learner",
+    "learners"
+   ]
+  },
+  "ledger": {
+   "term": "ledger",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "A list that gives the address of each BMC for its MAC address. It is the ConfigMap pk-metal-ledger. The operator reads it when it starts.",
+   "href": "reference/glossary/#ledger",
+   "forms": [
+    "ledger"
+   ]
+  },
+  "machine-config": {
+   "term": "machine config",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The YAML document that configures one Talos node completely. The operator renders it from the TalosCluster and the TalosNode, and keeps it in a Secret.",
+   "href": "reference/glossary/#machine-config",
+   "forms": [
+    "machine config",
+    "machine configs"
+   ]
+  },
+  "maintenancewindow": {
+   "term": "maintenance window",
+   "kind": "api-kind",
+   "domain": "ops",
+   "def": "A MaintenanceWindow object says when approved work can start on a set of machines. It never approves work. A step that runs does not stop when the window closes.",
+   "href": "reference/glossary/#maintenancewindow",
+   "forms": [
+    "MaintenanceWindow",
+    "MaintenanceWindows",
+    "maintenance window",
+    "maintenance windows"
+   ]
+  },
+  "managed-account": {
+   "term": "managed account",
+   "kind": "noun",
+   "domain": "redfish",
+   "def": "The BMC account that the operator makes and rotates. Its password is in the Secret endpoint-creds-<endpoint> in the namespace of the operator.",
+   "href": "reference/glossary/#managed-account",
+   "forms": [
+    "managed account",
+    "managed accounts"
+   ]
+  },
+  "management-cluster": {
+   "term": "management cluster",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "The Kubernetes cluster that runs the operator and keeps all its objects. At first it is often a kind cluster. A pivot moves the operator to another cluster.",
+   "href": "reference/glossary/#management-cluster",
+   "forms": [
+    "management cluster",
+    "management clusters"
+   ]
+  },
+  "managementendpoint": {
+   "term": "ManagementEndpoint",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The kind for one BMC. The operator makes it from an Asset and the ledger, and keeps in it what the BMC reports.",
+   "href": "reference/glossary/#managementendpoint",
+   "forms": [
+    "ManagementEndpoint",
+    "ManagementEndpoints",
+    "endpoint",
+    "endpoints"
+   ],
+   "guards": {
+    "not_after": "(cluster|API|Kubernetes)\\s+$"
+   }
+  },
+  "manager": {
+   "term": "manager",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "The process of the pk-metal operator. It runs all controllers and the media service. Its flags set the ledger file, the media URL and the image factory.",
+   "href": "reference/glossary/#manager",
+   "forms": [
+    "manager",
+    "pk-metal-manager"
+   ]
+  },
+  "media-service": {
+   "term": "media service",
+   "kind": "noun",
+   "domain": "redfish",
+   "def": "The HTTPS server in the manager that gives boot images to BMCs. The manager flag --media-url sets the address that BMCs use.",
+   "href": "reference/glossary/#media-service",
+   "forms": [
+    "media service",
+    "media server"
+   ]
+  },
+  "media-slot": {
+   "term": "media slot",
+   "kind": "noun",
+   "domain": "hw",
+   "def": "One place on a BMC that holds one virtual media image. Most BMCs have two or more slots. Some BMCs have only one.",
+   "href": "reference/glossary/#media-slot",
+   "forms": [
+    "media slot",
+    "media slots",
+    "virtual media slot",
+    "virtual media slots"
+   ]
+  },
+  "media-store": {
+   "term": "media store",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "A volume of the operator that keeps the embedded installers. The files contain machine configs in plain text. Use an encrypted StorageClass for it.",
+   "href": "reference/glossary/#media-store",
+   "forms": [
+    "media store"
+   ]
+  },
+  "mise": {
+   "term": "mise",
+   "kind": "tool",
+   "domain": "lab",
+   "def": "The tool that installs the pinned tools of the project and runs its tasks, for example mise run lab:up.",
+   "href": "reference/glossary/#mise",
+   "forms": [
+    "mise"
+   ]
+  },
+  "mismatch": {
+   "term": "Mismatch",
+   "kind": "phase",
+   "domain": "safety",
+   "def": "The phase of a ManagementEndpoint when the BMC reports another serial number or MAC address than the Asset. The operator does nothing to the machine.",
+   "href": "reference/glossary/#mismatch",
+   "forms": [
+    "Mismatch"
+   ]
+  },
+  "namespace": {
+   "term": "namespace",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A named group of objects in a Kubernetes cluster. The operator keeps its Secrets and its manager in the namespace pk-metal.",
+   "href": "reference/glossary/#namespace",
+   "forms": [
+    "namespace",
+    "namespaces"
+   ]
+  },
+  "node": {
+   "term": "node",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "A Kubernetes member that runs Talos. A node runs on a Host. Do not use \"node\" for the hardware: write \"machine\".",
+   "href": "reference/glossary/#node",
+   "forms": [
+    "node",
+    "nodes"
+   ],
+   "scope": "page"
+  },
+  "nodeport": {
+   "term": "NodePort",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A Kubernetes Service type that opens one port on each node of the cluster. The BMCs can reach the media service through a NodePort.",
+   "href": "reference/glossary/#nodeport",
+   "forms": [
+    "NodePort",
+    "NodePorts"
+   ]
+  },
+  "one-slot-bmc": {
+   "term": "one-slot BMC",
+   "kind": "noun",
+   "domain": "hw",
+   "def": "A BMC that holds only one virtual media image at a time. For a blank machine behind it, the operator builds an installer with the machine config inside.",
+   "href": "reference/glossary/#one-slot-bmc",
+   "forms": [
+    "one-slot BMC",
+    "one-slot BMCs"
+   ]
+  },
+  "operator": {
+   "term": "operator",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A program that runs in a Kubernetes cluster and changes the world until it agrees with the API objects. The pk-metal operator controls machines through their BMCs.",
+   "href": "reference/glossary/#operator",
+   "forms": [
+    "operator",
+    "pk-metal operator"
+   ],
+   "scope": "page"
+  },
+  "overlay": {
+   "term": "overlay",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A folder with a kustomization.yaml that changes the base manifests of pk-metal for one site: image, ledger, flags and bindings. Apply it with kubectl apply -k.",
+   "href": "reference/glossary/#overlay",
+   "forms": [
+    "overlay",
+    "overlays",
+    "kustomize",
+    "Kustomize"
+   ]
+  },
+  "ovmf": {
+   "term": "OVMF",
+   "abbr": "Open Virtual Machine Firmware",
+   "kind": "abbr",
+   "domain": "lab",
+   "def": "The UEFI firmware for QEMU virtual machines. The lab machines boot with it.",
+   "href": "reference/glossary/#ovmf",
+   "forms": [
+    "OVMF"
+   ]
+  },
+  "pdb": {
+   "term": "PodDisruptionBudget",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "A Kubernetes object that sets how many pods of an application can be down at one time. A drain obeys it.",
+   "href": "reference/glossary/#pdb",
+   "forms": [
+    "PodDisruptionBudget",
+    "PodDisruptionBudgets"
+   ]
+  },
+  "personality": {
+   "term": "personality",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "A fixture file of a simulated BMC. It gives the facts that the BMC serves and the Redfish dialect that it speaks.",
+   "href": "reference/glossary/#personality",
+   "forms": [
+    "personality",
+    "personalities"
+   ]
+  },
+  "phase": {
+   "term": "phase",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A one-word summary of the conditions of an object, for tables. Host, ManagementEndpoint, HostClaim and HostOperation have a phase. The conditions are the true state.",
+   "href": "reference/glossary/#phase",
+   "forms": [
+    "phase",
+    "phases"
+   ]
+  },
+  "pivot": {
+   "term": "pivot",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The move of the operator and its objects to another management cluster. For example, the operator moves from kind onto the Talos cluster that it built.",
+   "href": "reference/glossary/#pivot",
+   "forms": [
+    "pivot"
+   ]
+  },
+  "pk-metal": {
+   "term": "pk-metal",
+   "kind": "tool",
+   "domain": "k8s",
+   "def": "The command-line tool of the project. It shows the state of the machines, approves operations and runs day-2 tasks. Some commands work without the operator.",
+   "href": "reference/glossary/#pk-metal",
+   "forms": [
+    "pk-metal"
+   ],
+   "guards": {
+    "not_before": "^-manager"
+   }
+  },
+  "plan-hash": {
+   "term": "plan hash",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "A hash of the wanted state that a proposal serves. An approval covers only the plan with this hash. An unchanged hash never makes a second proposal.",
+   "href": "reference/glossary/#plan-hash",
+   "forms": [
+    "plan hash",
+    "planHash"
+   ]
+  },
+  "power-cycle": {
+   "term": "power cycle",
+   "kind": "noun",
+   "domain": "hw",
+   "def": "A hard restart through the BMC: the power goes off, then on again. The operating system does not shut down first.",
+   "href": "reference/glossary/#power-cycle",
+   "forms": [
+    "power cycle",
+    "power-cycle",
+    "power cycles"
+   ]
+  },
+  "proposal": {
+   "term": "proposal",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "A HostOperation or TalosRollout that the operator or a person makes and that waits for a person. A proposal changes no machine.",
+   "href": "reference/glossary/#proposal",
+   "forms": [
+    "proposal",
+    "proposals",
+    "propose",
+    "proposes",
+    "proposed"
+   ]
+  },
+  "pxe": {
+   "term": "PXE",
+   "abbr": "Preboot Execution Environment",
+   "kind": "abbr",
+   "domain": "hw",
+   "def": "A method to boot a server from the network with DHCP and TFTP. pk-metal does not use PXE. It boots each machine from virtual media.",
+   "href": "reference/glossary/#pxe",
+   "forms": [
+    "PXE"
+   ]
+  },
+  "qemu": {
+   "term": "QEMU",
+   "kind": "tool",
+   "domain": "lab",
+   "def": "The machine emulator that runs the virtual machines of the lab, with KVM.",
+   "href": "reference/glossary/#qemu",
+   "forms": [
+    "QEMU"
+   ]
+  },
+  "quorum": {
+   "term": "quorum",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "More than half of the etcd members. etcd works only while a quorum is healthy. Three members tolerate one failure. Two members tolerate none.",
+   "href": "reference/glossary/#quorum",
+   "forms": [
+    "quorum",
+    "majority"
+   ]
+  },
+  "rbac": {
+   "term": "RBAC",
+   "abbr": "Role-Based Access Control",
+   "kind": "abbr",
+   "domain": "k8s",
+   "def": "The access control of Kubernetes. A role lists the verbs that a user can do on each kind. A RoleBinding or a ClusterRoleBinding gives the role to users, groups or service accounts.",
+   "href": "reference/glossary/#rbac",
+   "forms": [
+    "RBAC"
+   ]
+  },
+  "reason": {
+   "term": "reason",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A short CamelCase word on a condition that tells why the condition has its status, for example AwaitingApproval.",
+   "href": "reference/glossary/#reason",
+   "forms": [
+    "reason",
+    "reasons"
+   ]
+  },
+  "reconcile": {
+   "term": "reconcile",
+   "kind": "verb",
+   "domain": "k8s",
+   "def": "To compare the wanted state of an object with the observed state, and to do the next step that brings them closer. A controller reconciles again when something changes.",
+   "href": "reference/glossary/#reconcile",
+   "forms": [
+    "reconcile",
+    "reconciles",
+    "reconciled"
+   ]
+  },
+  "redfish": {
+   "term": "Redfish",
+   "kind": "noun",
+   "domain": "redfish",
+   "def": "A standard HTTPS and JSON API to control servers through their BMC. The operator uses only Redfish to control machines.",
+   "href": "reference/glossary/#redfish",
+   "forms": [
+    "Redfish"
+   ]
+  },
+  "relay": {
+   "term": "relay",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "A pk-metal process on a host that can reach the BMCs. It sends boot media and Redfish traffic between the BMCs and pk-metal boot.",
+   "href": "reference/glossary/#relay",
+   "forms": [
+    "relay"
+   ]
+  },
+  "release": {
+   "term": "release",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "What the operator does when you delete a HostClaim. It drains the node, removes it from etcd, resets its disk and turns the machine off.",
+   "href": "reference/glossary/#release",
+   "forms": [
+    "release",
+    "releases",
+    "released"
+   ],
+   "guards": {
+    "not_after": "(Talos|Kubernetes)\\s+$"
+   }
+  },
+  "render": {
+   "term": "render",
+   "kind": "verb",
+   "domain": "talos",
+   "def": "To make the machine config of a node from its TalosCluster and its TalosNode. A render changes no machine.",
+   "href": "reference/glossary/#render",
+   "forms": [
+    "render",
+    "renders",
+    "rendered"
+   ]
+  },
+  "retry": {
+   "term": "retry",
+   "kind": "verb",
+   "domain": "safety",
+   "def": "To delete a failed operation, so that the operator proposes it again. A failed operation never runs again without a person.",
+   "href": "reference/glossary/#retry",
+   "forms": [
+    "retry",
+    "retries"
+   ]
+  },
+  "rollout": {
+   "term": "rollout",
+   "kind": "api-kind",
+   "domain": "ops",
+   "def": "A TalosRollout: one change that goes through the nodes of a cluster one at a time. One approval covers the plan. Control planes go first.",
+   "href": "reference/glossary/#rollout",
+   "forms": [
+    "TalosRollout",
+    "TalosRollouts",
+    "rollout",
+    "rollouts"
+   ]
+  },
+  "schematic": {
+   "term": "schematic",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The list of system extensions and kernel arguments of a Talos image. The image factory names each image by the ID of its schematic.",
+   "href": "reference/glossary/#schematic",
+   "forms": [
+    "schematic",
+    "schematics"
+   ]
+  },
+  "secret": {
+   "term": "Secret",
+   "kind": "api-kind",
+   "domain": "k8s",
+   "def": "The Kubernetes kind that holds secret data, such as BMC passwords and Talos credentials. Only the operator and the administrators can read the Secrets of the operator.",
+   "href": "reference/glossary/#secret",
+   "forms": [
+    "Secret",
+    "Secrets"
+   ]
+  },
+  "secrets-bundle": {
+   "term": "secrets bundle",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The keys and tokens of one Talos cluster, from talosctl gen secrets. Every machine config of the cluster contains parts of it.",
+   "href": "reference/glossary/#secrets-bundle",
+   "forms": [
+    "secrets bundle",
+    "secrets bundles"
+   ]
+  },
+  "self-protection": {
+   "term": "self-protection",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "A rule that stops the operator from a reboot or power-off of the machine that it runs on. The annotation metal.platform-kit.org/allow-self-disruption removes the stop.",
+   "href": "reference/glossary/#self-protection",
+   "forms": [
+    "self-protection"
+   ]
+  },
+  "serial-console": {
+   "term": "serial console",
+   "kind": "noun",
+   "domain": "hw",
+   "def": "The text console of a server on its serial port. Talos writes its boot messages to it. The BMC sends it over the network with SOL.",
+   "href": "reference/glossary/#serial-console",
+   "forms": [
+    "serial console",
+    "serial consoles"
+   ]
+  },
+  "server-side-apply": {
+   "term": "server-side apply",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A write in which the writer sends only the fields that it owns. The API server merges them, so that two writers do not overwrite the fields of the other.",
+   "href": "reference/glossary/#server-side-apply",
+   "forms": [
+    "server-side apply",
+    "SSA"
+   ]
+  },
+  "simulated-bmc": {
+   "term": "simulated BMC",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "A Redfish server from pk-lab sim that acts as a BMC. It controls a QEMU machine or a Talos container.",
+   "href": "reference/glossary/#simulated-bmc",
+   "forms": [
+    "simulated BMC",
+    "simulated BMCs"
+   ]
+  },
+  "sink": {
+   "term": "sink",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The place where the operator stores etcd snapshots: an S3 bucket or a PersistentVolumeClaim.",
+   "href": "reference/glossary/#sink",
+   "forms": [
+    "sink",
+    "sinks"
+   ]
+  },
+  "sol": {
+   "term": "SOL",
+   "abbr": "Serial over LAN",
+   "kind": "abbr",
+   "domain": "hw",
+   "def": "A function of the BMC that sends the serial console of the server over the network. Use it to read the console of a node, because Talos has no shell.",
+   "href": "reference/glossary/#sol",
+   "forms": [
+    "SOL",
+    "serial-over-LAN"
+   ]
+  },
+  "spec": {
+   "term": "spec",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "The part of an object that gives the wanted state. You write the spec of most kinds. The operator writes the spec of Host and HostOperation.",
+   "href": "reference/glossary/#spec",
+   "forms": [
+    "spec"
+   ]
+  },
+  "start-gate": {
+   "term": "start gate",
+   "kind": "noun",
+   "domain": "safety",
+   "def": "A check before the first step of a HostOperation: abort, approval, rollout, actions, queue, locks, maintenance, window and guards. A closed gate makes the operation wait.",
+   "href": "reference/glossary/#start-gate",
+   "forms": [
+    "start gate",
+    "start gates"
+   ]
+  },
+  "state-endpoint": {
+   "term": "state endpoint",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "A read-only HTTP endpoint of the simulated fleet. It shows the power, boot and media state of each simulated BMC.",
+   "href": "reference/glossary/#state-endpoint",
+   "forms": [
+    "state endpoint"
+   ]
+  },
+  "status": {
+   "term": "status",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "The part of an object that says what the operator found or did. Only the operator writes it.",
+   "href": "reference/glossary/#status",
+   "forms": [
+    "status"
+   ],
+   "guards": {
+    "not_after": "pk-metal\\s+$"
+   }
+  },
+  "system-extension": {
+   "term": "system extension",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "An addition to the Talos image, for example a driver or firmware. You cannot install packages on a node. You add extensions to the schematic.",
+   "href": "reference/glossary/#system-extension",
+   "forms": [
+    "system extension",
+    "system extensions"
+   ]
+  },
+  "talos": {
+   "term": "Talos",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "Talos Linux, the operating system that pk-metal installs. It has no shell and no SSH. You control it through its API with talosctl.",
+   "href": "reference/glossary/#talos",
+   "forms": [
+    "Talos",
+    "Talos Linux"
+   ]
+  },
+  "talos-api": {
+   "term": "Talos API",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The gRPC API of a Talos node on TCP port 50000. It replaces SSH and the shell. The operator uses it to reboot, upgrade and reset nodes.",
+   "href": "reference/glossary/#talos-api",
+   "forms": [
+    "Talos API",
+    "machine API"
+   ]
+  },
+  "talos-maintenance-mode": {
+   "term": "maintenance mode",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "The state of a Talos machine that has booted without a machine config. In this state, Talos accepts a config from any client. The operator never sends a config to it.",
+   "href": "reference/glossary/#talos-maintenance-mode",
+   "forms": [
+    "maintenance mode"
+   ]
+  },
+  "taloscluster": {
+   "term": "TalosCluster",
+   "kind": "api-kind",
+   "domain": "talos",
+   "def": "The kind for one Talos cluster: what all its nodes share, for example the versions, the cluster endpoint and the config patches.",
+   "href": "reference/glossary/#taloscluster",
+   "forms": [
+    "TalosCluster",
+    "TalosClusters"
+   ]
+  },
+  "talosconfig": {
+   "term": "talosconfig",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "A file with a client certificate for the Talos API of one cluster. talosctl reads it. The operator keeps it in a Secret.",
+   "href": "reference/glossary/#talosconfig",
+   "forms": [
+    "talosconfig",
+    "talosconfigs"
+   ]
+  },
+  "talosctl": {
+   "term": "talosctl",
+   "kind": "tool",
+   "domain": "talos",
+   "def": "The command-line client of the Talos API. Use it to read logs, services and disks of a node.",
+   "href": "reference/glossary/#talosctl",
+   "forms": [
+    "talosctl"
+   ]
+  },
+  "talosnode": {
+   "term": "TalosNode",
+   "kind": "api-kind",
+   "domain": "talos",
+   "def": "The kind for one member of a TalosCluster. It holds the config of one machine, for example its address, role and install disk.",
+   "href": "reference/glossary/#talosnode",
+   "forms": [
+    "TalosNode",
+    "TalosNodes"
+   ]
+  },
+  "target-cluster": {
+   "term": "target cluster",
+   "kind": "noun",
+   "domain": "ops",
+   "def": "The cluster that a pivot moves the operator to. After the move, it is the management cluster.",
+   "href": "reference/glossary/#target-cluster",
+   "forms": [
+    "target cluster"
+   ]
+  },
+  "uefi": {
+   "term": "UEFI",
+   "abbr": "Unified Extensible Firmware Interface",
+   "kind": "abbr",
+   "domain": "hw",
+   "def": "The standard firmware interface of modern servers. Talos boots in UEFI mode. The virtual lab uses OVMF as the UEFI firmware of its virtual machines.",
+   "href": "reference/glossary/#uefi",
+   "forms": [
+    "UEFI"
+   ]
+  },
+  "uncordon": {
+   "term": "uncordon",
+   "kind": "verb",
+   "domain": "ops",
+   "def": "To let new pods start on a node again.",
+   "href": "reference/glossary/#uncordon",
+   "forms": [
+    "uncordon",
+    "uncordons",
+    "uncordoned"
+   ]
+  },
+  "vap": {
+   "term": "VAP",
+   "abbr": "ValidatingAdmissionPolicy",
+   "kind": "abbr",
+   "domain": "k8s",
+   "def": "The Kubernetes kind of an admission policy written in CEL. It runs in the API server and needs no webhook.",
+   "href": "reference/glossary/#vap",
+   "forms": [
+    "VAP",
+    "ValidatingAdmissionPolicy"
+   ]
+  },
+  "vip": {
+   "term": "VIP",
+   "abbr": "Virtual IP address",
+   "kind": "abbr",
+   "domain": "talos",
+   "def": "A shared address that one control plane of a Talos cluster holds at a time. Clients reach the Kubernetes API at this address.",
+   "href": "reference/glossary/#vip",
+   "forms": [
+    "VIP",
+    "VIPs"
+   ]
+  },
+  "virtual-lab": {
+   "term": "virtual lab",
+   "kind": "noun",
+   "domain": "lab",
+   "def": "A complete site on one workstation: a kind cluster with the operator, simulated BMCs and QEMU machines. The lab simulates only the hardware.",
+   "href": "reference/glossary/#virtual-lab",
+   "forms": [
+    "virtual lab",
+    "lab"
+   ]
+  },
+  "virtual-media": {
+   "term": "virtual media",
+   "kind": "noun",
+   "domain": "hw",
+   "def": "A disk image that the BMC downloads from a URL and shows to the server as a CD or USB drive. The operator boots each machine from virtual media.",
+   "href": "reference/glossary/#virtual-media",
+   "forms": [
+    "virtual media",
+    "virtual-media"
+   ]
+  },
+  "voter": {
+   "term": "voter",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "An etcd member that votes and counts for quorum. A new control plane joins as a learner and becomes a voter when it has the data.",
+   "href": "reference/glossary/#voter",
+   "forms": [
+    "voter",
+    "voters"
+   ]
+  },
+  "wipe": {
+   "term": "wipe",
+   "kind": "verb",
+   "domain": "ops",
+   "def": "To erase the system disk of a released machine. A wipe is an operation and waits for approval.",
+   "href": "reference/glossary/#wipe",
+   "forms": [
+    "wipe",
+    "wipes",
+    "wiped"
+   ]
+  },
+  "worker": {
+   "term": "worker",
+   "kind": "noun",
+   "domain": "talos",
+   "def": "A node that runs only workloads. It runs no etcd member.",
+   "href": "reference/glossary/#worker",
+   "forms": [
+    "worker",
+    "workers"
+   ]
+  },
+  "workload-cluster": {
+   "term": "workload cluster",
+   "kind": "noun",
+   "domain": "k8s",
+   "def": "A Talos cluster that the operator installs on the machines. Your applications run on it.",
+   "href": "reference/glossary/#workload-cluster",
+   "forms": [
+    "workload cluster",
+    "workload clusters"
+   ]
+  }
+ }
+}

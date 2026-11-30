@@ -1,0 +1,81 @@
+---
+title: Overview
+description: What pk-lab is, what it holds, and how it gets the operator of pk-metal.
+type: start
+sidebar:
+  order: 1
+---
+
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Zone from '@platform-kit/docs/components/diagram/Zone.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
+
+pk-lab runs a small rack of machines on one workstation.
+The machines are UEFI virtual machines in QEMU. Each machine has a simulated BMC that speaks Redfish.
+The operator of pk-metal runs in a kind cluster and installs Talos Linux on the machines.
+
+Use the lab to learn the operator, to try a change of the operator, and to test it from an Asset to a Ready node.
+
+## What the repository holds
+
+| Part | What it is | Where |
+| --- | --- | --- |
+| The lab tasks | `mise run lab:up` and the other tasks. They call the script `scripts/lab.sh`. | [](lab:page/tasks) |
+| The lab file | `lab.yaml`: the size of the lab and the shape of the machines. | [](lab:page/lab-yaml) |
+| `pk-lab` | The command that writes the files of the lab, checks the network and serves the simulated BMCs. | [](lab:page/pk-lab) |
+| The simulator | The Go packages `sim` and `sim/fleet`: a Redfish service for each machine, with the behavior of three BMC models. | [](lab:page/simulated-bmc) |
+| The machine drivers | The Go packages `machine/qemu` and `machine/docker`: the virtual machine or the container behind a BMC. | [](lab:page/simulated-bmc#fleet-file) |
+| The conformance checks | The Go package `bmctest`: the checks that a BMC client must pass on each simulated model. | [`bmctest.go`](/repo/bmctest/bmctest.go) |
+| The workflow | `lab-e2e`: the lab on a hosted runner. Other repositories can call it. | [](lab:page/lab-e2e) |
+
+## Where the operator comes from
+
+The lab has no copy of the operator. It names one commit of the repository `platform-kit-org/metal` in the file `metal.ref`.
+The lab gets that commit, builds the operator image and the command `pk-metal` from it, and applies its manifests.
+
+<Figure
+  title="The repository lab names one commit of the repository metal in the file metal.ref, and one commit of the repository kit in the file kit.ref. The lab builds the operator image and pk-metal from the commit of metal."
+  caption="The lab takes the operator from one commit of metal, and the common parts from one commit of kit."
+  width={720}
+  height={220}
+>
+  <Zone x={10} y={10} w={250} h={200} label="platform-kit-org/lab" />
+  <Box x={30} y={40} w={210} h={40} label="metal.ref" sub="the commit of metal" variant="accent" mono />
+  <Box x={30} y={96} w={210} h={40} label="scripts/lab.sh" sub="builds, deploys, approves" mono />
+  <Box x={30} y={152} w={210} h={40} label="kit.ref" sub="the commit of kit" mono />
+
+  <Zone x={430} y={10} w={280} h={90} label="platform-kit-org/metal" />
+  <Box x={450} y={40} w={240} h={40} label="Operator" sub="image, pk-metal, manifests" cat="ctrl" href="ctrl:manager" />
+
+  <Zone x={430} y={122} w={280} h={88} label="platform-kit-org/kit" />
+  <Box x={450} y={152} w={240} h={40} label="Common parts" sub="Go packages, docs system, harness" />
+
+  <Edge points={[[240, 60], [450, 60]]} variant="accent" label="scripts/metal.sh" at={[345, 52]} />
+  <Edge points={[[240, 172], [450, 172]]} label="mise run kit:update" at={[345, 164]} />
+</Figure>
+
+To try a change of the operator that is not pushed, give the lab your work tree of metal. Read [](lab:page/operator).
+
+## The round
+
+```sh
+git clone https://github.com/platform-kit-org/lab
+cd lab
+mise trust            # once for each clone: let mise read mise.toml
+mise install
+mise run lab:doctor   # checks the workstation and prints the fix for each miss
+mise run lab:up
+mise run lab:top      # a shows the plan of an install, y approves it
+mise run lab:kubeconfig
+mise run lab:down && mise run lab:reset
+```
+
+The tutorial [](tut:lab-first-cluster) goes through this round step by step.
+
+## Where to go next
+
+- To prepare the workstation: [](lab:page/prerequisites).
+- To see what runs where: [](lab:page/index).
+- To change the size of the lab: [](lab:page/lab-yaml).
+- To run the lab in a workflow: [](lab:page/lab-e2e).

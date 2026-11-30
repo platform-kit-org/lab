@@ -1,0 +1,85 @@
+# The checks of each pull request, without a virtual machine: build, unit
+# tests, the linters and the common files. The lab itself runs in the lab-e2e
+# workflow.
+#
+# Each job runs the same `mise run` task a person runs locally, on the tool
+# versions that mise pins. Actions are pinned to a commit; the tag is in the
+# comment next to it.
+name: ci
+
+# Push on main only: a branch with a pull request is tested by the
+# pull_request run, and a push run beside it would test the same commit again.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to the same ref makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+        with:
+          cache: go
+      # pk-lab, and pk-metal from the commit of metal that metal.ref names:
+      # the scripts of the lab need both.
+      - name: Build
+        run: mise run build
+      - name: Unit tests
+        run: mise run test
+      # The fleet of simulated BMCs, over HTTPS on loopback, without a machine.
+      - name: Simulator demo
+        run: mise run sim:demo
+      # The lab file must render with the committed tools.
+      - name: Render the lab
+        run: mise run lab:render
+
+  # The same tests under the race detector. A separate job, so a data race
+  # reads as its own failure and the plain run above stays quick.
+  race:
+    name: race detector
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+        with:
+          cache: go-race
+      - name: Unit tests with -race
+        run: mise run test:race
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
+        with:
+          cache: go-lint
+      # Separate steps rather than `mise run lint`, so that one failing linter
+      # does not hide what the others have to say.
+      - name: Common files and repository structure (kit)
+        run: mise run kit:check
+      - name: Shell scripts
+        if: always()
+        run: mise run lint:shell
+      - name: golangci-lint
+        if: always()
+        run: mise run lint:go
+      # A vulnerability published after a merge fails the next run, also
+      # of a pull request that did not cause it: update the module then.
+      - name: Known vulnerabilities
+        if: always()
+        run: mise run lint:vuln

@@ -1,0 +1,39 @@
+# The values of this site. The docs system of platform-kit-org/kit reads them;
+# https://github.com/platform-kit-org/kit/blob/main/docs/src/content/docs/reference/site-file.mdx
+# describes each key.
+name: pk-lab
+description: pk-lab runs a small rack of virtual machines with simulated BMCs on one workstation. The tutorials and the end-to-end tests of platform-kit use it.
+url: https://lab.platform-kit.org
+repo: platform-kit-org/lab
+component: lab
+kicker: Virtual machines · Simulated BMCs · One workstation
+
+# The texts of the link categories, and the samples of the legend.
+categories:
+  lab: { prefix: 'mise run lab:', example: 'mise run lab:up' }
+  # The pages of pk-metal that the pages of this site link to.
+  tut: { example: Your first cluster }
+  kind: { example: Host }
+  cli: { example: pk-metal approve }
+  concept: { example: Approval }
+  term: { example: BMC }
+  ext: { example: qemu.org }
+  src: { example: lab.sh }
+
+types:
+  lab: { eyebrow: Lab · reference }
+
+sidebar:
+  - { label: Start, dir: start, ordered: true }
+  - { label: Reference, dir: reference, ordered: true }
+
+tabs:
+  - { label: Start, groups: [Start], href: start/overview/ }
+  - { label: Reference, groups: [Reference], href: reference/ }
+
+# The pages of the operator: its kinds, commands, concepts and tutorials. The
+# terms of its glossary link from the pages of this site too.
+external:
+  - { name: metal, url: https://metal.platform-kit.org, file: src/data/external/metal.json, glossary: true }
+
+shots: ['', start/overview/, reference/, reference/tasks/, reference/simulated-bmc/, reference/pk-lab/]
