@@ -52,20 +52,20 @@ const (
 
 // Probe is one endpoint the lab needs from outside the workstation.
 type Probe struct {
-	Kind   string // ProbeDNS, ProbeNTP, ProbeHTTPS or ProbeTLS
-	Target string // host:port, or the URL for ProbeHTTPS
-	Who    string // FromWorkstation or FromMachines
-	For    string // what needs it, a few words
+	Kind   string `yaml:"kind"`   // ProbeDNS, ProbeNTP, ProbeHTTPS or ProbeTLS
+	Target string `yaml:"target"` // host:port, or the URL for ProbeHTTPS
+	Who    string `yaml:"who"`    // FromWorkstation or FromMachines
+	For    string `yaml:"for"`    // what needs it, a few words
 	// Optional is true for an endpoint the lab works without, slower or
 	// with less: the table warns and does not count a miss.
-	Optional bool
+	Optional bool `yaml:"optional,omitempty"`
 	// Proxy is the proxy URL the machines use for HTTPS; empty is none.
-	Proxy string
+	Proxy string `yaml:"proxy,omitempty"`
 	// Name is the name that a ProbeDNS asks the server for.
-	Name string
+	Name string `yaml:"name,omitempty"`
 	// Fix says what to do when the endpoint does not answer. The table
 	// shows each fix one time.
-	Fix string
+	Fix string `yaml:"fix,omitempty"`
 }
 
 func (p Probe) String() string {
