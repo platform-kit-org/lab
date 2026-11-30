@@ -8,7 +8,7 @@
 # Runs entirely on loopback; no hardware, no VM, no network. curl and jq
 # required.
 #
-# usage: hack/sim-demo.sh        (or: mise run sim:demo)
+# usage: scripts/sim-demo.sh     (or: mise run sim:demo)
 #   SIM_DEMO_PORT=<p>  first of three consecutive ports to listen on (default 8441)
 set -euo pipefail
 
@@ -64,8 +64,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-rung "build: pk-metal"
-go build -o "${WORK}/pk-metal" ./cmd/pk-metal
+rung "build: pk-lab"
+go build -o "${WORK}/pk-lab" ./cmd/pk-lab
 
 # The image to mount: content does not matter to a BMC without a machine, the
 # URL has to answer.
@@ -89,8 +89,8 @@ machines:
     backend: none
 EOF
 
-rung "start: pk-metal sim fleet (2 generic machines, backend none)"
-"${WORK}/pk-metal" sim fleet --config "${WORK}/fleet.yaml" &
+rung "start: pk-lab sim fleet (2 generic machines, backend none)"
+"${WORK}/pk-lab" sim fleet --config "${WORK}/fleet.yaml" &
 FLEET_PID=$!
 for _ in $(seq 1 50); do
   curl --silent --insecure --fail "${NODE2}/redfish/v1" >/dev/null 2>&1 && break

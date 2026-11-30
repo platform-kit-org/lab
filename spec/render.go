@@ -507,7 +507,7 @@ spec:
 {{- end}}
 `
 
-// One tap per line, for lab/net.sh up.
+// One tap per line, for scripts/net.sh up.
 const tapsTemplate = `{{range .Machines}}{{.Tap}}
 {{end}}`
 
@@ -519,7 +519,7 @@ const ledgerTemplate = `# Generated from {{.Source}}. Do not edit.
 {{- end}}
 `
 
-// What lab/lab.sh needs to know, as KEY=value lines. The values are names and
+// What scripts/lab.sh needs to know, as KEY=value lines. The values are names and
 // numbers the spec validates, so a reader may split on the first '='.
 //
 // ARCH and ACCEL are the machines' architecture and accelerator, resolved

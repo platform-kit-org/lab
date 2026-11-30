@@ -22,18 +22,18 @@
 # Nothing of it survives a reboot; nothing is written to a file in /etc.
 set -euo pipefail
 
-# shellcheck source=lab/distro.sh
+# shellcheck source=scripts/distro.sh
 source "$(dirname "$0")/distro.sh"
 
 # The path from the repository root, where a fix line is typed.
-SCRIPT=lab/net.sh
+SCRIPT=scripts/net.sh
 HELP="usage: $SCRIPT up [tap...] | down | status [tap...]
 
   up      create the bridge, the named taps and the firewall rules (idempotent)
   down    remove what up created: marked taps on the bridge, the bridge, the rules
   status  show the bridge, the taps and the rules; non-zero when something is missing"
 
-# The renderer (metal/internal/lab) and lab/kind.yaml use the same address.
+# The renderer (spec) and kind.yaml use the same address.
 BRIDGE=pkbr0
 ADDRESS=10.77.0.1/24
 SUBNET=10.77.0.0/24

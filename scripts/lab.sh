@@ -13,7 +13,7 @@ set -euo pipefail
 # The tools below (realpath -m, /proc, ip) are those of Linux. Without this,
 # macOS stops at the first realpath with no word on why.
 [[ $(uname -s) == Linux ]] || {
-  echo "Error: the virtual lab runs on Linux only. On a Mac, run it in an ARM64 Linux VM: https://metal.platform-kit.org/reference/lab/prerequisites/#apple-silicon" >&2
+  echo "Error: the virtual lab runs on Linux only. On a Mac, run it in an ARM64 Linux VM: https://lab.platform-kit.org/reference/prerequisites/#apple-silicon" >&2
   exit 1
 }
 
@@ -61,7 +61,7 @@ HELP="usage: $SCRIPT <verb>
 environment variables:
   PK_LAB_DIR            where the lab keeps its state: kubeconfig, logs, generated
                         deployment, secrets bundle (default: <repo>/.lab)
-  PK_LAB_SPEC           the lab spec (default: <repo>/lab/lab.yaml)
+  PK_LAB_SPEC           the lab spec (default: <repo>/lab.yaml)
   PK_LAB_NODES          the lab's size as <control planes>cp+<workers>w, e.g. 3cp+2w
                         (default: the counts in the spec); read by doctor, render and up
   PK_LAB_WORKLOAD       a second cluster for the pivot round, as <cp>cp+<w>w, e.g. 1cp+0w
@@ -77,17 +77,20 @@ environment variables:
                         v1.14.5, so that upgrade has something to upgrade
   PK_LAB_ROLLOUT_TIMEOUT
                         seconds a day-2 rollout may take (default: 2400)
-  PK_LAB_KIND_CONFIG    the kind cluster definition (default: <repo>/lab/kind.yaml);
+  PK_LAB_KIND_CONFIG    the kind cluster definition (default: <repo>/kind.yaml);
                         a copy with another node image is how a host still on
                         cgroup v1 runs the lab, see
-                        https://metal.platform-kit.org/reference/lab/troubleshooting/#the-kind-cluster-does-not-start"
+                        https://lab.platform-kit.org/reference/troubleshooting/#the-kind-cluster-does-not-start"
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-PK_METAL=$ROOT/metal/bin/pk-metal
-# shellcheck source=lab/distro.sh
-source "$ROOT/lab/distro.sh"
+# The two programs, as mise run build puts them into bin/: pk-lab is the Go
+# part of the lab, pk-metal is built from the metal tree (scripts/metal.sh).
+PK_LAB=$ROOT/bin/pk-lab
+PK_METAL=$ROOT/bin/pk-metal
+# shellcheck source=scripts/distro.sh
+source "$ROOT/scripts/distro.sh"
 LAB_DIR=$(realpath -m "${PK_LAB_DIR:-$ROOT/.lab}")
-SPEC=$(realpath -m "${PK_LAB_SPEC:-$ROOT/lab/lab.yaml}")
+SPEC=$(realpath -m "${PK_LAB_SPEC:-$ROOT/lab.yaml}")
 SIZE=${PK_LAB_NODES:-}
 WORKLOAD=${PK_LAB_WORKLOAD:-}
 ACCEL=${PK_LAB_ACCEL:-}
@@ -98,14 +101,14 @@ WAIT_TIMEOUT=${PK_LAB_WAIT_TIMEOUT:-2400}
 RELEASE_TIMEOUT=${PK_LAB_RELEASE_TIMEOUT:-900}
 DAY2_TIMEOUT=${PK_LAB_DAY2_TIMEOUT:-1200}
 MIN_FREE_GIB=${PK_LAB_MIN_FREE_GIB:-15}
-KIND_CONFIG=${PK_LAB_KIND_CONFIG:-$ROOT/lab/kind.yaml}
+KIND_CONFIG=${PK_LAB_KIND_CONFIG:-$ROOT/kind.yaml}
 ROLLOUT_TIMEOUT=${PK_LAB_ROLLOUT_TIMEOUT:-2400}
 # The spec as committed (or as PK_LAB_SPEC names it): upgrade upgrades to
 # its release, also when the lab came up on an older one through PK_LAB_TALOS.
 TARGET_SPEC=$SPEC
 
-# Fixed names, shared with files that cannot read a variable: lab/kind.yaml names
-# the kind cluster, the manifests under metal/config name the namespace and the
+# Fixed names, shared with files that cannot read a variable: kind.yaml names
+# the kind cluster, the manifests under config of metal name the namespace and the
 # Deployment. The TalosCluster's name and the Secret its secretsRef points at
 # come from the spec, through the rendered lab.env.
 CLUSTER=pk-metal
@@ -136,17 +139,26 @@ step() { echo "== $*" >&2; }
 # directory outside the lab directory only when it carries this mark.
 STATE_MARK=.pk-metal-lab-state
 
+# Prints the folder of the metal tree: the operator image, pk-metal and the
+# manifests of the operator come from there. scripts/metal.sh gets the commit
+# that metal.ref names, or uses PK_METAL_DIR.
+metal_tree() {
+  local root=$1
+  "$root/scripts/metal.sh" dir \
+    || die "the tree of platform-kit-org/metal is not there. The message above says why"
+}
+
 # ---------------------------------------------------------------- the spec
 
 # Renders the lab from its spec into a directory: the fleet file, the manifests,
-# the taps, the ledger and lab.env. The work is done in Go (metal/hack/labrender
-# and metal/internal/lab), where it is tested; this only runs it.
+# the taps, the ledger and lab.env. The work is done in Go (cmd/pk-lab and
+# spec), where it is tested; this only runs it.
 render_into() {
   local root=$1 spec=$2 size=$3 workload=$4 out=$5
-  [[ -r $spec ]] || die "the lab spec $spec is not readable. Point PK_LAB_SPEC at one, or unset it to use lab/lab.yaml"
+  [[ -r $spec ]] || die "the lab spec $spec is not readable. Point PK_LAB_SPEC at one, or unset it to use lab.yaml"
   have go || die "go is not on the PATH. Run the lab through mise (mise run lab:up), which puts it there"
   mkdir -p "$out"
-  (cd "$root/metal" && go run ./hack/labrender --spec "$spec" --out "$out" --nodes "$size" --workload "$workload" --accel "$ACCEL" --source "${spec#"$root"/}") \
+  (cd "$root" && go run ./cmd/pk-lab render --spec "$spec" --out "$out" --nodes "$size" --workload "$workload" --accel "$ACCEL" --source "${spec#"$root"/}") \
     || die "the lab spec does not render. The message above names what to fix in $spec${size:+ or in PK_LAB_NODES=$size}${workload:+ or in PK_LAB_WORKLOAD=$workload}${ACCEL:+ or in PK_LAB_ACCEL=$ACCEL}"
 }
 
@@ -277,7 +289,7 @@ qemu_fix() {
   fi
 }
 
-# The UEFI firmware pairs the QEMU driver probes (metal/internal/machine/qemu),
+# The UEFI firmware pairs the QEMU driver probes (machine/qemu),
 # in its order. amd64 (OVMF): Fedora and RHEL (edk2-ovmf), Debian and Ubuntu
 # (ovmf), Arch. arm64 (AAVMF): Debian and Ubuntu (qemu-efi-aarch64), Fedora
 # and RHEL (edk2-aarch64), Arch (edk2-aarch64).
@@ -318,7 +330,7 @@ firmware_fix() {
 }
 
 # The lab is built on Docker Engine on the host itself: kind's node sits on a
-# host bridge the lab network routes to, and lab/net.sh puts its forwarding
+# host bridge the lab network routes to, and scripts/net.sh puts its forwarding
 # rules into Docker's DOCKER-USER chain. Podman (also behind the podman-docker
 # shim, where `docker` is podman) and Docker Desktop (the engine runs in a VM)
 # answer `docker info` as well, but neither gives that.
@@ -369,7 +381,7 @@ no_proxy_covers_lab() {
 reach() {
   local root=$1 spec=$2 misses
   echo "      outside endpoints the lab needs (the machines go through this workstation's NAT, without its proxy):" >&2
-  misses=$(cd "$root/metal" && go run ./hack/labreach --spec "$spec") || misses=
+  misses=$(cd "$root" && go run ./cmd/pk-lab reach --spec "$spec") || misses=
   if [[ -z $misses ]]; then
     echo "MISS  the outside endpoints could not be checked; the message above says why" >&2
     return 1
@@ -411,7 +423,7 @@ doctor() {
   # machines the lab runs (architecture, accelerator, memory), and so what to
   # check. doctor changes nothing, and a lab that is up keeps the files it was
   # rendered from. The subshell keeps render_into's die from ending doctor.
-  note "compiling the lab helpers (labrender, labreach); the first run downloads the Go modules"
+  note "compiling pk-lab; the first run downloads the Go modules"
   preview=$(mktemp -d)
   if problem=$( (render_into "$root" "$spec" "$size" "$workload" "$preview") 2>&1 ); then
     rendered=1
@@ -430,17 +442,17 @@ doctor() {
     "install Docker Engine (https://docs.docker.com/engine/install/), start it (sudo systemctl enable --now docker), and add yourself to its group: sudo usermod -aG docker \$USER, then log in again. Membership of the docker group is as good as root on this host; on a shared machine, decide that on purpose" \
     docker info; then
     check "docker is Docker Engine on this host (not podman, not Docker Desktop)" \
-      "the lab needs Docker Engine: kind's node must sit on a host bridge, and lab/net.sh uses Docker's DOCKER-USER chain. Podman and the podman-docker shim are not supported (on RHEL: sudo dnf remove podman-docker, then install Docker Engine from https://docs.docker.com/engine/install/rhel/); Docker Desktop runs the engine in a VM the lab bridge cannot reach" \
+      "the lab needs Docker Engine: kind's node must sit on a host bridge, and scripts/net.sh uses Docker's DOCKER-USER chain. Podman and the podman-docker shim are not supported (on RHEL: sudo dnf remove podman-docker, then install Docker Engine from https://docs.docker.com/engine/install/rhel/); Docker Desktop runs the engine in a VM the lab bridge cannot reach" \
       docker_is_engine || missing=$((missing + 1))
     check "docker runs as root (rootless Docker is not supported)" \
       "the lab's network expects the kind node on a host bridge and Docker's rules in the host firewall; rootless Docker gives neither. Use the system Docker Engine: unset DOCKER_HOST, or docker context use default" \
       docker_is_rootful || missing=$((missing + 1))
     # The machines' traffic is routed through the workstation. Docker Engine
-    # turns IPv4 forwarding on when it starts; lab/net.sh does not.
+    # turns IPv4 forwarding on when it starts; scripts/net.sh does not.
     check "IPv4 forwarding is on (Docker Engine turns it on)" \
       "restart Docker: sudo systemctl restart docker. Do not set \"ip-forward\": false in /etc/docker/daemon.json" \
       ip_forward_on || missing=$((missing + 1))
-    # The image build (metal/hack/image.sh) uses RUN --mount, which needs
+    # The image build (hack/image.sh of metal) uses RUN --mount, which needs
     # BuildKit. Without buildx, lab:up fails late, after the network and kind.
     check "docker buildx (the image build uses BuildKit)" \
       "$(install_hint docker-buildx docker-buildx-plugin), or install Docker Engine from https://docs.docker.com/engine/install/" \
@@ -449,15 +461,15 @@ doctor() {
     missing=$((missing + 1))
   fi
   check "kind cluster definition $kind_config" \
-    "point PK_LAB_KIND_CONFIG at a kind config file, or unset it to use lab/kind.yaml" \
+    "point PK_LAB_KIND_CONFIG at a kind config file, or unset it to use kind.yaml" \
     test -r "$kind_config" || missing=$((missing + 1))
-  if [[ $kind_config == "$ROOT/lab/kind.yaml" ]]; then
+  if [[ $kind_config == "$ROOT/kind.yaml" ]]; then
     # The kubelet of Kubernetes 1.35 and later refuses to start on cgroup v1,
     # and kind then fails after a minute with a kubeadm stack trace that does
     # not mention cgroups at all. Somebody who brings their own kind config
     # has chosen their node image and is not second-guessed.
     check "cgroup v2 (the Kubernetes 1.36 in the kind node needs it)" \
-      "boot with systemd.unified_cgroup_hierarchy=1, or run an older Kubernetes: copy lab/kind.yaml, set image: kindest/node:v1.34.0, and point PK_LAB_KIND_CONFIG at the copy" \
+      "boot with systemd.unified_cgroup_hierarchy=1, or run an older Kubernetes: copy kind.yaml, set image: kindest/node:v1.34.0, and point PK_LAB_KIND_CONFIG at the copy" \
       cgroup_v2 || missing=$((missing + 1))
   fi
   if [[ $accel == kvm ]]; then
@@ -482,18 +494,18 @@ doctor() {
     sudo_usable || missing=$((missing + 1))
   if firewalld_active; then
     # firewalld (RHEL, Fedora) keeps its own nftables table, and its reject
-    # there wins over the ACCEPT rules lab/net.sh adds through iptables.
-    check "firewall-cmd (firewalld is active; lab/net.sh puts pkbr0 into its trusted zone)" \
+    # there wins over the ACCEPT rules scripts/net.sh adds through iptables.
+    check "firewall-cmd (firewalld is active; scripts/net.sh puts pkbr0 into its trusted zone)" \
       "$(install_hint firewalld firewalld)" have firewall-cmd || missing=$((missing + 1))
   fi
   if nftables_service_active; then
-    note "nftables.service is active. lab/net.sh up warns if its ruleset drops input or forwarded traffic on pkbr0 by policy."
+    note "nftables.service is active. scripts/net.sh up warns if its ruleset drops input or forwarded traffic on pkbr0 by policy."
   fi
   if proxy_in_use; then
     check "NO_PROXY includes the lab network 10.77.0.0/24 (a proxy is set)" \
       "export NO_PROXY=\"\${NO_PROXY:+\$NO_PROXY,}10.77.0.0/24,localhost,127.0.0.1,.local\"; export no_proxy=\"\$NO_PROXY\" (add the kind network too: docker network inspect kind --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}')" \
       no_proxy_covers_lab || missing=$((missing + 1))
-    note "a proxy is set. The operator in kind gets it from lab:up; the Talos machines do not: see https://metal.platform-kit.org/reference/lab/network/#behind-a-proxy"
+    note "a proxy is set. The operator in kind gets it from lab:up; the Talos machines do not: see https://lab.platform-kit.org/reference/network/#behind-a-proxy"
   fi
   reach "$root" "$spec" || missing=$((missing + 1))
 
@@ -510,7 +522,7 @@ doctor() {
   else
     echo "MISS  the lab spec renders${size:+ at size $size}" >&2
     sed 's/^/      /' <<<"$problem" >&2
-    # The render compiles labrender first; a blocked module proxy is not a
+    # The render compiles pk-lab first; a blocked module proxy is not a
     # fault of the spec.
     if grep -qE 'proxy\.golang\.org|dial tcp|i/o timeout' <<<"$problem"; then
       echo "      fix: the Go module proxy does not answer. Set HTTPS_PROXY, or set GOPROXY to a mirror" >&2
@@ -532,7 +544,7 @@ network_up() {
   local root=$1 gen=$2 taps
   step "lab network"
   mapfile -t taps <"$gen/taps"
-  "$root/lab/net.sh" up "${taps[@]}"
+  "$root/scripts/net.sh" up "${taps[@]}"
 }
 
 # The host addresses the kind config publishes ports on, other than "all".
@@ -541,7 +553,7 @@ kind_listen_addresses() {
     | grep -v -x -e '' -e '0.0.0.0' -e '::' | sort -u
 }
 
-# lab/kind.yaml publishes the media port on the lab bridge address only, so the
+# kind.yaml publishes the media port on the lab bridge address only, so the
 # simulated BMCs and the media service do not answer on the workstation's other
 # interfaces. Docker can bind that address only while the bridge has it: the
 # network comes first, and a node container that stopped while the bridge was
@@ -551,7 +563,7 @@ cluster_listen_guard() {
   while read -r address; do
     [[ -n $address ]] || continue
     ip -o addr show | grep -qF " $address/" || die "$kind_config publishes a port on $address, and no interface has that address.
-  The lab network gives it to the bridge; bring that up first: mise run lab:up (or: lab/net.sh up)"
+  The lab network gives it to the bridge; bring that up first: mise run lab:up (or: scripts/net.sh up)"
   done < <(kind_listen_addresses "$kind_config")
 }
 
@@ -585,7 +597,7 @@ yaml_string() { jq -n --arg v "$1" '$v'; }
 # file name; prints nothing, and removes an old patch, when no proxy is set. The
 # manager registers image builds with the Talos image factory and downloads the
 # installer images from it, which behind a proxy only the proxy reaches. The lab network, kind's service and pod networks
-# (kind's defaults, lab/kind.yaml changes neither) and the cluster's own names
+# (kind's defaults, kind.yaml changes neither) and the cluster's own names
 # must not go through it.
 write_proxy_patch() {
   local dir=$1
@@ -621,13 +633,13 @@ write_proxy_patch() {
   echo proxy.yaml
 }
 
-# Generates <lab_dir>/deploy: a kustomization on top of metal/config/lab that
+# Generates <lab_dir>/deploy: a kustomization on top of config/lab of metal that
 # adds what is only known now. One `kubectl apply -k` then carries everything,
 # and because the ledger ConfigMap's name follows its content, a changed fleet
 # rolls the manager without anybody restarting it.
 write_deploy_dir() {
   local root=$1 lab_dir=$2 gen=$3 image=$4
-  local dir=$lab_dir/deploy base stamp proxy_patch bundle_secret workload_secret
+  local dir=$lab_dir/deploy metal base stamp proxy_patch bundle_secret workload_secret
   bundle_secret=$(lab_value "$gen" BUNDLE_SECRET)
   workload_secret=$(lab_value_or "$gen" WORKLOAD_BUNDLE_SECRET "")
   mkdir -p "$dir"
@@ -656,8 +668,9 @@ write_deploy_dir() {
   # simulator listens on. Rendered with the fleet, so the two cannot disagree.
   cp "$gen/ledger.yaml" "$dir/ledger.yaml"
 
-  base=$(realpath --relative-to="$dir" "$root/metal/config/lab")
-  stamp=$(realpath --relative-to="$dir" "$root/metal/config/name-stamp")
+  metal=$(metal_tree "$root")
+  base=$(realpath --relative-to="$dir" "$metal/config/lab")
+  stamp=$(realpath --relative-to="$dir" "$metal/config/name-stamp")
   proxy_patch=$(write_proxy_patch "$dir")
   # The operator builds the boot media for the machines' architecture.
   cat > "$dir/arch.yaml" <<EOF
@@ -715,7 +728,7 @@ EOF
     echo "  the manager gets this shell's proxy settings ($dir/$proxy_patch)" >&2
   fi
   # The API server writes the username of the person who asks into
-  # requested-by and the guard lifts (metal/config/name-stamp). It needs
+  # requested-by and the guard lifts (config/name-stamp of metal). It needs
   # MutatingAdmissionPolicy v1, Kubernetes 1.36: a kind node of an older
   # release goes without, and a person then types their username.
   if [[ $(kubectl get --raw /apis/admissionregistration.k8s.io/v1) == *'"mutatingadmissionpolicies"'* ]]; then
@@ -729,7 +742,7 @@ deploy() {
   local root=$1 lab_dir=$2 gen=$3 cluster=$4
   local image
   step "operator image"
-  image=$("$root/metal/hack/image.sh" build)
+  image=$("$(metal_tree "$root")/hack/image.sh" build)
   kind load docker-image "$image" --name "$cluster" >&2 \
     || die "kind could not load $image into the cluster. Is the cluster up? mise run lab:up"
 
@@ -752,7 +765,7 @@ fleet_running() {
   [[ -s $lab_dir/fleet.pid ]] || return 1
   pid=$(<"$lab_dir/fleet.pid")
   [[ $pid =~ ^[0-9]+$ && -r /proc/$pid/cmdline ]] || return 1
-  [[ $(tr '\0' ' ' <"/proc/$pid/cmdline") == "$PK_METAL sim fleet "* ]]
+  [[ $(tr '\0' ' ' <"/proc/$pid/cmdline") == "$PK_LAB sim fleet "* ]]
 }
 
 # Marks the fleet's state directory as the lab's, for reset. Only a directory
@@ -773,7 +786,7 @@ fleet_up() {
   local root=$1 lab_dir=$2 fleet=$3
   local listen deadline pid
   step "simulated fleet"
-  [[ -x $PK_METAL ]] || die "$PK_METAL is missing. Build it: mise run build"
+  [[ -x $PK_LAB ]] || die "$PK_LAB is missing. Build it: mise run build"
   mkdir -p "$lab_dir"
   mark_state_dir "$(fleet_state_dir "$root" "$fleet")"
   if fleet_running "$lab_dir"; then
@@ -785,7 +798,7 @@ fleet_up() {
     # the repository root, which the relative paths in the fleet file refer to.
     (
       cd "$root"
-      setsid nohup "$PK_METAL" sim fleet --config "$fleet" >>"$lab_dir/fleet.log" 2>&1 </dev/null &
+      setsid nohup "$PK_LAB" sim fleet --config "$fleet" >>"$lab_dir/fleet.log" 2>&1 </dev/null &
       echo $! >"$lab_dir/fleet.pid"
     )
     echo "  started (pid $(<"$lab_dir/fleet.pid"), log $lab_dir/fleet.log)" >&2
@@ -803,7 +816,7 @@ fleet_up() {
 $(tail -n 20 "$lab_dir/fleet.log" 2>/dev/null)
   Full log: $lab_dir/fleet.log"
       (( SECONDS < deadline )) || die "the BMC at https://$listen/redfish/v1 does not answer after 60s.
-  Is the lab network up (lab/net.sh status)? Log: $lab_dir/fleet.log"
+  Is the lab network up (scripts/net.sh status)? Log: $lab_dir/fleet.log"
       sleep 1
     done
     echo "  BMC https://$listen answers" >&2
@@ -836,7 +849,7 @@ fleet_down() {
 
 # A member of the platform admins, for kubectl. The claim policy lets only that
 # group give a claim an OS (spec.os) or waive its approval, and kind's own admin
-# is not in it, so the lab impersonates a member: the group metal/config/lab
+# is not in it, so the lab impersonates a member: the group config/lab of metal
 # binds. A binding does not make anybody a member: a real site puts its people
 # into the group through client certificates (O=) or its identity provider.
 ADMIN_AS=(--as=lab-admin --as-group=pk-metal:admins --as-group=system:authenticated)
@@ -844,7 +857,7 @@ ADMIN_AS=(--as=lab-admin --as-group=pk-metal:admins --as-group=system:authentica
 # Writes a kubeconfig that acts as another person: the lab's admin
 # impersonates the user. Proposing and approving must be two people (the lab
 # forbids an approval by whoever proposed or requested a change:
-# selfApproval: Forbidden, metal/config/lab/approval.yaml), and the lab has one
+# selfApproval: Forbidden, config/lab/approval.yaml of metal), and the lab has one
 # admin. system:masters gives the user the permissions; pk-metal:admins is the
 # group the claim policy asks for.
 impersonating_kubeconfig() {
@@ -1143,7 +1156,7 @@ wait_converged() {
     [[ -z $failed ]] || die "something failed and waits for a person:
 $failed
   Look at it: mise run lab:status; collect the evidence: mise run lab:collect;
-  retry it: metal/bin/pk-metal --kubeconfig $KUBECONFIG retry <namespace>/<operation> (named above)"
+  retry it: bin/pk-metal --kubeconfig $KUBECONFIG retry <namespace>/<operation> (named above)"
     (( SECONDS < deadline )) || die "TalosCluster $cluster_name did not converge within ${timeout}s. Last state: $line
   Look at it: mise run lab:status; collect the evidence: mise run lab:collect;
   or wait longer: run the task again with PK_LAB_WAIT_TIMEOUT=3600"
@@ -1204,7 +1217,7 @@ release() {
 
 # Prints the value of a guard-lift annotation that the lab's admin sets for the
 # reason $1: "<username>: <reason>". The guard-lift policy accepts no other form
-# (metal/config/policy/guard-lift.yaml), and the username must be the one the
+# (config/policy/guard-lift.yaml of metal), and the username must be the one the
 # cluster reports for the caller, so it is asked, not assumed.
 guard_lift() {
   local why=$1 user
@@ -1265,7 +1278,7 @@ day2_reboot_node() {
   ref=$("$PK_METAL" --kubeconfig "$proposer" reboot "$node" | tee /dev/stderr \
     | sed -n 's/^proposed \([^:]*\):.*/\1/p')
   [[ $ref == */* ]] || die "pk-metal reboot $node proposed no operation it named. Run it by hand to see why:
-  KUBECONFIG=$proposer metal/bin/pk-metal reboot $node"
+  KUBECONFIG=$proposer bin/pk-metal reboot $node"
   namespace=${ref%%/*}
   name=${ref#*/}
   if [[ -n $override ]]; then
@@ -1496,7 +1509,7 @@ day2_scale() {
 spec_at_talos() {
   local spec=$1 version=$2 lab_dir=$3 out
   [[ $version =~ ^v1\.[0-9]+\.[0-9]+$ ]] || die "PK_LAB_TALOS=$version is not a Talos release like v1.14.5"
-  [[ -r $spec ]] || die "the lab spec $spec is not readable. Point PK_LAB_SPEC at one, or unset it to use lab/lab.yaml"
+  [[ -r $spec ]] || die "the lab spec $spec is not readable. Point PK_LAB_SPEC at one, or unset it to use lab.yaml"
   mkdir -p "$lab_dir"
   out=$lab_dir/spec.talos-$version.yaml
   PK_LAB_TALOS=$version yq '.cluster.talosVersion = strenv(PK_LAB_TALOS)' "$spec" >"$out" \
@@ -1665,7 +1678,7 @@ day2_config_change() {
   cluster_name=$(lab_value "$gen" TALOS_CLUSTER)
   kubeconfig_fetch "$cluster_name" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
     || die "TalosCluster $cluster_name has published no kubeconfig yet. Let the lab converge first: mise run lab:wait"
-  [[ -z $(rollout_open "$cluster_name" Config) ]] || die "a Config rollout for $cluster_name is open already: metal/bin/pk-metal --kubeconfig $KUBECONFIG rollout list"
+  [[ -z $(rollout_open "$cluster_name" Config) ]] || die "a Config rollout for $cluster_name is open already: bin/pk-metal --kubeconfig $KUBECONFIG rollout list"
   stamp=$(date +%s)
   before=$(boot_ids "$lab_dir/workload.kubeconfig")
   step "day 2: label every node lab.platform-kit.org/day2=$stamp (a change that needs no reboot)"
@@ -1696,7 +1709,7 @@ $after"
 # ---------------------------------------------------------------- observe
 
 # The operator's /metrics, the way a scraper reads them: over HTTPS, with the
-# token of a service account that may get /metrics (metal/config/lab binds
+# token of a service account that may get /metrics (config/lab of metal binds
 # pk-metal-lab-scraper). The API server's service proxy cannot do this: it
 # drops the caller's token. The connection runs through a port-forward, so the
 # lab still reaches nothing in the cluster directly. The certificate is the
@@ -1873,7 +1886,7 @@ registry_down() {
 image_push() {
   local root=$1 registry=$2 image name
   step "operator image to $registry"
-  image=$("$root/metal/hack/image.sh" build)
+  image=$("$(metal_tree "$root")/hack/image.sh" build)
   name=${image##*/}
   docker tag "$image" "localhost:${registry##*:}/$name" >&2
   docker push "localhost:${registry##*:}/$name" >&2 \
@@ -1961,7 +1974,8 @@ EOF
 # adds the claim and patches the Deployment with the component's own patch.
 backup_volume_up() {
   local root=$1
-  local component=$root/metal/config/etcd-backup
+  local component
+  component=$(metal_tree "$root")/config/etcd-backup
   step "etcd backup volume"
   kubectl apply --server-side -f "$component/pvc.yaml" >&2
   if ! kubectl -n "$NAMESPACE" get deployment "$DEPLOYMENT" --output json \
@@ -1976,8 +1990,9 @@ backup_volume_up() {
 age_identity() {
   local root=$1 file=$2
   if [[ ! -s $file ]]; then
-    (umask 077 && cd "$root/metal" && go run filippo.io/age/cmd/age-keygen -o "$file") 2>/dev/null \
-      || die "could not make an age identity with go run filippo.io/age/cmd/age-keygen. Check that Go works: cd metal && go env"
+    # age is a module of metal, so go run takes its pinned version there.
+    (umask 077 && go -C "$(metal_tree "$root")" run filippo.io/age/cmd/age-keygen -o "$file") 2>/dev/null \
+      || die "could not make an age identity with go run filippo.io/age/cmd/age-keygen. Check that Go works: go env"
   fi
   sed -n 's/^# public key: //p' "$file"
 }
@@ -2072,7 +2087,7 @@ day2_backup_restore() {
 
   step "EtcdBackupPolicy $policy, a snapshot, and markers around it"
   # Only a member of the admin group creates a backup policy
-  # (metal/config/policy/admin-guard.yaml): act as one.
+  # (config/policy/admin-guard.yaml of metal): act as one.
   kubectl apply --server-side "${ADMIN_AS[@]}" -f - >&2 <<EOF
 apiVersion: os.platform-kit.org/v1alpha1
 kind: EtcdBackupPolicy
@@ -2177,7 +2192,7 @@ collect() {
 
   # net.sh status checks only the taps it is given.
   mapfile -t taps <"$(dirname "$fleet")/taps" || true
-  "$root/lab/net.sh" status "${taps[@]}" >"$out/network.txt" 2>&1 || true
+  "$root/scripts/net.sh" status "${taps[@]}" >"$out/network.txt" 2>&1 || true
   cp "$lab_dir/fleet.log" "$out/" 2>/dev/null || true
   state_dir=$(fleet_state_dir "$root" "$fleet")
   if [[ -d $state_dir ]]; then
@@ -2219,7 +2234,7 @@ down() {
   rm -f "$lab_dir/kubeconfig" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
     "$lab_dir/second.kubeconfig" "$lab_dir/second.talosconfig" \
     "$lab_dir/admin.kubeconfig"
-  "$root/lab/net.sh" down
+  "$root/scripts/net.sh" down
   # The pivot mark stays: after a pivot the disks still hold the moved
   # operator, and only reset, which wipes them, lets the next up start.
   echo "kept: the machines' disks, the image cache and the secrets bundle. Wipe the disks with: mise run lab:reset" >&2

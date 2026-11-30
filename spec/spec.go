@@ -1,4 +1,4 @@
-// Package lab turns the virtual lab's one spec (lab/lab.yaml) into every file
+// Package spec turns the virtual lab's one spec (lab.yaml) into every file
 // the lab runs from: the fleet file the simulated BMCs serve, the manifests a
 // person would commit for a real site (Assets, TalosCluster and TalosNodes,
 // HostClaims), the tap list for the lab network and the operator's ledger.
@@ -24,7 +24,7 @@ import (
 	"github.com/platform-kit-org/lab/machine/qemu"
 )
 
-// Spec is lab/lab.yaml.
+// Spec is lab.yaml.
 //
 //	cluster: { name: lab, talosVersion: v1.14.6, kubernetesVersion: v1.36.2, vip: 10.77.0.10 }
 //	controlPlanes: 1
@@ -146,7 +146,7 @@ type Patch struct {
 	Inline string `yaml:"inline"`
 }
 
-// The lab network. lab/net.sh and lab/kind.yaml use the same
+// The lab network. scripts/net.sh and kind.yaml use the same
 // gateway address; it is fixed here rather than in the spec so that the three
 // cannot drift apart.
 var (

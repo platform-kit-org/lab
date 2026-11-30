@@ -1,7 +1,7 @@
 # The virtual lab in one file. `mise run lab:up` renders everything else from
 # it into .lab/generated/ (not committed): the fleet file the simulated BMCs
 # serve, the manifests (Assets, TalosCluster and TalosNodes, HostClaims), the
-# taps for lab/net.sh and the operator's ledger.
+# taps for scripts/net.sh and the operator's ledger.
 #
 # The machines are named node-1, node-2, ...: the control planes first, then
 # the workers. Everything that tells them apart is derived from that number n,
@@ -14,7 +14,7 @@
 #   disk serial  pklab-disk-<n>
 #
 # Size the lab without editing this file: PK_LAB_NODES=3cp+2w mise run lab:up
-# (see https://metal.platform-kit.org/reference/lab/lab-yaml/#pk_lab_nodes).
+# (see https://lab.platform-kit.org/reference/lab-yaml/#pk_lab_nodes).
 cluster:
   name: lab
   talosVersion: v1.14.6
@@ -43,7 +43,7 @@ nodes:
   # medium only: its machine boots an installer built for it, with its config
   # inside. To try it, give a machine that personality, for example
   # node-2: { personality: huawei-2288h-v5 } (see
-  # https://metal.platform-kit.org/reference/lab/simulated-bmc/#one-slot-bmc).
+  # https://lab.platform-kit.org/reference/simulated-bmc/#one-slot-bmc).
   node-3: { personality: supermicro-x12 }
 
 # Talos machine configuration documents, merged into every node's
@@ -61,7 +61,7 @@ patches:
   # written out so that they are easy to find: a site that blocks public
   # resolvers puts its own here. The machines reach them through the
   # workstation's NAT. A site proxy goes into another patch in the same way,
-  # see https://metal.platform-kit.org/reference/lab/network/#behind-a-proxy.
+  # see https://lab.platform-kit.org/reference/network/#behind-a-proxy.
   - inline: |
       apiVersion: v1alpha1
       kind: ResolverConfig

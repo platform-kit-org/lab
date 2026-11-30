@@ -461,13 +461,13 @@ func FormatReach(w io.Writer, rs []Reach) int {
 func fixFor(p Probe) string {
 	switch {
 	case p.Who == FromWorkstation:
-		return "the workstation needs these endpoints. Behind a proxy, set HTTPS_PROXY and NO_PROXY (https://metal.platform-kit.org/reference/lab/network/#behind-a-proxy); without internet, see https://metal.platform-kit.org/operate/day-1/air-gapped-site/"
+		return "the workstation needs these endpoints. Behind a proxy, set HTTPS_PROXY and NO_PROXY (https://lab.platform-kit.org/reference/network/#behind-a-proxy); without internet, see https://metal.platform-kit.org/operate/day-1/air-gapped-site/"
 	case p.Kind == ProbeDNS:
-		return "give the machines DNS servers that this network allows, for example the one in /etc/resolv.conf: change the ResolverConfig patch in lab/lab.yaml"
+		return "give the machines DNS servers that this network allows, for example the one in /etc/resolv.conf: change the ResolverConfig patch in lab.yaml"
 	case p.Kind == ProbeNTP:
-		return "give the machines an NTP server that this network allows: add a TimeSyncConfig patch with ntp.servers to lab/lab.yaml. Without one, each boot waits bootTimeout (2m) for the clock, then continues"
+		return "give the machines an NTP server that this network allows: add a TimeSyncConfig patch with ntp.servers to lab.yaml. Without one, each boot waits bootTimeout (2m) for the clock, then continues"
 	case p.Optional:
-		return "Talos finds the other members of its cluster through the discovery service; Kubernetes and etcd work without it. Point a DiscoveryServiceConfig patch in lab/lab.yaml at a service that this network allows, or accept the warning"
+		return "Talos finds the other members of its cluster through the discovery service; Kubernetes and etcd work without it. Point a DiscoveryServiceConfig patch in lab.yaml at a service that this network allows, or accept the warning"
 	}
-	return "the machines pull their images straight through this workstation's NAT, without its proxy. Use a network that allows these registries, a registry mirror (a RegistryMirrorConfig patch in lab/lab.yaml), or give the machines a proxy (https://metal.platform-kit.org/reference/lab/network/#behind-a-proxy)"
+	return "the machines pull their images straight through this workstation's NAT, without its proxy. Use a network that allows these registries, a registry mirror (a RegistryMirrorConfig patch in lab.yaml), or give the machines a proxy (https://lab.platform-kit.org/reference/network/#behind-a-proxy)"
 }
