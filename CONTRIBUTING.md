@@ -15,25 +15,28 @@ Development happens on the `main` branch. Start your branch from it.
 ## Where the rules are
 
 - [Overview](https://lab.platform-kit.org/start/overview/): the parts of the
-  repository, and where the operator comes from.
-- [The operator in the lab](https://lab.platform-kit.org/reference/operator/):
-  how to run the lab with your work tree of metal.
-- [lab-e2e workflow](https://lab.platform-kit.org/reference/lab-e2e/): the
-  lab on a hosted runner.
+  repository, and who uses the lab tool.
+- [Write a scenario](https://lab.platform-kit.org/start/write-a-scenario/):
+  the contract between the lab tool and a scenario.
 - [AGENTS.md](AGENTS.md): the commands, and the rules of this repository.
 
-## Changes that also need metal
+## Changes that a scenario must follow
 
-The lab runs the operator of
-[platform-kit-org/metal](https://github.com/platform-kit-org/metal) at the
-commit in `metal.ref`. metal imports the Go packages of the lab for its
-tests.
+A scenario is in the repository of its component, for example
+[platform-kit-org/metal](https://github.com/platform-kit-org/metal). That
+repository builds `pk-lab` from the commit of this module in its `go.mod`,
+and it imports the simulator and the conformance checks for its tests. This
+repository imports no package of a component.
 
-- A change of the simulator that the operator must follow: merge the change
-  here first. Then take the new commit of lab in metal.
-- A change of the operator that the lab must follow: merge the change in
-  metal first. Then change `metal.ref` here, together with the scripts or
-  the render code.
+- Merge the change here first. Then take the new commit in the repository of
+  the component (`mise run lab:update <commit>` there).
+- The workflow `lab-e2e` of this repository runs the lab tool with the
+  example scenario only. For a change that can break a scenario, open a
+  pull request in the repository of the component that takes the commit of
+  your branch, before the merge here. Its rounds are the proof.
+- A change of the lab file, of the inventory, of a command of `pk-lab` or of
+  a file in the lab directory is a change of the contract. Say so in the
+  pull request, and use `!` in the commit type.
 
 <!-- kit:begin commits -->
 ## Commits

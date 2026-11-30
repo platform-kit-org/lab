@@ -1015,6 +1015,206 @@
    "href": "reference/kinds/",
    "text": "Kinds"
   },
+  "lab:apply": {
+   "cat": "lab",
+   "title": "apply",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#apply",
+   "text": "mise run lab:apply",
+   "prefixed": true
+  },
+  "lab:approve": {
+   "cat": "lab",
+   "title": "approve",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#approve",
+   "text": "mise run lab:approve",
+   "prefixed": true
+  },
+  "lab:backup-restore": {
+   "cat": "lab",
+   "title": "backup-restore",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#backup-restore",
+   "text": "mise run lab:backup-restore",
+   "prefixed": true
+  },
+  "lab:collect": {
+   "cat": "lab",
+   "title": "collect",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#collect",
+   "text": "mise run lab:collect",
+   "prefixed": true
+  },
+  "lab:day2": {
+   "cat": "lab",
+   "title": "day2",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#day2",
+   "text": "mise run lab:day2",
+   "prefixed": true
+  },
+  "lab:doctor": {
+   "cat": "lab",
+   "title": "doctor",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#doctor",
+   "text": "mise run lab:doctor",
+   "prefixed": true
+  },
+  "lab:down": {
+   "cat": "lab",
+   "title": "down",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#down",
+   "text": "mise run lab:down",
+   "prefixed": true
+  },
+  "lab:kubeconfig": {
+   "cat": "lab",
+   "title": "kubeconfig",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#kubeconfig",
+   "text": "mise run lab:kubeconfig",
+   "prefixed": true
+  },
+  "lab:load": {
+   "cat": "lab",
+   "title": "load",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#load",
+   "text": "mise run lab:load",
+   "prefixed": true
+  },
+  "lab:observe": {
+   "cat": "lab",
+   "title": "observe",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#observe",
+   "text": "mise run lab:observe",
+   "prefixed": true
+  },
+  "lab:page/index": {
+   "cat": "lab",
+   "title": "Virtual lab",
+   "description": "What runs where in the virtual lab. The machines are QEMU virtual machines, and each one has a simulated BMC.",
+   "href": "reference/lab/",
+   "text": "Virtual lab",
+   "prefixed": true
+  },
+  "lab:page/lab-e2e": {
+   "cat": "lab",
+   "title": "lab-e2e workflow",
+   "description": "The GitHub workflow that runs the virtual lab from an Asset to a Ready node, its inputs and its jobs.",
+   "href": "reference/lab/lab-e2e/",
+   "text": "lab-e2e workflow",
+   "prefixed": true
+  },
+  "lab:page/lab-yaml": {
+   "cat": "lab",
+   "title": "lab.yaml",
+   "description": "The one file that describes the virtual lab, the files that the lab renders from it, and the environment variables that change it.",
+   "href": "reference/lab/lab-yaml/",
+   "text": "lab.yaml",
+   "prefixed": true
+  },
+  "lab:page/tasks": {
+   "cat": "lab",
+   "title": "Lab tasks",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/",
+   "text": "Lab tasks",
+   "prefixed": true
+  },
+  "lab:page/troubleshooting": {
+   "cat": "lab",
+   "title": "Lab troubleshooting",
+   "description": "How to find the cause when the virtual lab does not start or a machine does not install, and what the diagnostics contain.",
+   "href": "reference/lab/troubleshooting/",
+   "text": "Lab troubleshooting",
+   "prefixed": true
+  },
+  "lab:pivot": {
+   "cat": "lab",
+   "title": "pivot",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#pivot",
+   "text": "mise run lab:pivot",
+   "prefixed": true
+  },
+  "lab:release": {
+   "cat": "lab",
+   "title": "release",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#release",
+   "text": "mise run lab:release",
+   "prefixed": true
+  },
+  "lab:render": {
+   "cat": "lab",
+   "title": "render",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#render",
+   "text": "mise run lab:render",
+   "prefixed": true
+  },
+  "lab:reset": {
+   "cat": "lab",
+   "title": "reset",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#reset",
+   "text": "mise run lab:reset",
+   "prefixed": true
+  },
+  "lab:scale": {
+   "cat": "lab",
+   "title": "scale",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#scale",
+   "text": "mise run lab:scale",
+   "prefixed": true
+  },
+  "lab:status": {
+   "cat": "lab",
+   "title": "status",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#status",
+   "text": "mise run lab:status",
+   "prefixed": true
+  },
+  "lab:top": {
+   "cat": "lab",
+   "title": "top",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#top",
+   "text": "mise run lab:top",
+   "prefixed": true
+  },
+  "lab:up": {
+   "cat": "lab",
+   "title": "up",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#up",
+   "text": "mise run lab:up",
+   "prefixed": true
+  },
+  "lab:upgrade": {
+   "cat": "lab",
+   "title": "upgrade",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#upgrade",
+   "text": "mise run lab:upgrade",
+   "prefixed": true
+  },
+  "lab:wait": {
+   "cat": "lab",
+   "title": "wait",
+   "description": "Each mise run lab task and each verb of lab/lab.sh, with what it does, what it needs and what it changes.",
+   "href": "reference/lab/tasks/#wait",
+   "text": "mise run lab:wait",
+   "prefixed": true
+  },
   "rb:admission-gate-degraded": {
    "cat": "rb",
    "title": "Admission gate degraded",
@@ -2282,7 +2482,7 @@
    "term": "lab spec",
    "kind": "noun",
    "domain": "lab",
-   "def": "The file lab.yaml of the repository lab. It gives the cluster name, the versions, the size and the shape of the lab machines.",
+   "def": "The file lab/lab.yaml. It gives the cluster name, the versions, the size and the shape of the lab machines.",
    "href": "reference/glossary/#lab-spec",
    "forms": [
     "lab spec"

@@ -4,20 +4,20 @@ description: The command of the lab tool. It makes a lab from a lab file, and it
 type: lab
 xref: { cat: lab, id: page/pk-lab }
 sidebar:
-  order: 7
+  order: 3
 ---
 
 import Callout from '@platform-kit/docs/components/Callout.astro';
 
 `pk-lab` is the lab tool. It makes a lab from a [lab file](#the-lab-file): a network, machines with simulated BMCs and, if the lab file asks for it, a kind cluster.
-It knows no component. A [scenario](lab:page/write-a-scenario) puts a component on the lab, for example the operator of pk-metal.
+It knows no component. A [scenario](lab:page/write-a-scenario) puts a component on the lab, for example the [operator of pk-metal](lab:page/index).
 It touches no real machine.
 
 ## At a glance
 
 <dl class="pk-glance">
   <dt>Build</dt>
-  <dd>`mise run build:pk-lab` writes `bin/pk-lab`.</dd>
+  <dd>In this repository, `mise run build` writes `bin/pk-lab`. A different repository builds it from the Go module: `go build github.com/platform-kit-org/lab/cmd/pk-lab`.</dd>
   <dt>Lab directory</dt>
   <dd>`.lab` in the folder where you run the command. `--dir` or `PK_LAB_DIR` names a different one. See [the lab directory](#the-lab-directory).</dd>
   <dt>Needs</dt>
@@ -67,7 +67,22 @@ kindCluster:
 | `kindCluster.config` | A kind cluster definition. The path is relative to the lab file. Without `kindCluster`, the lab has machines only. |
 
 An unknown key is an error. A lab has at most 99 machines.
-Each machine gets its identities from its position in the list. The table in [](lab:page/lab-yaml#what-comes-from-the-machine-number) shows the rules.
+
+### What comes from the machine number
+
+Each machine gets its identities from its position `n` in the list. The first machine has the number 1.
+Thus a scenario can know the values before the lab exists, and the files always agree.
+
+| Value | Rule | Machine 1 |
+| --- | --- | --- |
+| Address | `10.77.0.<10+n>` | `10.77.0.11` |
+| BMC | `https://10.77.0.1:<8440+n>` | `https://10.77.0.1:8441` |
+| Serial number | `PKLAB` and `n` with four digits | `PKLAB0001` |
+| UUID | `9b1c<n>-0000-4000-8000-<n>`, with `n` in hexadecimal | `9b1c0001-0000-4000-8000-000000000001` |
+| Tap | `pktap<n>` | `pktap1` |
+| BMC MAC address | `02:77:00:00:01:<n>` in hexadecimal | `02:77:00:00:01:01` |
+| NIC MAC address | `52:54:00:77:00:<0x10+n>` | `52:54:00:77:00:11` |
+| Disk serial number | `pklab-disk-<n>` | `pklab-disk-1` |
 
 ## The lab directory
 
@@ -229,7 +244,7 @@ The program has three built-in fixtures: `generic`, `huawei-2288h-v5` and `super
 | `--tls` | Off | Serves HTTPS with a self-signed certificate that the program makes at each start. |
 | `--verbose` | Off | Logs each request. Without it, the program logs only the requests that change state. |
 
-The operator accepts only HTTPS addresses for a BMC. Give `--tls` when you enroll the simulated BMC.
+A BMC client that accepts only HTTPS addresses needs `--tls`. The operator of pk-metal is such a client.
 
 ```sh
 $ pk-lab sim serve --fixture generic --listen 127.0.0.1:8000 --tls
@@ -238,11 +253,13 @@ sim: POST /redfish/v1/SessionService/Sessions -> 201 {"UserName":"admin","Passwo
 sim: POST /redfish/v1/Systems/1/Actions/ComputerSystem.Reset -> 200 {"ResetType":"ForceRestart"}
 ```
 
-Test the simulated BMC from a second terminal, with `pk-metal`.
+Test the simulated BMC from a second terminal.
 
 ```sh
-PK_METAL_BMC_PASSWORD=admin-pass pk-metal check --insecure https://127.0.0.1:8000
+curl --insecure --user admin:admin-pass https://127.0.0.1:8000/redfish/v1/Systems/1 | jq .PowerState
 ```
+
+[](cli:check) of pk-metal does the checks of a BMC client on it.
 
 `mise run sim:demo` starts two simulated BMCs and shows the Redfish requests of one boot from virtual media, with `curl`.
 
@@ -263,9 +280,9 @@ In the lab, [`pk-lab up`](#pk-lab-up) starts the fleet.
 
 ```sh
 $ pk-lab sim fleet --config .lab/generated/fleet.yaml
-sim fleet: node-1: huawei-2288h-v5 BMC on https://10.77.0.1:8441/redfish/v1 (account admin), backend qemu
-sim fleet: node-2: supermicro-x12 BMC on https://10.77.0.1:8442/redfish/v1 (account admin), backend qemu
-sim fleet: state of every machine on http://127.0.0.1:8440/state (read-only; watch it with: pk-metal top --fleet http://127.0.0.1:8440/state)
+sim fleet: machine-1: generic BMC on https://10.77.0.1:8441/redfish/v1 (account admin), backend qemu
+sim fleet: machine-2: supermicro-x12 BMC on https://10.77.0.1:8442/redfish/v1 (account admin), backend qemu
+sim fleet: state of every machine on http://127.0.0.1:8440/state (read-only JSON)
 ```
 
 The fleet exits with status 1 if one of its machines fails.
@@ -284,6 +301,5 @@ The start line of `sim serve` shows the account of the fixture, which is not a s
 
 - [](lab:page/simulated-bmc) describes the fixtures, the fleet file and the state endpoint.
 - [](lab:page/write-a-scenario) shows how a scenario uses the commands.
-- [](lab:up) starts the lab with the operator of pk-metal.
-- [](cli:top) shows the state of the fleet.
-- [](kind:ManagementEndpoint) is how the operator sees a simulated BMC.
+- [](lab:page/index) on the site of pk-metal describes the lab with the operator of pk-metal.
+- [](cli:top) of pk-metal shows the state of the fleet.

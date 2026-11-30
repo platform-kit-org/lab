@@ -1,10 +1,10 @@
 ---
 title: Simulated BMC
-description: The simulated Redfish BMCs of the virtual lab, their personalities, the state endpoint and the firmware-hang guard.
+description: The simulated Redfish BMCs of a lab, their personalities, the state endpoint and the firmware-hang guard.
 type: lab
 xref: { cat: lab, id: page/simulated-bmc }
 sidebar:
-  order: 6
+  order: 4
 ---
 
 import Callout from '@platform-kit/docs/components/Callout.astro';
@@ -12,7 +12,8 @@ import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
 import Box from '@platform-kit/docs/components/diagram/Box.astro';
 import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
-Each machine of the virtual lab has a simulated BMC. The operator speaks Redfish to it, as it does to a real BMC.
+Each machine of a lab has a simulated BMC. A BMC client speaks Redfish to it, as it does to a real BMC.
+The operator of pk-metal is such a client.
 One process, `pk-lab sim fleet`, serves all BMCs of the lab.
 
 ## At a glance
@@ -21,7 +22,7 @@ One process, `pk-lab sim fleet`, serves all BMCs of the lab.
   <dt>Command</dt>
   <dd>[`pk-lab sim`](lab:page/pk-lab#pk-lab-sim-fleet): `pk-lab sim fleet --config .lab/generated/fleet.yaml`</dd>
   <dt>Started by</dt>
-  <dd>[](lab:up)</dd>
+  <dd>[`pk-lab up`](lab:page/pk-lab#pk-lab-up)</dd>
   <dt>Addresses</dt>
   <dd>`https://10.77.0.1:<8440+n>` for machine `n`, with a self-signed certificate.</dd>
   <dt>Account</dt>
@@ -39,12 +40,12 @@ One process, `pk-lab sim fleet`, serves all BMCs of the lab.
 ## How a BMC controls its machine
 
 <Figure
-  title="The operator sends Redfish requests to the simulated BMC. The BMC starts and stops a QEMU virtual machine and gives it the mounted images as drives."
+  title="A BMC client sends Redfish requests to the simulated BMC. The BMC starts and stops a QEMU virtual machine and gives it the mounted images as drives."
   caption="One simulated BMC and the virtual machine that it controls."
   width={720}
   height={150}
 >
-  <Box x={10} y={46} w={150} h={56} label="Operator" sub="in kind" />
+  <Box x={10} y={46} w={150} h={56} label="BMC client" sub="your component" />
   <Box x={260} y={46} w={170} h={56} label="Simulated BMC" sub="personality + state" variant="accent" />
   <Box x={540} y={46} w={170} h={56} label="QEMU machine" sub="OVMF, disk, tap" variant="ok" />
   <Edge points={[[160, 74], [260, 74]]} label="Redfish" at={[210, 66]} />
@@ -53,8 +54,8 @@ One process, `pk-lab sim fleet`, serves all BMCs of the lab.
   <Edge points={[[345, 102], [345, 132]]} variant="muted" label="/state on loopback" at={[353, 128]} anchor="start" />
 </Figure>
 
-1. The operator inserts an image into a virtual media slot. The BMC downloads the image.
-2. The operator sets a boot override and resets the system.
+1. The client inserts an image into a virtual media slot. The BMC downloads the image.
+2. The client sets a boot override and resets the system.
 3. The BMC starts QEMU with the images as drives and with the boot order of the override.
 4. The BMC reports the power state and the boot progress of the virtual machine.
 
@@ -76,29 +77,20 @@ The two vendor personalities copy the behavior of real hardware, with its deviat
 | Certificate | `CertificateService` | OEM upload of certificate and key | OEM CSR |
 | Time source | Standard NTP block | Standard NTP block | OEM NTP service |
 
-In the default lab, `node-3` has the personality `supermicro-x12`. All other machines are `generic`.
+The [lab file](lab:page/pk-lab#the-lab-file) gives each machine its personality. Without one, a machine is `generic`.
 
 ### One-slot BMC
 
 The personality `huawei-2288h-v5` holds one medium only.
-For such a machine, the operator builds an installer that contains the machine config of that one node.
-See [One-slot BMCs](concept:virtual-media-boot#one-slot-bmcs).
+A client that needs two images for an install, for example an installer and a configuration, must put both into one image.
+The operator of pk-metal builds an installer that contains the machine config of that one node. See [One-slot BMCs](concept:virtual-media-boot#one-slot-bmcs).
 
-To try it, give one machine that personality in a copy of the spec:
+To try it, give one machine that personality in the lab file:
 
-```sh
-yq '.nodes."node-2" = {"personality": "huawei-2288h-v5"}' lab.yaml > /tmp/lab-huawei.yaml
-PK_LAB_SPEC=/tmp/lab-huawei.yaml mise run lab:up
+```yaml
+machines:
+  - { name: machine-1, memoryMiB: 1024, cpus: 1, personality: huawei-2288h-v5 }
 ```
-
-| Cost | Value |
-| --- | --- |
-| The imager image, from `ghcr.io` | About 270 MB |
-| Installer ISO in the media store | About 370 MB |
-| Build time | One to a few minutes |
-| Memory for the build Job | Up to 2 GiB |
-
-`kubectl -n pk-metal get jobs` shows the build. `kubectl -n pk-metal get bootassets` shows the result. See [](kind:BootAsset).
 
 ### Other vendor shapes
 
@@ -134,20 +126,20 @@ A restart of the simulated BMC ends all its Redfish sessions, as on a real BMC. 
 
 ## Fleet file
 
-[](lab:render) writes `.lab/generated/fleet.yaml`. The fleet reads it one time, when it starts.
+[`pk-lab render`](lab:page/pk-lab#pk-lab-render) writes `generated/fleet.yaml` in the lab directory. The fleet reads it one time, when it starts.
 The state directory and the image cache are in the lab directory.
 
 ```yaml
 stateDir: "/home/you/lab/.lab/state"
 mediaCache: "/home/you/lab/.lab/cache"
 machines:
-  - name: node-1
+  - name: machine-1
     listen: 10.77.0.1:8441
     personality: generic
     credentials: { username: admin, password: admin-pass }
     identity: { serial: PKLAB0001, uuid: ..., bmcMAC: "02:77:00:00:01:01", nicMACs: ["52:54:00:77:00:11"] }
     backend: qemu
-    qemu: { tap: pktap1, memoryMiB: 4096, cpus: 2, diskGiB: 20, diskSerial: pklab-disk-1 }
+    qemu: { tap: pktap1, memoryMiB: 1024, cpus: 1, diskGiB: 20, diskSerial: pklab-disk-1 }
 ```
 
 | Key | Meaning |
@@ -163,7 +155,7 @@ machines:
 ## State endpoint
 
 The state endpoint shows what each BMC holds and what its virtual machine does, in one JSON document.
-[](cli:top) reads it for the simulator lines of [](lab:top).
+[](cli:top) of pk-metal reads it for its simulator lines.
 
 <dl class="pk-glance">
   <dt>Address</dt>
@@ -182,7 +174,7 @@ curl -s http://127.0.0.1:8440/state | jq '.machines[] | {name, power, media, bac
 
 ```json
 {
-  "name": "node-2",
+  "name": "machine-2",
   "power": "On",
   "media": [
     { "id": "1", "inserted": true, "imageURL": "https://10.77.0.1:30443/..." },
@@ -197,7 +189,7 @@ The example is shorter than a real answer.
 | Key of a machine | Meaning |
 | --- | --- |
 | `name`, `personality`, `bmc` | The machine, its fixture and its Redfish address. |
-| `serial`, `bmcMAC` | The identity values that the [](kind:Host) and the [](kind:Asset) also have. |
+| `serial`, `bmcMAC` | The identity values that the inventory also has. |
 | `power`, `bootProgress` | The state of the first system. |
 | `bootOverride` | `target`, `enabled` and `mode` of the boot override. |
 | `media[]` | Each slot: `id`, `inserted`, `imageURL`. |
@@ -217,7 +209,7 @@ The fleet does what an administrator does with real hardware: it power cycles th
 | Condition | No new readable text on the console for 90 seconds (3 minutes under TCG) after a power-on, before the kernel banner `Linux version` |
 | Action | A power cycle, up to three times for each power-on |
 | Log | `FIRMWARE HANG` or `LOADER HANG` in `.lab/fleet.log` |
-| Counter | `backend.hangCycles` in the state endpoint, and `hang-cycled` in [](lab:top) |
+| Counter | `backend.hangCycles` in the state endpoint |
 | Change the time | `pk-lab sim fleet --hang-timeout <duration>`. `0` turns the guard off. |
 
 The guard cannot reset a system that runs.
@@ -232,6 +224,6 @@ It shows the output from the first firmware line.
 
 ## Related
 
-- [](lab:up)
-- [](lab:top)
-- [](lab:page/troubleshooting)
+- [](lab:page/pk-lab)
+- [](lab:page/pk-lab-troubleshooting)
+- [](concept:virtual-media-boot) on the site of pk-metal
