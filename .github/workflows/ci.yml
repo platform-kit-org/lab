@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@4bbcacdff1febd92ea714d44a1358e65e215b3df
+      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
         with:
           cache: go
       # pk-lab, and pk-metal from the commit of metal that metal.ref names:
@@ -53,7 +53,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@4bbcacdff1febd92ea714d44a1358e65e215b3df
+      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
         with:
           cache: go-race
       - name: Unit tests with -race
@@ -65,7 +65,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: platform-kit-org/kit/.github/actions/setup@4bbcacdff1febd92ea714d44a1358e65e215b3df
+      - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
         with:
           cache: go-lint
       # Separate steps rather than `mise run lint`, so that one failing linter
