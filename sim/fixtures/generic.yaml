@@ -1,7 +1,7 @@
 # A BMC that follows the DMTF Redfish specification (DSP0266 1.21, schema bundle
 # 2024.4) for a generic x86 server, with no OEM extensions. Not a capture of any
 # product: every shape here is the one the specification describes, and every
-# identity value is synthetic. It is the lab's default machine; `pk-metal sim
+# identity value is synthetic. It is the lab's default machine; `pk-lab sim
 # fleet` stamps a serial, UUID and MACs per machine over the ones below.
 name: generic
 vendor: Generic
