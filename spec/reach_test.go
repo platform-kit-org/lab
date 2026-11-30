@@ -1,4 +1,4 @@
-package lab
+package spec
 
 import (
 	"bytes"
@@ -136,7 +136,7 @@ patches:
 // The lab's own spec renders its probes: its ResolverConfig and
 // TimeSyncConfig patches decode.
 func TestProbesOfTheLabSpec(t *testing.T) {
-	s, err := Load("../../../lab/lab.yaml")
+	s, err := Load("../lab.yaml")
 	require.NoError(t, err)
 	probes, err := s.Probes()
 	require.NoError(t, err)

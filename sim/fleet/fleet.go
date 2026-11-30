@@ -10,10 +10,9 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/docker"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/lab/machine/docker"
+	"github.com/platform-kit-org/lab/machine/qemu"
+	"github.com/platform-kit-org/lab/sim"
 )
 
 // Options are the caller's hooks into a running fleet.
@@ -131,7 +130,7 @@ func Start(ctx context.Context, cfg *Config, o Options) (_ *Fleet, err error) {
 			f.backends = append(f.backends, backend)
 		}
 
-		cert, err := asset.EphemeralCert()
+		cert, err := sim.EphemeralCert()
 		if err != nil {
 			return nil, err
 		}
@@ -167,7 +166,7 @@ func Start(ctx context.Context, cfg *Config, o Options) (_ *Fleet, err error) {
 	}
 
 	if cfg.Media != nil {
-		cert, err := asset.EphemeralCert()
+		cert, err := sim.EphemeralCert()
 		if err != nil {
 			return nil, err
 		}

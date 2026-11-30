@@ -2,6 +2,7 @@ package fleet_test
 
 import (
 	"context"
+	"net/http"
 	"os"
 	"path/filepath"
 	"testing"
@@ -9,9 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim/fleet"
+	"github.com/platform-kit-org/lab/sim/fleet"
 )
 
 // labFile is the fleet file in the shape the virtual lab writes it.
@@ -148,51 +147,34 @@ machines:
 	// Each endpoint is its own BMC: its own identity, its own state.
 	wantSerial := []string{"PKLAB0001", "PKLAB0002", ""}
 	wantMAC := []string{"02:77:00:00:01:01", "02:77:00:00:02:01"}
-	var clients []bmc.Client
+	var clients []*redfish
 	for i, ep := range eps {
-		c, err := gofishclient.Connect(ctx, gofishclient.Config{
-			Endpoint: ep.URL, Username: ep.Username, Password: ep.Password, Insecure: true,
-		})
-		require.NoError(t, err, ep.Name)
-		t.Cleanup(func() { _ = c.Close() })
+		c := connect(t, ep)
 		clients = append(clients, c)
 
-		systems, err := c.Systems(ctx)
-		require.NoError(t, err, ep.Name)
-		assert.Equal(t, wantSerial[i], systems[0].SerialNumber, ep.Name)
+		serial, _ := c.get(c.system())["SerialNumber"].(string)
+		assert.Equal(t, wantSerial[i], serial, ep.Name)
 		if i < len(wantMAC) {
-			m, err := c.Manager(ctx)
-			require.NoError(t, err)
-			assert.Equal(t, wantMAC[i], m.MAC, ep.Name)
-			assert.Equal(t, "Generic", m.Vendor)
+			nic := c.get(c.manager() + "/EthernetInterfaces/1")
+			assert.Equal(t, wantMAC[i], nic["MACAddress"], ep.Name)
 		}
 	}
 
 	// A wrong credential is refused by the machine it is wrong for.
-	bad, err := gofishclient.Connect(ctx, gofishclient.Config{
-		Endpoint: eps[0].URL, Username: "admin", Password: "admin-pass", Insecure: true,
-	})
-	if err == nil {
-		// A service without sessions takes the credential at the first
-		// authenticated read; one with sessions refuses the login itself.
-		t.Cleanup(func() { _ = bad.Close() })
-		_, err = bad.Systems(ctx)
-	}
-	assert.Error(t, err, "node-1 no longer has the factory account")
+	code, _ := connectAs(t, eps[0], "admin", "admin-pass").send(http.MethodGet, "/redfish/v1/Systems", nil)
+	assert.Equal(t, http.StatusUnauthorized, code, "node-1 no longer has the factory account")
 
 	// The media directory is mountable, and a mount on one machine is not a
 	// mount on another.
 	require.NotEmpty(t, f.MediaURL())
-	require.NoError(t, clients[0].InsertMedia(ctx, "2", f.MediaURL()+"/boot.iso", nil))
-	require.NoError(t, clients[0].SetPower(ctx, "1", bmc.ActionOn))
+	clients[0].do(http.MethodPost, clients[0].media()[1]+"/Actions/VirtualMedia.InsertMedia",
+		map[string]string{"Image": f.MediaURL() + "/boot.iso"})
+	clients[0].powerOn()
 	for i, want := range []bool{true, false} {
-		slots, err := clients[i].Media(ctx)
-		require.NoError(t, err)
-		assert.Equal(t, want, slots[1].Inserted, eps[i].Name)
+		slot := clients[i].get(clients[i].media()[1])
+		assert.Equal(t, want, slot["Inserted"], eps[i].Name)
 	}
-	p, err := clients[1].Power(ctx, "1")
-	require.NoError(t, err)
-	assert.Equal(t, bmc.PowerOff, p, "node-2 was not powered on")
+	assert.Equal(t, "Off", clients[1].get(clients[1].system())["PowerState"], "node-2 was not powered on")
 	assert.NotNil(t, eps[0].State.BootImage("2"), "node-1 read its medium at boot")
 
 	// An address in use fails the start as a whole.

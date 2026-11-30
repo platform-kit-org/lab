@@ -1,4 +1,4 @@
-# Generated from lab/lab.yaml. Do not edit: change the spec and run mise run lab:up.
+# Generated from lab.yaml. Do not edit: change the spec and run mise run lab:up.
 #
 # The workload cluster the lab installs, on the lab bridge, the Kubernetes API
 # on a virtual IP the control planes hold (it moves to another control

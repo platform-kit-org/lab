@@ -1,4 +1,4 @@
-package lab_test
+package spec_test
 
 import (
 	"strings"
@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/lab"
+	"github.com/platform-kit-org/lab/spec"
 )
 
 const minimal = `
@@ -19,13 +19,13 @@ worker: { memoryMiB: 2048, cpus: 2 }
 `
 
 func TestParseSize(t *testing.T) {
-	cp, w, err := lab.ParseSize("3cp+2w")
+	cp, w, err := spec.ParseSize("3cp+2w")
 	require.NoError(t, err)
 	assert.Equal(t, 3, cp)
 	assert.Equal(t, 2, w)
 
 	for _, bad := range []string{"", "3", "3cp", "3cp+2", "3+2", "cp+w", "-1cp+2w", "3cp + 2w", "3CP+2W"} {
-		_, _, err := lab.ParseSize(bad)
+		_, _, err := spec.ParseSize(bad)
 		assert.Error(t, err, "%q", bad)
 	}
 }
@@ -56,7 +56,7 @@ func TestSpecRejects(t *testing.T) {
 		"accel":               {minimal + "accel: hvf\n", `accel "hvf" is not one of kvm, tcg`},
 	} {
 		t.Run(name, func(t *testing.T) {
-			_, err := lab.Parse([]byte(tc.spec))
+			_, err := spec.Parse([]byte(tc.spec))
 			require.Error(t, err)
 			assert.Contains(t, err.Error(), tc.want)
 		})
@@ -64,7 +64,7 @@ func TestSpecRejects(t *testing.T) {
 }
 
 func TestResizeValidates(t *testing.T) {
-	s, err := lab.Parse([]byte(minimal))
+	s, err := spec.Parse([]byte(minimal))
 	require.NoError(t, err)
 	assert.ErrorContains(t, s.Resize("2cp+1w"), "odd number")
 	assert.ErrorContains(t, s.Resize("three"), "<control planes>cp+<workers>w")
@@ -73,7 +73,7 @@ func TestResizeValidates(t *testing.T) {
 // Identities are a function of the index alone, so that the fleet, the
 // manifests and the ledger agree on them by construction.
 func TestPlanDerivesIdentities(t *testing.T) {
-	s, err := lab.Parse([]byte(minimal + `
+	s, err := spec.Parse([]byte(minimal + `
 nodes:
   node-2: { personality: supermicro-x12, cpus: 4 }
   node-12: { memoryMiB: 8192 }
@@ -91,7 +91,7 @@ nodes:
 	assert.Equal(t, 4096, n2.MemoryMiB, "an override keeps what it does not set")
 
 	n12 := nodes[11]
-	assert.Equal(t, lab.Node{
+	assert.Equal(t, spec.Node{
 		Index: 12, Name: "node-12", Role: "worker", Personality: "generic",
 		MemoryMiB: 8192, CPUs: 2,
 		Serial: "PKLAB0012", CID: "PKLAB-0012",
@@ -106,31 +106,31 @@ nodes:
 // A patch comes out as the same string it went in as, whatever its shape.
 func TestPatchesRoundTrip(t *testing.T) {
 	odd := "  leading: spaces\nno: final newline"
-	s, err := lab.Parse([]byte(minimal))
+	s, err := spec.Parse([]byte(minimal))
 	require.NoError(t, err)
-	s.Patches = []lab.Patch{{Inline: odd}, {Inline: "a: 1\n"}}
-	require.NoError(t, s.Resolve(lab.Host{Arch: "amd64", KVM: true}))
-	files, err := lab.Render(s, "spec")
+	s.Patches = []spec.Patch{{Inline: odd}, {Inline: "a: 1\n"}}
+	require.NoError(t, s.Resolve(spec.Host{Arch: "amd64", KVM: true}))
+	files, err := spec.Render(s, "spec")
 	require.NoError(t, err)
 
-	docs := yamlDocs(t, files[lab.FileTalos])
-	spec := docs[0].(map[string]any)["spec"].(map[string]any)
+	docs := yamlDocs(t, files[spec.FileTalos])
+	cluster := docs[0].(map[string]any)["spec"].(map[string]any)
 	assert.Equal(t, []any{
 		map[string]any{"inline": odd},
 		map[string]any{"inline": "a: 1\n"},
-	}, spec["patches"])
+	}, cluster["patches"])
 }
 
 func TestSetWorkload(t *testing.T) {
-	s, err := lab.Parse([]byte(minimal))
+	s, err := spec.Parse([]byte(minimal))
 	require.NoError(t, err)
 	assert.Nil(t, s.Workload)
 	assert.Equal(t, 3, s.Machines())
 	require.NoError(t, s.SetWorkload("1cp+2w"))
 	require.NotNil(t, s.Workload)
-	assert.Equal(t, lab.Workload{Name: "work", VIP: "10.77.0.9", ControlPlanes: 1, Workers: 2}, *s.Workload)
+	assert.Equal(t, spec.Workload{Name: "work", VIP: "10.77.0.9", ControlPlanes: 1, Workers: 2}, *s.Workload)
 	assert.Equal(t, 6, s.Machines())
-	assert.Equal(t, lab.DefaultWorkload.ControlPlanes, 1, "the default is not changed")
+	assert.Equal(t, spec.DefaultWorkload.ControlPlanes, 1, "the default is not changed")
 	require.Error(t, s.SetWorkload("2cp+0w"))
 	require.Error(t, s.SetWorkload("1cp"))
 }
@@ -139,24 +139,24 @@ func TestSetWorkload(t *testing.T) {
 // kvm where /dev/kvm is usable. What the spec names wins, and kvm that the
 // workstation cannot give is refused before anything starts.
 func TestResolve(t *testing.T) {
-	resolve := func(spec string, host lab.Host) (*lab.Spec, error) {
+	resolve := func(extra string, host spec.Host) (*spec.Spec, error) {
 		t.Helper()
-		s, err := lab.Parse([]byte(minimal + spec))
+		s, err := spec.Parse([]byte(minimal + extra))
 		require.NoError(t, err)
 		return s, s.Resolve(host)
 	}
 	for name, tc := range map[string]struct {
 		spec              string
-		host              lab.Host
+		host              spec.Host
 		wantArch, wantAcc string
 	}{
-		"x86 with kvm":           {"", lab.Host{Arch: "amd64", KVM: true}, "amd64", "kvm"},
-		"x86 without kvm":        {"", lab.Host{Arch: "amd64"}, "amd64", "tcg"},
-		"M1 in UTM":              {"", lab.Host{Arch: "arm64"}, "arm64", "tcg"},
-		"M3 with nested kvm":     {"", lab.Host{Arch: "arm64", KVM: true}, "arm64", "kvm"},
-		"tcg on purpose":         {"accel: tcg\n", lab.Host{Arch: "amd64", KVM: true}, "amd64", "tcg"},
-		"another arch, emulated": {"arch: amd64\n", lab.Host{Arch: "arm64", KVM: true}, "amd64", "tcg"},
-		"the spec names it all":  {"arch: arm64\naccel: kvm\n", lab.Host{Arch: "arm64", KVM: true}, "arm64", "kvm"},
+		"x86 with kvm":           {"", spec.Host{Arch: "amd64", KVM: true}, "amd64", "kvm"},
+		"x86 without kvm":        {"", spec.Host{Arch: "amd64"}, "amd64", "tcg"},
+		"M1 in UTM":              {"", spec.Host{Arch: "arm64"}, "arm64", "tcg"},
+		"M3 with nested kvm":     {"", spec.Host{Arch: "arm64", KVM: true}, "arm64", "kvm"},
+		"tcg on purpose":         {"accel: tcg\n", spec.Host{Arch: "amd64", KVM: true}, "amd64", "tcg"},
+		"another arch, emulated": {"arch: amd64\n", spec.Host{Arch: "arm64", KVM: true}, "amd64", "tcg"},
+		"the spec names it all":  {"arch: arm64\naccel: kvm\n", spec.Host{Arch: "arm64", KVM: true}, "arm64", "kvm"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			s, err := resolve(tc.spec, tc.host)
@@ -166,8 +166,8 @@ func TestResolve(t *testing.T) {
 		})
 	}
 
-	_, err := resolve("accel: kvm\n", lab.Host{Arch: "arm64"})
+	_, err := resolve("accel: kvm\n", spec.Host{Arch: "arm64"})
 	assert.ErrorContains(t, err, "needs a usable /dev/kvm")
-	_, err = resolve("arch: amd64\naccel: kvm\n", lab.Host{Arch: "arm64", KVM: true})
+	_, err = resolve("arch: amd64\naccel: kvm\n", spec.Host{Arch: "arm64", KVM: true})
 	assert.ErrorContains(t, err, "workstation's architecture (arm64), not amd64")
 }

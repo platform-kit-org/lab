@@ -1,4 +1,4 @@
-package lab
+package spec
 
 import (
 	"bytes"
@@ -21,8 +21,6 @@ import (
 
 	"github.com/siderolabs/talos/pkg/machinery/constants"
 	yaml "go.yaml.in/yaml/v4"
-
-	"github.com/dennisklein/platform-kit/metal/internal/talos/render"
 )
 
 // The protocols a Probe speaks.
@@ -53,8 +51,12 @@ const (
 	FromMachines = "machines"
 )
 
+// PublicFactory is the image factory that Sidero operates. The boot media and
+// the installer images of the lab come from it.
+const PublicFactory = "factory.talos.dev"
+
 // ProbeName is the name a DNS probe resolves.
-const ProbeName = render.PublicFactory
+const ProbeName = PublicFactory
 
 // Probe is one endpoint the lab needs from outside the workstation.
 type Probe struct {
@@ -92,7 +94,7 @@ func (s *Spec) Probes() ([]Probe, error) {
 		return nil, err
 	}
 	probes := []Probe{
-		{ProbeHTTPS, "https://" + render.PublicFactory + "/", FromWorkstation, "boot media, schematics", false, ""},
+		{ProbeHTTPS, "https://" + PublicFactory + "/", FromWorkstation, "boot media, schematics", false, ""},
 		{ProbeHTTPS, "https://registry-1.docker.io/v2/", FromWorkstation, "kind node, registry, image build", false, ""},
 		{ProbeTLS, "production.cloudflare.docker.com:443", FromWorkstation, "Docker Hub image layers", false, ""},
 		{ProbeHTTPS, "https://gcr.io/v2/", FromWorkstation, "base of the operator image", false, ""},
@@ -105,7 +107,7 @@ func (s *Spec) Probes() ([]Probe, error) {
 		probes = append(probes, Probe{ProbeNTP, net.JoinHostPort(ts, "123"), FromMachines, "the clock (boot waits, then goes on)", true, ""})
 	}
 	registries := []struct{ host, what string }{
-		{render.PublicFactory, "installer image"},
+		{PublicFactory, "installer image"},
 		{imageHost(constants.KubeletImage), "kubelet, flannel"},
 		{imageHost(constants.KubernetesAPIServerImage), "control plane, etcd, CoreDNS"},
 	}

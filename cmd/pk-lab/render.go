@@ -1,45 +1,51 @@
-// labrender renders the virtual lab from its one spec (lab/lab.yaml) into a
-// directory: the fleet file, the manifests, the tap list, the operator's ledger
-// and lab.env for lab/lab.sh. lab/lab.sh runs it on every lab:up and lab:doctor;
-// the logic lives in internal/lab.
-//
-// usage: go run ./hack/labrender --spec <lab.yaml> --out <dir> [--nodes <cp>cp+<w>w] [--workload <cp>cp+<w>w] [--accel kvm|tcg]
 package main
 
 import (
-	"flag"
 	"fmt"
 	"os"
 	"slices"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/lab"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/GSI-HPC/go-clikit/cobratree"
+	"github.com/spf13/cobra"
+
+	"github.com/platform-kit-org/lab/machine/qemu"
+	"github.com/platform-kit-org/lab/sim"
+	"github.com/platform-kit-org/lab/spec"
 )
 
-func main() {
-	spec := flag.String("spec", "", "the lab spec (lab/lab.yaml)")
-	out := flag.String("out", "", "directory to write the rendered files into")
-	nodes := flag.String("nodes", "", "override the spec's size: <control planes>cp+<workers>w, for example 3cp+2w")
-	workload := flag.String("workload", "", "add or size the second cluster of the pivot round: <control planes>cp+<workers>w")
-	accel := flag.String("accel", "", "override the spec's accel: kvm or tcg")
-	source := flag.String("source", "", "how the generated headers name the spec (default: --spec)")
-	flag.Parse()
-	if *spec == "" || *out == "" || flag.NArg() != 0 {
-		fmt.Fprintln(os.Stderr, "usage: labrender --spec <lab.yaml> --out <dir> [--nodes <cp>cp+<w>w] [--workload <cp>cp+<w>w] [--accel kvm|tcg]")
-		os.Exit(2)
+// renderCmd renders the virtual lab from its one lab file into a directory:
+// the fleet file, the manifests, the tap list, the ledger of the operator and
+// lab.env for scripts/lab.sh, which runs it on each lab:up and lab:doctor.
+func renderCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "render --spec <lab.yaml> --out <dir>",
+		Short: "write the files of the lab from the lab file",
+		Long:  "The files are the fleet file, the manifests, the tap list, the ledger and lab.env.",
+		Args:  cobra.NoArgs,
 	}
-	if *source == "" {
-		*source = *spec
+	fs := cmd.Flags()
+	specPath := fs.String("spec", "", "the lab file (lab.yaml)")
+	out := fs.String("out", "", "directory to write the rendered files into")
+	nodes := fs.String("nodes", "", "override the size of the lab file: <control planes>cp+<workers>w, for example 3cp+2w")
+	workload := fs.String("workload", "", "add or size the second cluster of the pivot round: <control planes>cp+<workers>w")
+	accel := fs.String("accel", "", "override the accel of the lab file: kvm or tcg")
+	source := fs.String("source", "", "how the generated headers name the lab file (default: the value of --spec)")
+	_ = cmd.MarkFlagDirname("out")
+	_ = cmd.RegisterFlagCompletionFunc("accel", cobra.FixedCompletions([]string{"kvm", "tcg"}, cobra.ShellCompDirectiveNoFileComp))
+	cmd.RunE = func(*cobra.Command, []string) error {
+		if *specPath == "" || *out == "" {
+			return cobratree.Usagef("--spec and --out are required")
+		}
+		if *source == "" {
+			*source = *specPath
+		}
+		return render(*specPath, *out, *nodes, *workload, *accel, *source)
 	}
-	if err := run(*spec, *out, *nodes, *workload, *accel, *source); err != nil {
-		fmt.Fprintf(os.Stderr, "labrender: %v\n", err)
-		os.Exit(1)
-	}
+	return cmd
 }
 
-func run(specPath, out, nodes, workload, accel, source string) error {
-	s, err := lab.Load(specPath)
+func render(specPath, out, nodes, workload, accel, source string) error {
+	s, err := spec.Load(specPath)
 	if err != nil {
 		return err
 	}
@@ -61,7 +67,7 @@ func run(specPath, out, nodes, workload, accel, source string) error {
 	}
 	// The machines' architecture and accelerator: what the spec says, else
 	// the workstation's own architecture, with KVM where it is usable.
-	if err := s.Resolve(lab.Host{Arch: qemu.HostArch(), KVM: kvmUsable()}); err != nil {
+	if err := s.Resolve(spec.Host{Arch: qemu.HostArch(), KVM: kvmUsable()}); err != nil {
 		return fmt.Errorf("%s: %w", specPath, err)
 	}
 	// A personality that names no fixture would only fail once the fleet
@@ -72,11 +78,11 @@ func run(specPath, out, nodes, workload, accel, source string) error {
 			return fmt.Errorf("%s: %s: personality %q is not one of %v", specPath, n.Name, n.Personality, known)
 		}
 	}
-	files, err := lab.Render(s, source)
+	files, err := spec.Render(s, source)
 	if err != nil {
 		return err
 	}
-	return lab.Write(out, files)
+	return spec.Write(out, files)
 }
 
 // kvmUsable tells that this user can open /dev/kvm for reading and writing,

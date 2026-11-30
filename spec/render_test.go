@@ -1,4 +1,4 @@
-package lab_test
+package spec_test
 
 import (
 	"bytes"
@@ -15,38 +15,33 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v4"
-	corev1 "k8s.io/api/core/v1"
-	sigsyaml "sigs.k8s.io/yaml"
 
-	osv1 "github.com/dennisklein/platform-kit/metal/api/os/v1alpha1"
-	metalv1 "github.com/dennisklein/platform-kit/metal/api/v1alpha1"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim/fleet"
-	"github.com/dennisklein/platform-kit/metal/internal/lab"
-	"github.com/dennisklein/platform-kit/metal/internal/ledger"
+	"github.com/platform-kit-org/lab/sim"
+	"github.com/platform-kit-org/lab/sim/fleet"
+	"github.com/platform-kit-org/lab/spec"
 )
 
 var update = flag.Bool("update", false, "rewrite the golden files under testdata/golden")
 
 // The committed spec, the one lab:up and the lab-e2e workflow render.
-var specPath = filepath.Join("..", "..", "..", "lab", "lab.yaml")
+var specPath = filepath.Join("..", "lab.yaml")
 
 // The workstations the tests render for: the x86-64 host with KVM the
 // lab-e2e workflow runs on, and an arm64 VM without nested virtualization
 // (an Apple M1 or M2 under UTM).
 var (
-	x86Host = lab.Host{Arch: "amd64", KVM: true}
-	armHost = lab.Host{Arch: "arm64", KVM: false}
+	x86Host = spec.Host{Arch: "amd64", KVM: true}
+	armHost = spec.Host{Arch: "arm64", KVM: false}
 )
 
-func loadSpec(t *testing.T, size string) *lab.Spec {
+func loadSpec(t *testing.T, size string) *spec.Spec {
 	t.Helper()
 	return loadSpecOn(t, size, x86Host)
 }
 
-func loadSpecOn(t *testing.T, size string, host lab.Host) *lab.Spec {
+func loadSpecOn(t *testing.T, size string, host spec.Host) *spec.Spec {
 	t.Helper()
-	s, err := lab.Load(specPath)
+	s, err := spec.Load(specPath)
 	require.NoError(t, err)
 	if size != "" {
 		require.NoError(t, s.Resize(size))
@@ -55,9 +50,9 @@ func loadSpecOn(t *testing.T, size string, host lab.Host) *lab.Spec {
 	return s
 }
 
-func render(t *testing.T, size string) lab.Files {
+func render(t *testing.T, size string) spec.Files {
 	t.Helper()
-	files, err := lab.Render(loadSpec(t, size), "lab/lab.yaml")
+	files, err := spec.Render(loadSpec(t, size), "lab.yaml")
 	require.NoError(t, err)
 	return files
 }
@@ -90,7 +85,7 @@ func yamlDocs(t *testing.T, raw []byte) []any {
 func TestDefaultRenderMatchesHandWrittenLab(t *testing.T) {
 	files := render(t, "")
 	reference := filepath.Join("testdata", "handwritten")
-	for _, path := range []string{lab.FileFleet, lab.FileMachines, lab.FileTalos, lab.FileClaims} {
+	for _, path := range []string{spec.FileFleet, spec.FileMachines, spec.FileTalos, spec.FileClaims} {
 		t.Run(path, func(t *testing.T) {
 			want, err := os.ReadFile(filepath.Join(reference, path))
 			require.NoError(t, err)
@@ -101,7 +96,7 @@ func TestDefaultRenderMatchesHandWrittenLab(t *testing.T) {
 
 // pivotSpec is the lab of the pivot round: a first cluster of one control
 // plane the operator moves onto, and a second it installs from there.
-func pivotSpec(t *testing.T, size, workload string) *lab.Spec {
+func pivotSpec(t *testing.T, size, workload string) *spec.Spec {
 	t.Helper()
 	s := loadSpec(t, size)
 	require.NoError(t, s.SetWorkload(workload))
@@ -109,24 +104,24 @@ func pivotSpec(t *testing.T, size, workload string) *lab.Spec {
 }
 
 func TestGolden(t *testing.T) {
-	for name, spec := range map[string]func() *lab.Spec{
-		"default": func() *lab.Spec { return loadSpec(t, "") },
-		"3cp+2w":  func() *lab.Spec { return loadSpec(t, "3cp+2w") },
-		"1cp+0w":  func() *lab.Spec { return loadSpec(t, "1cp+0w") },
-		"pivot":   func() *lab.Spec { return pivotSpec(t, "1cp+0w", "1cp+0w") },
-		"arm64":   func() *lab.Spec { return loadSpecOn(t, "", armHost) },
+	for name, load := range map[string]func() *spec.Spec{
+		"default": func() *spec.Spec { return loadSpec(t, "") },
+		"3cp+2w":  func() *spec.Spec { return loadSpec(t, "3cp+2w") },
+		"1cp+0w":  func() *spec.Spec { return loadSpec(t, "1cp+0w") },
+		"pivot":   func() *spec.Spec { return pivotSpec(t, "1cp+0w", "1cp+0w") },
+		"arm64":   func() *spec.Spec { return loadSpecOn(t, "", armHost) },
 	} {
 		t.Run(name, func(t *testing.T) {
-			files, err := lab.Render(spec(), "lab/lab.yaml")
+			files, err := spec.Render(load(), "lab.yaml")
 			require.NoError(t, err)
 			dir := filepath.Join("testdata", "golden", name)
 			if *update {
 				require.NoError(t, os.RemoveAll(dir))
-				require.NoError(t, lab.Write(dir, files))
+				require.NoError(t, spec.Write(dir, files))
 			}
 			for path, got := range files {
 				want, err := os.ReadFile(filepath.Join(dir, path))
-				require.NoError(t, err, "run go test ./internal/lab -update to write the golden files")
+				require.NoError(t, err, "run go test ./spec -update to write the golden files")
 				assert.Equal(t, string(want), string(got), path)
 			}
 			var stored []string
@@ -139,28 +134,29 @@ func TestGolden(t *testing.T) {
 				return err
 			}))
 			assert.ElementsMatch(t, slices.Collect(maps.Keys(files)), stored,
-				"a golden file that Render no longer writes; run go test ./internal/lab -update")
+				"a golden file that Render no longer writes; run go test ./spec -update")
 		})
 	}
 }
 
 // Every size renders files the consumers accept: the fleet loads, every
-// personality names a fixture, every manifest decodes strictly into its API
-// type, and the ledger has one usable entry per machine.
+// personality names a fixture, the manifests have one object of the right
+// kind for each machine, and the ledger has one entry for each machine. The
+// operator repository checks the manifests against its API types.
 func TestRenderedFilesAreValid(t *testing.T) {
 	for _, size := range []string{"", "1cp+0w", "3cp+2w", "5cp+10w", "pivot"} {
 		t.Run(size, func(t *testing.T) {
-			var s *lab.Spec
+			var s *spec.Spec
 			if size == "pivot" {
 				s = pivotSpec(t, "1cp+0w", "1cp+1w")
 			} else {
 				s = loadSpec(t, size)
 			}
-			files, err := lab.Render(s, "lab/lab.yaml")
+			files, err := spec.Render(s, "lab.yaml")
 			require.NoError(t, err)
 			nodes := s.Plan()
 
-			cfg, err := fleet.Parse(files[lab.FileFleet])
+			cfg, err := fleet.Parse(files[spec.FileFleet])
 			require.NoError(t, err)
 			require.Len(t, cfg.Machines, len(nodes))
 			for _, m := range cfg.Machines {
@@ -170,30 +166,15 @@ func TestRenderedFilesAreValid(t *testing.T) {
 			}
 
 			kinds := map[string]int{}
-			for _, path := range []string{lab.FileMachines, lab.FileTalos, lab.FileClaims, lab.FileWorkloadTalos, lab.FileWorkloadClaims} {
+			for _, path := range []string{spec.FileMachines, spec.FileTalos, spec.FileClaims, spec.FileWorkloadTalos, spec.FileWorkloadClaims} {
 				if files[path] == nil {
 					continue
 				}
-				for _, doc := range strings.Split(string(files[path]), "\n---\n") {
-					var meta struct{ Kind string }
-					require.NoError(t, sigsyaml.Unmarshal([]byte(doc), &meta))
-					var obj any
-					switch meta.Kind {
-					case "Secret":
-						obj = &corev1.Secret{}
-					case "Asset":
-						obj = &metalv1.Asset{}
-					case "HostClaim":
-						obj = &metalv1.HostClaim{}
-					case "TalosCluster":
-						obj = &osv1.TalosCluster{}
-					case "TalosNode":
-						obj = &osv1.TalosNode{}
-					default:
-						t.Fatalf("%s: unexpected kind %q", path, meta.Kind)
-					}
-					require.NoError(t, sigsyaml.UnmarshalStrict([]byte(doc), obj), "%s: %s", path, meta.Kind)
-					kinds[meta.Kind]++
+				for _, doc := range yamlDocs(t, files[path]) {
+					kind, _ := doc.(map[string]any)["kind"].(string)
+					require.Contains(t, []string{"Secret", "Asset", "HostClaim", "TalosCluster", "TalosNode"}, kind, path)
+					require.NotEmpty(t, field(t, doc, "metadata", "name"), "%s: %s", path, kind)
+					kinds[kind]++
 				}
 			}
 			clusters := 1
@@ -205,16 +186,14 @@ func TestRenderedFilesAreValid(t *testing.T) {
 				"TalosCluster": clusters, "TalosNode": len(nodes),
 			}, kinds)
 
-			l, err := ledger.Parse(files[lab.FileLedger])
-			require.NoError(t, err)
-			assert.Empty(t, l.Problems())
+			var ledger map[string]string
+			require.NoError(t, yaml.Unmarshal(files[spec.FileLedger], &ledger))
+			require.Len(t, ledger, len(nodes))
 			for _, n := range nodes {
-				url, ok := l.Lookup(n.BMCMAC)
-				require.True(t, ok, n.Name)
-				assert.Equal(t, "https://"+n.Listen, url)
+				assert.Equal(t, "https://"+n.Listen, ledger[n.BMCMAC], n.Name)
 			}
 
-			assert.Len(t, strings.Fields(string(files[lab.FileTaps])), len(nodes))
+			assert.Len(t, strings.Fields(string(files[spec.FileTaps])), len(nodes))
 		})
 	}
 }
@@ -222,21 +201,18 @@ func TestRenderedFilesAreValid(t *testing.T) {
 // Three control planes share the VIP, which the TalosCluster names as its
 // endpoint; without workers the control planes take ordinary workloads.
 func TestControlPlaneShapes(t *testing.T) {
-	cluster := func(files lab.Files) osv1.TalosCluster {
-		var c osv1.TalosCluster
-		doc, _, _ := strings.Cut(string(files[lab.FileTalos]), "\n---\n")
-		require.NoError(t, sigsyaml.UnmarshalStrict([]byte(doc), &c))
+	cluster := func(files spec.Files) any {
+		c, _ := talosDocs(t, files[spec.FileTalos])
 		return c
 	}
 
 	ha := cluster(render(t, "3cp+2w"))
-	assert.Equal(t, "https://10.77.0.10:6443", ha.Spec.Endpoint)
-	require.NotNil(t, ha.Spec.ControlPlane)
-	assert.Equal(t, "10.77.0.10", ha.Spec.ControlPlane.VIP)
-	assert.False(t, ha.Spec.ControlPlane.AllowScheduling)
+	assert.Equal(t, "https://10.77.0.10:6443", field(t, ha, "spec", "endpoint"))
+	assert.Equal(t, "10.77.0.10", field(t, ha, "spec", "controlPlane", "vip"))
+	assert.Nil(t, field(t, ha, "spec", "controlPlane", "allowScheduling"))
 
 	alone := cluster(render(t, "1cp+0w"))
-	assert.True(t, alone.Spec.ControlPlane.AllowScheduling)
+	assert.Equal(t, true, field(t, alone, "spec", "controlPlane", "allowScheduling"))
 
 	var roles []string
 	for _, n := range loadSpec(t, "3cp+2w").Plan() {
@@ -246,16 +222,40 @@ func TestControlPlaneShapes(t *testing.T) {
 }
 
 // talosDocs decodes a rendered Talos file: the TalosCluster, then its nodes.
-func talosDocs(t *testing.T, raw []byte) (osv1.TalosCluster, []osv1.TalosNode) {
+func talosDocs(t *testing.T, raw []byte) (cluster any, nodes []any) {
 	t.Helper()
-	docs := strings.Split(string(raw), "\n---\n")
-	var c osv1.TalosCluster
-	require.NoError(t, sigsyaml.UnmarshalStrict([]byte(docs[0]), &c))
-	nodes := make([]osv1.TalosNode, len(docs)-1)
-	for i, doc := range docs[1:] {
-		require.NoError(t, sigsyaml.UnmarshalStrict([]byte(doc), &nodes[i]))
+	docs := yamlDocs(t, raw)
+	require.NotEmpty(t, docs)
+	require.Equal(t, "TalosCluster", field(t, docs[0], "kind"))
+	for _, doc := range docs[1:] {
+		require.Equal(t, "TalosNode", field(t, doc, "kind"))
 	}
-	return c, nodes
+	return docs[0], docs[1:]
+}
+
+// field is the value at a path of keys and list indexes in a decoded
+// document, or nil when the path is not there.
+func field(t *testing.T, doc any, path ...any) any {
+	t.Helper()
+	for _, step := range path {
+		switch key := step.(type) {
+		case string:
+			m, ok := doc.(map[string]any)
+			if !ok {
+				return nil
+			}
+			doc = m[key]
+		case int:
+			l, ok := doc.([]any)
+			if !ok || key >= len(l) {
+				return nil
+			}
+			doc = l[key]
+		default:
+			t.Fatalf("field: a step is a key or an index, not %T", step)
+		}
+	}
+	return doc
 }
 
 // The pivot round's lab: the default lab file renders no second cluster;
@@ -264,13 +264,13 @@ func talosDocs(t *testing.T, raw []byte) (osv1.TalosCluster, []osv1.TalosNode) {
 // the workstation's registry.
 func TestWorkload(t *testing.T) {
 	plain := render(t, "")
-	assert.NotContains(t, plain, lab.FileWorkloadTalos)
-	assert.NotContains(t, string(plain[lab.FileEnv]), "WORKLOAD")
-	mgmt, _ := talosDocs(t, plain[lab.FileTalos])
-	assert.Empty(t, mgmt.Spec.RegistryMirrors, "the default lab pulls nothing from the workstation")
+	assert.NotContains(t, plain, spec.FileWorkloadTalos)
+	assert.NotContains(t, string(plain[spec.FileEnv]), "WORKLOAD")
+	mgmt, _ := talosDocs(t, plain[spec.FileTalos])
+	assert.Nil(t, field(t, mgmt, "spec", "registryMirrors"), "the default lab pulls nothing from the workstation")
 
 	s := pivotSpec(t, "1cp+0w", "1cp+1w")
-	files, err := lab.Render(s, "lab/lab.yaml")
+	files, err := spec.Render(s, "lab.yaml")
 	require.NoError(t, err)
 
 	var names, roles []string
@@ -282,33 +282,33 @@ func TestWorkload(t *testing.T) {
 	assert.Equal(t, []string{"controlplane", "controlplane", "worker"}, roles)
 	assert.Equal(t, "supermicro-x12", s.Plan()[2].Personality, "the node overrides go by name")
 
-	mgmt, mgmtNodes := talosDocs(t, files[lab.FileTalos])
-	assert.Equal(t, "lab", mgmt.Name)
+	mgmt, mgmtNodes := talosDocs(t, files[spec.FileTalos])
+	assert.Equal(t, "lab", field(t, mgmt, "metadata", "name"))
 	require.Len(t, mgmtNodes, 1)
-	assert.Equal(t, "node-1", mgmtNodes[0].Name)
-	assert.Equal(t, []osv1.RegistryMirror{{Registry: lab.Registry, Endpoints: []string{"http://" + lab.Registry}}},
-		mgmt.Spec.RegistryMirrors)
-	assert.True(t, mgmt.Spec.ControlPlane.AllowScheduling)
+	assert.Equal(t, "node-1", field(t, mgmtNodes[0], "metadata", "name"))
+	assert.Equal(t, []any{map[string]any{"registry": spec.Registry, "endpoints": []any{"http://" + spec.Registry}}},
+		field(t, mgmt, "spec", "registryMirrors"))
+	assert.Equal(t, true, field(t, mgmt, "spec", "controlPlane", "allowScheduling"))
 
-	work, workNodes := talosDocs(t, files[lab.FileWorkloadTalos])
-	assert.Equal(t, "work", work.Name)
-	assert.Equal(t, "https://10.77.0.9:6443", work.Spec.Endpoint)
-	assert.Equal(t, "work-talos-secrets", work.Spec.SecretsRef.Name)
-	assert.Empty(t, work.Spec.RegistryMirrors)
-	assert.False(t, work.Spec.ControlPlane.AllowScheduling)
+	work, workNodes := talosDocs(t, files[spec.FileWorkloadTalos])
+	assert.Equal(t, "work", field(t, work, "metadata", "name"))
+	assert.Equal(t, "https://10.77.0.9:6443", field(t, work, "spec", "endpoint"))
+	assert.Equal(t, "work-talos-secrets", field(t, work, "spec", "secretsRef", "name"))
+	assert.Nil(t, field(t, work, "spec", "registryMirrors"))
+	assert.Nil(t, field(t, work, "spec", "controlPlane", "allowScheduling"))
 	require.Len(t, workNodes, 2)
 	for _, n := range workNodes {
-		assert.Equal(t, "work", n.Spec.ClusterRef.Name)
+		assert.Equal(t, "work", field(t, n, "spec", "clusterRef", "name"))
 	}
-	assert.Equal(t, []string{"10.77.0.12/24"}, workNodes[0].Spec.Network.Links[0].Addresses)
+	assert.Equal(t, []any{"10.77.0.12/24"}, field(t, workNodes[0], "spec", "network", "links", 0, "addresses"))
 
-	assert.Equal(t, 3, strings.Count(string(files[lab.FileMachines]), "kind: Asset"),
+	assert.Equal(t, 3, strings.Count(string(files[spec.FileMachines]), "kind: Asset"),
 		"every machine is enrolled from the start, on kind")
-	assert.Equal(t, 1, strings.Count(string(files[lab.FileClaims]), "kind: HostClaim"))
-	assert.Equal(t, 2, strings.Count(string(files[lab.FileWorkloadClaims]), "kind: HostClaim"))
-	assert.Len(t, strings.Fields(string(files[lab.FileTaps])), 3)
+	assert.Equal(t, 1, strings.Count(string(files[spec.FileClaims]), "kind: HostClaim"))
+	assert.Equal(t, 2, strings.Count(string(files[spec.FileWorkloadClaims]), "kind: HostClaim"))
+	assert.Len(t, strings.Fields(string(files[spec.FileTaps])), 3)
 
-	env := string(files[lab.FileEnv])
+	env := string(files[spec.FileEnv])
 	assert.Contains(t, env, "NODES=1\n", "lab:wait waits for the first cluster")
 	assert.Contains(t, env, "MEMORY_MIB=10240\n", "doctor counts every machine")
 	assert.Contains(t, env, "WORKLOAD_CLUSTER=work\n")
@@ -321,29 +321,29 @@ func TestWorkload(t *testing.T) {
 // tcg, and the kernel's serial console is the virt board's PL011 UART.
 func TestArm64Lab(t *testing.T) {
 	s := loadSpecOn(t, "", armHost)
-	files, err := lab.Render(s, "lab/lab.yaml")
+	files, err := spec.Render(s, "lab.yaml")
 	require.NoError(t, err)
 
-	cfg, err := fleet.Parse(files[lab.FileFleet])
+	cfg, err := fleet.Parse(files[spec.FileFleet])
 	require.NoError(t, err)
 	for _, m := range cfg.Machines {
 		require.NotNil(t, m.Qemu, m.Name)
 		assert.Equal(t, "arm64", m.Qemu.Arch, m.Name)
 		assert.Equal(t, "tcg", m.Qemu.Accel, m.Name)
 	}
-	cluster, _ := talosDocs(t, files[lab.FileTalos])
-	assert.Equal(t, []string{"console=ttyAMA0"}, cluster.Spec.Schematic.Customization.ExtraKernelArgs)
-	assert.Contains(t, string(files[lab.FileEnv]), "ARCH=arm64\nACCEL=tcg\n")
+	cluster, _ := talosDocs(t, files[spec.FileTalos])
+	assert.Equal(t, []any{"console=ttyAMA0"}, field(t, cluster, "spec", "schematic", "customization", "extraKernelArgs"))
+	assert.Contains(t, string(files[spec.FileEnv]), "ARCH=arm64\nACCEL=tcg\n")
 
 	x86 := render(t, "")
-	cluster, _ = talosDocs(t, x86[lab.FileTalos])
-	assert.Equal(t, []string{"console=ttyS0"}, cluster.Spec.Schematic.Customization.ExtraKernelArgs)
-	assert.Contains(t, string(x86[lab.FileEnv]), "ARCH=amd64\nACCEL=kvm\n")
+	cluster, _ = talosDocs(t, x86[spec.FileTalos])
+	assert.Equal(t, []any{"console=ttyS0"}, field(t, cluster, "spec", "schematic", "customization", "extraKernelArgs"))
+	assert.Contains(t, string(x86[spec.FileEnv]), "ARCH=amd64\nACCEL=kvm\n")
 
-	_, err = lab.Render(&lab.Spec{}, "lab/lab.yaml")
+	_, err = spec.Render(&spec.Spec{}, "lab.yaml")
 	require.Error(t, err)
-	unresolved, err := lab.Load(specPath)
+	unresolved, err := spec.Load(specPath)
 	require.NoError(t, err)
-	_, err = lab.Render(unresolved, "lab/lab.yaml")
+	_, err = spec.Render(unresolved, "lab.yaml")
 	assert.ErrorContains(t, err, "call Resolve first")
 }

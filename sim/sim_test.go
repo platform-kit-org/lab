@@ -13,11 +13,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/asset"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/bmctest"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/testpki"
+	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/kit/testpki"
+	"github.com/platform-kit-org/lab/bmctest"
+	"github.com/platform-kit-org/lab/sim"
 )
 
 func TestConformance(t *testing.T) {
@@ -109,7 +108,7 @@ func TestIdentityApply(t *testing.T) {
 	require.NoError(t, err)
 	st := sim.NewState(f)
 
-	seed, err := asset.EphemeralCert()
+	seed, err := sim.EphemeralCert()
 	require.NoError(t, err)
 	st.SetServedCertificate(seed)
 	before := st.ServedLeaf()

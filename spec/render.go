@@ -1,4 +1,4 @@
-package lab
+package spec
 
 import (
 	"bytes"
@@ -14,7 +14,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/lab/machine/qemu"
 )
 
 // Node is one machine of the lab with everything derived for it.
@@ -315,7 +315,7 @@ func parse(name, text string) *template.Template {
 
 const fleetTemplate = `# Generated from {{.Source}}. Do not edit: change the spec and run mise run lab:up.
 #
-# The machines of the virtual lab, as ` + "`pk-metal sim fleet --config`" + ` serves them:
+# The machines of the virtual lab, as ` + "`pk-lab sim fleet --config`" + ` serves them:
 # one simulated BMC per entry, each driving one QEMU machine. All values are
 # synthetic and derived from the machine's index: the MACs are locally
 # administered, the addresses are the lab bridge's, and the credentials open

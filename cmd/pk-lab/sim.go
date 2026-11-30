@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -9,8 +10,8 @@ import (
 	"github.com/GSI-HPC/go-clikit/cobratree"
 	"github.com/spf13/cobra"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim/fleet"
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/lab/machine/qemu"
+	"github.com/platform-kit-org/lab/sim/fleet"
 )
 
 // guardTimeout maps the --hang-timeout flag onto the fleet option: on the
@@ -56,7 +57,7 @@ func simFleetCmd() *cobra.Command {
 		}
 		cfg, err := fleet.Load(*config)
 		if err != nil {
-			dief("sim fleet: %v", err)
+			return fmt.Errorf("sim fleet: %w", err)
 		}
 
 		ctx, stop := signalContext()
@@ -69,7 +70,7 @@ func simFleetCmd() *cobra.Command {
 			},
 		})
 		if err != nil {
-			dief("sim fleet: %v", err)
+			return fmt.Errorf("sim fleet: %w", err)
 		}
 		// Logged only now, so that each line means the listener is really up.
 		for _, ep := range f.Endpoints() {
@@ -99,7 +100,7 @@ func simFleetCmd() *cobra.Command {
 			log.Printf("sim fleet: shutdown: %v", err)
 		}
 		if failure != nil {
-			dief("sim fleet: %v", failure)
+			return fmt.Errorf("sim fleet: %w", failure)
 		}
 		return nil
 	}

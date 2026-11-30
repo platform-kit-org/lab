@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 // The three certificate-replacement surfaces (identity.go has the model): the

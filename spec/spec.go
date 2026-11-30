@@ -6,7 +6,7 @@
 // Those files must agree on serials, MACs, addresses and ports. Each machine's
 // identity is derived from its index, so they agree by construction, and the
 // size of the lab is a number.
-package lab
+package spec
 
 import (
 	"bytes"
@@ -21,7 +21,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/lab/machine/qemu"
 )
 
 // Spec is lab/lab.yaml.

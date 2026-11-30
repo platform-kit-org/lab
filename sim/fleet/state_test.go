@@ -13,9 +13,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
-	gofishclient "github.com/dennisklein/platform-kit/metal/internal/bmc/gofish"
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim/fleet"
+	"github.com/platform-kit-org/kit/bmc"
+	"github.com/platform-kit-org/lab/sim/fleet"
 )
 
 func TestStateEndpoint(t *testing.T) {
@@ -41,17 +40,16 @@ machines:
 	assert.True(t, strings.HasPrefix(f.StateURL(), "http://127.0.0.1:"), f.StateURL())
 
 	ep := f.Endpoints()[0]
-	c, err := gofishclient.Connect(ctx, gofishclient.Config{
-		Endpoint: ep.URL, Username: ep.Username, Password: ep.Password, Insecure: true,
-	})
-	require.NoError(t, err)
-	t.Cleanup(func() { _ = c.Close() })
+	c := connect(t, ep)
 	// The iBMC takes media credentials as URL userinfo; the state must not
 	// show them.
 	image := strings.Replace(f.MediaURL(), "https://", "https://media:grant@", 1) + "/boot.iso"
-	require.NoError(t, c.InsertMedia(ctx, "CD", image, nil))
-	require.NoError(t, c.SetBootOverride(ctx, "1", bmc.BootOverride{Target: "Cd", Enabled: bmc.OverrideContinuous}))
-	require.NoError(t, c.SetPower(ctx, "1", bmc.ActionOn))
+	c.do(http.MethodPost, c.media()[0]+"/Oem/Huawei/Actions/VirtualMedia.VmmControl",
+		map[string]string{"VmmControlType": "Connect", "Image": image})
+	c.do(http.MethodPatch, c.system(), map[string]any{"Boot": map[string]string{
+		"BootSourceOverrideTarget": "Cd", "BootSourceOverrideEnabled": "Continuous",
+	}})
+	c.powerOn()
 
 	resp, err := http.Get(f.StateURL())
 	require.NoError(t, err)

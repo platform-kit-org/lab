@@ -45,8 +45,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc/sim"
-	"github.com/dennisklein/platform-kit/metal/internal/poll"
+	"github.com/platform-kit-org/kit/poll"
+	"github.com/platform-kit-org/lab/sim"
 )
 
 // Options shapes one VM. Zero values take the documented defaults.

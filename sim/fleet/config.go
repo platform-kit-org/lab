@@ -1,7 +1,7 @@
 // Package fleet serves several simulated BMCs from one process: one HTTPS
 // listener and one fixture per machine, each with its own identity and,
 // optionally, a real machine behind it — a QEMU VM or a Talos container. It
-// is what `pk-metal sim fleet` runs and what the virtual lab is built on.
+// is what `pk-lab sim fleet` runs and what the virtual lab is built on.
 package fleet
 
 import (
@@ -18,7 +18,7 @@ import (
 
 	"go.yaml.in/yaml/v4"
 
-	"github.com/dennisklein/platform-kit/metal/internal/machine/qemu"
+	"github.com/platform-kit-org/lab/machine/qemu"
 )
 
 // Config is the fleet file.

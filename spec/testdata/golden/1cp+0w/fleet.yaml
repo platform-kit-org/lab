@@ -1,6 +1,6 @@
-# Generated from lab/lab.yaml. Do not edit: change the spec and run mise run lab:up.
+# Generated from lab.yaml. Do not edit: change the spec and run mise run lab:up.
 #
-# The machines of the virtual lab, as `pk-metal sim fleet --config` serves them:
+# The machines of the virtual lab, as `pk-lab sim fleet --config` serves them:
 # one simulated BMC per entry, each driving one QEMU machine. All values are
 # synthetic and derived from the machine's index: the MACs are locally
 # administered, the addresses are the lab bridge's, and the credentials open

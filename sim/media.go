@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 // Virtual media: a slot holds an image URL, the BMC probes the URL at mount
@@ -107,7 +107,7 @@ func (s *State) InsertMedia(ctx context.Context, mediaID, imageURL string, creds
 		// The observed iBMC failure shape for an unfetchable image. The
 		// image goes back in MessageArgs as it was given, userinfo and all,
 		// as Redfish services commonly echo an offending value: whoever
-		// records this error must mask it (internal/redact).
+		// records this error must mask it.
 		e := refuse("media %q: failed to connect to virtual media: %v", mediaID, err)
 		e.Args = []string{imageURL}
 		return e

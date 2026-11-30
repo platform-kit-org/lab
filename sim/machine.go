@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/dennisklein/platform-kit/metal/internal/bmc"
+	"github.com/platform-kit-org/kit/bmc"
 )
 
 // Machine is a real machine behind the simulated BMC: power actions drive it,
