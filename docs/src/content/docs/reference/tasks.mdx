@@ -4,7 +4,7 @@ description: Each mise run lab task and each verb of scripts/lab.sh, with what i
 type: lab
 xref: { cat: lab, id: page/tasks }
 anchors:
-  lab: [doctor, render, up, load, down, reset, status, top, approve, apply, kubeconfig, collect, wait, release, day2, upgrade, scale, backup-restore, observe, pivot]
+  lab: [doctor, render, up, load, down, reset, example, status, top, approve, apply, kubeconfig, collect, wait, release, day2, upgrade, scale, backup-restore, observe, pivot]
 sidebar:
   order: 4
 ---
@@ -17,6 +17,7 @@ You control the virtual lab with `mise run lab:<task>`.
 Each task calls one verb of [scripts/lab.sh](/repo/scripts/lab.sh). mise puts the pinned tools on the `PATH`.
 The script runs the scenario of metal, [scenarios/metal/lab.sh](/repo/scenarios/metal/lab.sh): the operator and its rounds.
 The scenario gets the machines, the network, the kind cluster and the checks of the workstation from the lab tool, [`pk-lab`](lab:page/pk-lab).
+The task [`example`](#example) runs a scenario that has no operator.
 
 ## At a glance
 
@@ -58,6 +59,7 @@ The scenario gets the machines, the network, the kind cluster and the checks of 
 | [`collect`](#collect) | Writes diagnostics. | `.lab/diagnostics/` |
 | [`down`](#down) | Stops the lab. | Workstation, cluster |
 | [`reset`](#reset) | Deletes the disks of the machines. | `.lab/state/` |
+| [`example`](#example) | Runs the example scenario, which has no operator. | Workstation, `.lab-example/` |
 
 ## The usual round
 
@@ -175,6 +177,27 @@ The next [`up`](#up) installs each machine again.
 Do not run `reset` to stop a lab. It deletes the installed systems of all machines.
 To stop the lab and keep the disks, run `down` only.
 </Callout>
+
+### example
+
+Runs the [example scenario](lab:page/write-a-scenario#the-example-scenario) from start to stop. The scenario has no operator.
+It starts two machines and a kind cluster with `pk-lab`. Then it gives one machine power through its BMC and reads the console of the machine.
+At the end, it removes the lab.
+
+<dl class="pk-glance">
+  <dt>Script</dt>
+  <dd>[scenarios/example/run.sh](/repo/scenarios/example/run.sh)</dd>
+  <dt>Runs first</dt>
+  <dd>`mise run build:pk-lab`, which builds `bin/pk-lab`</dd>
+  <dt>Lab directory</dt>
+  <dd>`.lab-example`. Set `PK_LAB_DIR` to use a different one.</dd>
+  <dt>Needs</dt>
+  <dd>A workstation where no other lab runs. The example uses the same bridge and the same ports as the lab of the other tasks.</dd>
+  <dt>Uses sudo</dt>
+  <dd>Yes, for the network. See [](lab:page/what-runs-as-root).</dd>
+  <dt>After a failure</dt>
+  <dd>The lab stays as it is. The last lines of the output show the commands that show its state and that stop it.</dd>
+</dl>
 
 ## Watch and approve
 

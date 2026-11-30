@@ -54,6 +54,12 @@
 # input changes the fleet, not a round, so the nightly run leaves it off.
 # GitHub starts a scheduled run on the default branch only.
 #
+# The job `tool` runs the lab tool with no operator: the example scenario
+# (scenarios/example/run.sh) makes a lab of two machines and a kind cluster
+# with pk-lab, gives one machine power through its BMC, reads its console,
+# and removes the lab. It takes about five minutes and runs each time, but
+# not for a caller: a caller runs the scenario of its component.
+#
 # The operator comes from platform-kit-org/metal. A run of this repository
 # takes the commit that metal.ref names. The workflows of metal call this
 # workflow (workflow_call) with their own commit in metal-ref, and with the
@@ -236,6 +242,33 @@ jobs:
         uses: ./.github/actions/lab-diagnostics
         with:
           name: lab-diagnostics
+
+  # The lab tool by itself. A defect of pk-lab fails here in minutes, and the
+  # failure names the lab tool, not an operator.
+  tool:
+    name: the lab tool with the example scenario
+    if: ${{ !inputs.lab-ref }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/lab-runner
+
+      - name: Run the example scenario
+        run: mise run lab:example
+
+      - name: Collect diagnostics
+        if: failure() || cancelled()
+        run: mise exec -- bin/pk-lab collect --dir .lab-example
+      # Also when the collection failed: the files it wrote are still evidence.
+      - name: Upload diagnostics
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tool-diagnostics
+          path: .lab-example/diagnostics
+          if-no-files-found: warn
+          retention-days: 7
 
   pivot:
     name: move the operator onto the cluster it built

@@ -10,7 +10,7 @@ sidebar:
 import Callout from '@platform-kit/docs/components/Callout.astro';
 
 `pk-lab` is the lab tool. It makes a lab from a [lab file](#the-lab-file): a network, machines with simulated BMCs and, if the lab file asks for it, a kind cluster.
-It knows no component. A scenario puts a component on the lab, for example the operator of pk-metal.
+It knows no component. A [scenario](lab:page/write-a-scenario) puts a component on the lab, for example the operator of pk-metal.
 It touches no real machine.
 
 ## At a glance
@@ -92,9 +92,9 @@ The inventory tells a scenario what the lab has. `render` writes it, and it does
 ```yaml
 network: { bridge: pkbr0, address: 10.77.0.1, subnet: 10.77.0.0/24 }
 kindCluster:
-  name: pk-metal
-  config: "/home/you/lab/kind.yaml"
-  kubeconfig: "/home/you/lab/.lab/kubeconfig"
+  name: pk-lab-example
+  config: "/home/you/lab/scenarios/example/kind.yaml"
+  kubeconfig: "/home/you/lab/.lab-example/kubeconfig"
 arch: amd64
 accel: kvm
 machines:
@@ -106,7 +106,7 @@ machines:
     diskSerial: pklab-disk-1
     memoryMiB: 1024
     cpus: 1
-    console: "/home/you/lab/.lab/state/machine-1/console.log"
+    console: "/home/you/lab/.lab-example/state/machine-1/console.log"
     bmc: { url: "https://10.77.0.1:8441", mac: "02:77:00:00:01:01", username: admin, password: admin-pass, personality: generic }
 ```
 
@@ -283,6 +283,7 @@ The start line of `sim serve` shows the account of the fixture, which is not a s
 ## Related
 
 - [](lab:page/simulated-bmc) describes the fixtures, the fleet file and the state endpoint.
+- [](lab:page/write-a-scenario) shows how a scenario uses the commands.
 - [](lab:up) starts the lab with the operator of pk-metal.
 - [](cli:top) shows the state of the fleet.
 - [](kind:ManagementEndpoint) is how the operator sees a simulated BMC.

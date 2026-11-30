@@ -55,6 +55,13 @@ depends = ["kit:check", "lint:go", "lint:shell", "lint:vuln"]
 description = "Curl walk over two generic simulated BMCs: service root, media, boot override, reset, task monitor"
 run = "scripts/sim-demo.sh"
 
+[tasks."lab:example"]
+description = "Run the example scenario from start to stop: two machines and a kind cluster with no component; one machine gets power through its BMC, and its console shows the firmware"
+# The scenario uses only bin/pk-lab and the inventory. Its lab directory is
+# .lab-example, so it shares no disk with the lab of the tasks below.
+depends = ["build:pk-lab"]
+run = "scenarios/example/run.sh"
+
 # The virtual lab (scripts/lab.sh, which runs scenarios/metal/lab.sh): a kind cluster with the operator of metal,
 # a fleet of simulated BMCs with a QEMU machine behind each, and the bridge
 # between them. The script does the work; the tasks exist so that it runs with

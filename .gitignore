@@ -12,3 +12,4 @@ docs/dist/
 docs/.astro/
 docs/.shots/
 .lab/
+.lab-example/
