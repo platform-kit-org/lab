@@ -1,0 +1,30 @@
+# The documentation site (docs/): build and check it on every pull request that
+# touches it, and deploy it to GitHub Pages from the main branch only.
+#
+# The steps are in the docs workflow of platform-kit-org/kit, so each site of
+# platform-kit has the same ones. It runs `mise run docs:check`, with the tool
+# versions that mise pins. The commit of kit is the commit of kit.ref
+# (mise run kit:update changes both).
+#
+# One-time setup in the repository settings: Pages -> Source "GitHub Actions";
+# Environments -> github-pages -> allow the branch main; Custom domain lab.platform-kit.org.
+name: docs
+
+on:
+  push:
+    branches: [main]
+    paths: [docs/**, mise.toml, .config/mise/**, kit.ref, .github/workflows/docs.yml]
+  pull_request:
+    paths: [docs/**, mise.toml, .config/mise/**, kit.ref, .github/workflows/docs.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    uses: platform-kit-org/kit/.github/workflows/docs.yml@4bbcacdff1febd92ea714d44a1358e65e215b3df
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

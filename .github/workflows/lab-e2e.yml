@@ -4,7 +4,7 @@
 # mocked between the operator and the machines except the hardware itself.
 #
 # The run stands in for the one human step by approving what the operator
-# proposes (lab/lab.sh wait), through the same `pk-metal approve` a person uses,
+# proposes (scripts/lab.sh wait), through the same `pk-metal approve` a person uses,
 # so the approval gate is exercised and not bypassed. After the install it
 # releases one claim and waits until that machine is back, so the release path
 # (a gated shutdown of a running node) runs against a real machine too. The
@@ -20,7 +20,7 @@
 # one-machine Talos cluster from kind and backs its etcd up to the backup
 # volume; the run wipes etcd on the control plane and restores it through
 # pk-metal restore, an approval by a second identity, and the upload
-# (docs site: operate/day-2/restore-etcd).
+# (the site of metal: operate/day-2/restore-etcd).
 #
 # The scale round also runs on request only (workflow_dispatch with scale
 # set), in its own job on five machines: control planes leave and join one at
@@ -35,10 +35,10 @@
 # 370 MB on top of the default run, so it is not the default.
 #
 # The day-2 rounds run on request only, each behind its own input, all
-# default false (the docs site lists them under reference/lab/tasks):
+# default false (the site lists them under reference/tasks):
 #
 # - day2, in this lab job before the release, while every machine still runs
-#   its node (lab/lab.sh day2): a worker and then a control plane are
+#   its node (scripts/lab.sh day2): a worker and then a control plane are
 #   rebooted the way a person would (pk-metal reboot proposes, a second user
 #   approves; the run checks each node booted again and is Ready and
 #   schedulable), then a node label reaches every machine through an approved
@@ -53,11 +53,59 @@
 # observe, and the pivot, backup-restore, scale and upgrade jobs. The huawei
 # input changes the fleet, not a round, so the nightly run leaves it off.
 # GitHub starts a scheduled run on the default branch only.
+#
+# The operator comes from platform-kit-org/metal. A run of this repository
+# takes the commit that metal.ref names. The workflows of metal call this
+# workflow (workflow_call) with their own commit in metal-ref, and with the
+# commit of this repository that their `uses` line names in lab-ref. A caller
+# must not set a concurrency group of its own with the name of the one below.
 name: lab-e2e
 
 on:
+  workflow_call:
+    inputs:
+      lab-ref:
+        description: The commit of platform-kit-org/lab to run, the same commit that the `uses` line of the caller names
+        type: string
+        required: true
+      metal-ref:
+        description: "The commit of platform-kit-org/metal that the lab runs (default: the commit in metal.ref)"
+        type: string
+        default: ""
+      pivot:
+        description: Also run the pivot round
+        type: boolean
+        default: false
+      huawei:
+        description: Give node-2 a one-slot Huawei iBMC
+        type: boolean
+        default: false
+      day2:
+        description: Also run the day-2 round in the main job
+        type: boolean
+        default: false
+      upgrade:
+        description: Also run the upgrade round
+        type: boolean
+        default: false
+      backup_restore:
+        description: Also run the etcd disaster-recovery round
+        type: boolean
+        default: false
+      scale:
+        description: Also run the scale round
+        type: boolean
+        default: false
+      observe:
+        description: Also check the day-2 views in the main job
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
+      metal-ref:
+        description: "The commit of platform-kit-org/metal that the lab runs (default: the commit in metal.ref)"
+        type: string
+        default: ""
       pivot:
         description: "Also run the pivot round: move the operator from kind onto the cluster it built, then install a second cluster from there"
         type: boolean
@@ -96,6 +144,8 @@ permissions:
   contents: read
 
 env:
+  # The commit of metal that scripts/metal.sh gets. Empty: the one in metal.ref.
+  PK_METAL_REF: ${{ inputs.metal-ref }}
   # A hosted runner promises 14 GB of free disk. The lab's sparse disks, the
   # installer image and the container images stay well below that.
   PK_LAB_MIN_FREE_GIB: "10"
@@ -125,13 +175,16 @@ jobs:
       PK_LAB_RELEASE_TIMEOUT: "600"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: platform-kit-org/lab
+          ref: ${{ inputs.lab-ref || github.sha }}
       - uses: ./.github/actions/lab-runner
 
       # The spec is changed in a copy: the default lab stays as committed.
       - name: Give node-2 a one-slot Huawei iBMC
         if: inputs.huawei
         run: |
-          yq '.nodes."node-2" = {"personality": "huawei-2288h-v5"}' lab/lab.yaml >"$RUNNER_TEMP/lab.yaml"
+          yq '.nodes."node-2" = {"personality": "huawei-2288h-v5"}' lab.yaml >"$RUNNER_TEMP/lab.yaml"
           yq '.nodes' "$RUNNER_TEMP/lab.yaml"
           echo "PK_LAB_SPEC=$RUNNER_TEMP/lab.yaml" >>"$GITHUB_ENV"
 
@@ -164,7 +217,7 @@ jobs:
         run: |
           mise run lab:day2
           mise run lab:status
-          metal/bin/pk-metal --kubeconfig .lab/kubeconfig rollout list
+          bin/pk-metal --kubeconfig .lab/kubeconfig rollout list
 
       # About three minutes: the window it creates opens two minutes later.
       - name: Check the day-2 views (status tables, metrics, maintenance window)
@@ -196,6 +249,9 @@ jobs:
       PK_LAB_WORKLOAD: "1cp+0w"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: platform-kit-org/lab
+          ref: ${{ inputs.lab-ref || github.sha }}
       - uses: ./.github/actions/lab-runner
 
       - name: Check the prerequisites
@@ -229,6 +285,9 @@ jobs:
       PK_LAB_NODES: "1cp+0w"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: platform-kit-org/lab
+          ref: ${{ inputs.lab-ref || github.sha }}
       - uses: ./.github/actions/lab-runner
 
       - name: Check the prerequisites
@@ -264,6 +323,9 @@ jobs:
       PK_LAB_NODES: "3cp+2w"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: platform-kit-org/lab
+          ref: ${{ inputs.lab-ref || github.sha }}
       - uses: ./.github/actions/lab-runner
 
       # A hosted runner has 16 GiB, of which a little under 15 are available
@@ -275,7 +337,7 @@ jobs:
       # which a runner did not always have. The spec is changed in a copy.
       - name: Make five machines fit the runner
         run: |
-          yq '.controlPlane.memoryMiB = 2560 | .worker.memoryMiB = 1536' lab/lab.yaml >"$RUNNER_TEMP/lab.yaml"
+          yq '.controlPlane.memoryMiB = 2560 | .worker.memoryMiB = 1536' lab.yaml >"$RUNNER_TEMP/lab.yaml"
           echo "PK_LAB_SPEC=$RUNNER_TEMP/lab.yaml" >>"$GITHUB_ENV"
           free -m
 
@@ -312,6 +374,9 @@ jobs:
       PK_LAB_NODES: "1cp+1w"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: platform-kit-org/lab
+          ref: ${{ inputs.lab-ref || github.sha }}
       - uses: ./.github/actions/lab-runner
 
       - name: Check the prerequisites
