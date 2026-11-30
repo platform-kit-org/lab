@@ -42,8 +42,12 @@ die() {
 step() { echo "== $*" >&2; }
 
 # The file fleet_up leaves in the fleet's state directory. reset removes a
-# directory outside the lab directory only when it carries this mark.
-STATE_MARK=.pk-metal-lab-state
+# directory outside the lab directory only when it carries this mark. A lab
+# that an older version started has the mark of that version.
+STATE_MARK=.pk-lab-state
+OLD_STATE_MARK=.pk-metal-lab-state
+
+state_dir_marked() { [[ -f $1/$STATE_MARK || -f $1/$OLD_STATE_MARK ]]; }
 
 # ---------------------------------------------------------------- fleet file
 
@@ -414,7 +418,7 @@ fleet_running() {
 # refuses it.
 mark_state_dir() {
   local dir=$1
-  if [[ ! -e $dir/$STATE_MARK && -d $dir && -n $(ls -A "$dir") ]]; then
+  if ! state_dir_marked "$dir" && [[ -d $dir && -n $(ls -A "$dir") ]]; then
     return 0
   fi
   mkdir -p "$dir"
@@ -543,7 +547,7 @@ state_dir_removable() {
       esac
       ;;
   esac
-  [[ -f $dir/$STATE_MARK ]]
+  state_dir_marked "$dir"
 }
 
 # Removes the disks and the firmware state of the machines. It refuses while

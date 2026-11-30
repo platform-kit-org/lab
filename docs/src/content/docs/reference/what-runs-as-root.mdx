@@ -22,7 +22,7 @@ QEMU, the simulated fleet and kind run as your user.
   <dt>Commands as root</dt>
   <dd>`ip`, `iptables`, `nft` (read only), `firewall-cmd`</dd>
   <dt>Mark</dt>
-  <dd>`pk-metal-lab`, as the alias of each interface and the comment of each rule.</dd>
+  <dd>`pk-lab`, as the alias of each interface and the comment of each rule. An earlier version used the mark `pk-metal-lab`. `down` removes the things with that mark too.</dd>
   <dt>Files in `/etc`</dt>
   <dd>None.</dd>
   <dt>After a reboot</dt>
@@ -35,7 +35,7 @@ QEMU, the simulated fleet and kind run as your user.
 | --- | --- | --- |
 | Bridge `pkbr0` with `10.77.0.1/24` | Yes | Yes, if it has the mark |
 | One tap for each machine, owned by you | Yes | Yes, if it has the mark |
-| iptables rules with the comment `pk-metal-lab` | Yes | Yes |
+| iptables rules with the comment `pk-lab` | Yes | Yes |
 | `pkbr0` in the `firewalld` zone `trusted` (runtime) | Only with `firewalld` | Yes |
 
 The rules are in [firewall rules](lab:page/network#firewall-rules).

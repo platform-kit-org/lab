@@ -73,7 +73,7 @@ After a pivot, the BMCs get the boot media from the first control plane, at `htt
 
 ## Firewall rules
 
-Each rule has the comment `pk-metal-lab`. `scripts/net.sh down` removes only rules with this comment.
+Each rule has the comment `pk-lab`. `scripts/net.sh down` removes only rules with this comment, and rules with the comment `pk-metal-lab` of an earlier version.
 
 | Table and chain | Rule | Purpose |
 | --- | --- | --- |

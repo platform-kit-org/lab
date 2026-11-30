@@ -14,7 +14,7 @@
 #
 # What it changes on the workstation, as root:
 #   - a bridge (pkbr0 with 10.77.0.1/24) and one tap per machine;
-#   - iptables rules, each with the comment pk-metal-lab: ACCEPT for traffic
+#   - iptables rules, each with the comment pk-lab: ACCEPT for traffic
 #     from and to the bridge (DOCKER-USER, or FORWARD without Docker), ACCEPT
 #     for input to 10.77.0.1 from the bridge and from Docker's bridges, and a
 #     MASQUERADE for the lab subnet;
@@ -41,8 +41,11 @@ SUBNET=10.77.0.0/24
 TAP_USER=${SUDO_USER:-$(id -un)}
 
 # The mark on everything this script creates: the alias of an interface, the
-# comment of a firewall rule. `down` trusts nothing else.
-MARK=pk-metal-lab
+# comment of a firewall rule. `down` trusts nothing else. OLD_MARK is the mark
+# of the versions before the lab was a tool of its own: what a lab of such a
+# version left on the workstation is still the lab's, and down removes it.
+MARK=pk-lab
+OLD_MARK=pk-metal-lab
 
 usage() { echo "$HELP" >&2; }
 
@@ -80,8 +83,9 @@ preflight() {
 link_exists() { ip link show dev "$1" >/dev/null 2>&1; }
 
 link_is_ours() {
-  local dev=$1
-  [[ $(cat "/sys/class/net/$dev/ifalias" 2>/dev/null) == "$MARK" ]]
+  local dev=$1 alias
+  alias=$(cat "/sys/class/net/$dev/ifalias" 2>/dev/null) || return 1
+  [[ $alias == "$MARK" || $alias == "$OLD_MARK" ]]
 }
 
 # The filter chain forwarded packets are accepted in. Docker sets the FORWARD
@@ -126,10 +130,15 @@ retired_rules() {
   echo "filter INPUT -d ${address%/*}/32 -j ACCEPT"
 }
 
+rule_present_marked() {
+  local mark=$1 table=$2 chain=$3
+  shift 3
+  as_root iptables -w -t "$table" -C "$chain" "$@" -m comment --comment "$mark" 2>/dev/null
+}
+
+# A rule with the old mark counts: up does not add it a second time.
 rule_present() {
-  local table=$1 chain=$2
-  shift 2
-  as_root iptables -w -t "$table" -C "$chain" "$@" -m comment --comment "$MARK" 2>/dev/null
+  rule_present_marked "$MARK" "$@" || rule_present_marked "$OLD_MARK" "$@"
 }
 
 add_rule() {
@@ -144,9 +153,12 @@ add_rule() {
 delete_rule() {
   local table=$1 chain=$2
   shift 2
+  local mark
   # A rule added twice by hand would survive a single -D, hence the loop.
-  while rule_present "$table" "$chain" "$@"; do
-    as_root iptables -w -t "$table" -D "$chain" "$@" -m comment --comment "$MARK"
+  for mark in "$MARK" "$OLD_MARK"; do
+    while rule_present_marked "$mark" "$table" "$chain" "$@"; do
+      as_root iptables -w -t "$table" -D "$chain" "$@" -m comment --comment "$mark"
+    done
   done
 }
 
