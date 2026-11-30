@@ -34,7 +34,7 @@ Experimental. There is no release.
 | Part | Folder | What it is |
 | --- | --- | --- |
 | Tasks and scripts | [`mise.toml`](mise.toml), [`scripts/`](scripts) | `mise run lab:up` and the other tasks. They call `scripts/lab.sh`. |
-| Lab file | [`lab.yaml`](lab.yaml) | The size of the lab and the shape of the machines. |
+| Lab file | [`lab.yaml`](lab.yaml) | The size of the lab and the shape of the machines. The Go package at the root has the same file for the tests of other repositories. |
 | `pk-lab` | [`cmd/pk-lab/`](cmd/pk-lab), [`spec/`](spec) | The command that writes the files of the lab, checks the network and serves the simulated BMCs. |
 | Simulator | [`sim/`](sim), [`sim/fleet/`](sim/fleet) | A Redfish service for each machine, with the behavior of three BMC models. |
 | Machine drivers | [`machine/`](machine) | The QEMU machine or the Talos container behind a simulated BMC. |
