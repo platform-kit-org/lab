@@ -9,13 +9,14 @@ import (
 	"github.com/spf13/cobra"
 
 	"github.com/platform-kit-org/lab/machine/qemu"
+	metal "github.com/platform-kit-org/lab/scenarios/metal"
 	"github.com/platform-kit-org/lab/sim"
 	"github.com/platform-kit-org/lab/spec"
 )
 
-// renderCmd renders the virtual lab from its one lab file into a directory:
+// renderCmd renders the lab of metal from its one lab file into a directory:
 // the fleet file, the manifests, the tap list, the ledger of the operator and
-// lab.env for scripts/lab.sh, which runs it on each lab:up and lab:doctor.
+// lab.env for the lab script, which runs it on each lab:up and lab:doctor.
 func renderCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "render --spec <lab.yaml> --out <dir>",
@@ -45,7 +46,7 @@ func renderCmd() *cobra.Command {
 }
 
 func render(specPath, out, nodes, workload, accel, source string) error {
-	s, err := spec.Load(specPath)
+	s, err := metal.Load(specPath)
 	if err != nil {
 		return err
 	}
@@ -78,7 +79,7 @@ func render(specPath, out, nodes, workload, accel, source string) error {
 			return fmt.Errorf("%s: %s: personality %q is not one of %v", specPath, n.Name, n.Personality, known)
 		}
 	}
-	files, err := spec.Render(s, source)
+	files, err := metal.Render(s, source)
 	if err != nil {
 		return err
 	}

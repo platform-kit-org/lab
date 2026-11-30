@@ -1,0 +1,6 @@
+# A lab file for the tests: three machines with no scenario. The second one
+# has no role, and the third one has a BMC of another vendor.
+machines:
+  - { name: left, role: storage, memoryMiB: 2048, cpus: 2 }
+  - { name: middle, memoryMiB: 1024, cpus: 1 }
+  - { name: right, role: compute, memoryMiB: 4096, cpus: 4, personality: supermicro-x12 }

@@ -35,7 +35,9 @@ Experimental. There is no release.
 | --- | --- | --- |
 | Tasks and scripts | [`mise.toml`](mise.toml), [`scripts/`](scripts) | `mise run lab:up` and the other tasks. They call `scripts/lab.sh`. |
 | Lab file | [`lab.yaml`](lab.yaml) | The size of the lab and the shape of the machines. The Go package at the root has the same file for the tests of other repositories. |
-| `pk-lab` | [`cmd/pk-lab/`](cmd/pk-lab), [`spec/`](spec) | The command that writes the files of the lab, checks the network and serves the simulated BMCs. |
+| `pk-lab` | [`cmd/pk-lab/`](cmd/pk-lab) | The command that serves the simulated BMCs. |
+| Lab tool packages | [`spec/`](spec), [`reach/`](reach) | The machines of a lab and their identities, the fleet file, and the checks of the network. They know no operator. |
+| Metal scenario | [`scenarios/metal/`](scenarios/metal) | What is only for the operator of metal: the lab file type, the manifests, the ledger and the list of the endpoints that Talos needs. |
 | Simulator | [`sim/`](sim), [`sim/fleet/`](sim/fleet) | A Redfish service for each machine, with the behavior of three BMC models. |
 | Machine drivers | [`machine/`](machine) | The QEMU machine or the Talos container behind a simulated BMC. |
 | Conformance checks | [`bmctest/`](bmctest) | The checks that a BMC client must pass on each simulated model. |

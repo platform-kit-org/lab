@@ -158,7 +158,7 @@ render_into() {
   [[ -r $spec ]] || die "the lab spec $spec is not readable. Point PK_LAB_SPEC at one, or unset it to use lab.yaml"
   have go || die "go is not on the PATH. Run the lab through mise (mise run lab:up), which puts it there"
   mkdir -p "$out"
-  (cd "$root" && go run ./cmd/pk-lab render --spec "$spec" --out "$out" --nodes "$size" --workload "$workload" --accel "$ACCEL" --source "${spec#"$root"/}") \
+  (cd "$root" && go run ./scenarios/metal/cmd/metal-lab render --spec "$spec" --out "$out" --nodes "$size" --workload "$workload" --accel "$ACCEL" --source "${spec#"$root"/}") \
     || die "the lab spec does not render. The message above names what to fix in $spec${size:+ or in PK_LAB_NODES=$size}${workload:+ or in PK_LAB_WORKLOAD=$workload}${ACCEL:+ or in PK_LAB_ACCEL=$ACCEL}"
 }
 
@@ -381,7 +381,7 @@ no_proxy_covers_lab() {
 reach() {
   local root=$1 spec=$2 misses
   echo "      outside endpoints the lab needs (the machines go through this workstation's NAT, without its proxy):" >&2
-  misses=$(cd "$root" && go run ./cmd/pk-lab reach --spec "$spec") || misses=
+  misses=$(cd "$root" && go run ./scenarios/metal/cmd/metal-lab reach --spec "$spec") || misses=
   if [[ -z $misses ]]; then
     echo "MISS  the outside endpoints could not be checked; the message above says why" >&2
     return 1
