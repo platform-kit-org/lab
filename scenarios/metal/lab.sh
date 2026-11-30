@@ -2,18 +2,23 @@
 # The scenarios of metal on the virtual lab: a kind cluster running the
 # operator, a fleet of simulated BMCs each driving a QEMU machine, and the
 # bridge between them. The machines, the network and the kind cluster are the
-# work of the lab tool (scripts/tool.sh); what is here is the operator and its
-# rounds. `mise run lab:<verb>` is how this script is meant to be called,
-# because mise puts kind, kubectl, talosctl, yq and jq on the PATH at their
-# pinned versions.
+# work of the lab tool. This script uses the lab tool only through its
+# program, pk-lab, and through the inventory that pk-lab writes; what is here
+# is the operator and its rounds. `mise run lab:<verb>` is how this script is
+# meant to be called, because mise puts kind, kubectl, talosctl, yq and jq on
+# the PATH at their pinned versions.
 #
 # Nothing here is part of the provisioning path. Once `up` has applied the
 # manifests, the operator does the work and the only human step left is the
 # approval (`approve`).
 set -euo pipefail
 
-# shellcheck source=scripts/tool.sh
-source "$(dirname "$0")/../../scripts/tool.sh"
+# The tools below (realpath -m, /proc) are those of Linux. Without this,
+# macOS stops at the first realpath with no word on why.
+[[ $(uname -s) == Linux ]] || {
+  echo "Error: the virtual lab runs on Linux only. On a Mac, run it in an ARM64 Linux VM: https://lab.platform-kit.org/reference/prerequisites/#apple-silicon" >&2
+  exit 1
+}
 
 SCRIPT=${0##*/}
 HELP="usage: $SCRIPT <verb>
@@ -80,16 +85,28 @@ environment variables:
                         cgroup v1 runs the lab, see
                         https://lab.platform-kit.org/reference/troubleshooting/#the-kind-cluster-does-not-start"
 
-# pk-metal, as mise run build puts it into bin/: built from the metal tree
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+# The two programs, as mise run build puts them into bin/. pk-lab is the lab
+# tool: this script starts and stops the machines, the network and the kind
+# cluster only through it. pk-metal is built from the metal tree
 # (scripts/metal.sh).
+PK_LAB=$ROOT/bin/pk-lab
 PK_METAL=$ROOT/bin/pk-metal
+# The messages of pk-lab name a command to run next. The tasks of this
+# scenario have the names of its commands.
+export PK_LAB_HINT="mise run lab:"
+LAB_DIR=$(realpath -m "${PK_LAB_DIR:-$ROOT/.lab}")
+ACCEL=${PK_LAB_ACCEL:-}
+# Everything rendered from the spec. Generated, never edited, never committed.
+GEN=$LAB_DIR/generated
+MIN_FREE_GIB=${PK_LAB_MIN_FREE_GIB:-15}
 SPEC=$(realpath -m "${PK_LAB_SPEC:-$ROOT/lab.yaml}")
 SIZE=${PK_LAB_NODES:-}
 WORKLOAD=${PK_LAB_WORKLOAD:-}
 WAIT_TIMEOUT=${PK_LAB_WAIT_TIMEOUT:-2400}
 RELEASE_TIMEOUT=${PK_LAB_RELEASE_TIMEOUT:-900}
 DAY2_TIMEOUT=${PK_LAB_DAY2_TIMEOUT:-1200}
-KIND_CONFIG=${PK_LAB_KIND_CONFIG:-$ROOT/kind.yaml}
+KIND_CONFIG=$(realpath -m "${PK_LAB_KIND_CONFIG:-$ROOT/kind.yaml}")
 ROLLOUT_TIMEOUT=${PK_LAB_ROLLOUT_TIMEOUT:-2400}
 # The spec as committed (or as PK_LAB_SPEC names it): upgrade upgrades to
 # its release, also when the lab came up on an older one through PK_LAB_TALOS.
@@ -110,7 +127,28 @@ PIVOT_MARK=pivoted
 # The file that records the PK_LAB_TALOS a lab was brought up with.
 TALOS_MARK=talos-override
 
+# Every kubectl, kind and pk-metal call below talks to the lab's own kubeconfig.
+# The person's ~/.kube/config is never read and never written.
+export KUBECONFIG=$LAB_DIR/kubeconfig
+
 usage() { echo "$HELP" >&2; }
+
+die() {
+  echo "Error: $*" >&2
+  exit 1
+}
+
+step() { echo "== $*" >&2; }
+
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# Runs a command of the lab tool for the lab directory. pk-lab runs in the
+# repository root: a relative path in the fleet file is relative to the
+# folder that pk-lab runs in.
+tool() {
+  [[ -x $PK_LAB ]] || die "$PK_LAB is missing. Build it: mise run build"
+  (cd "$ROOT" && "$PK_LAB" "$@" --dir "$LAB_DIR")
+}
 
 # Prints the folder of the metal tree: the operator image, pk-metal and the
 # manifests of the operator come from there. scripts/metal.sh gets the commit
@@ -123,21 +161,35 @@ metal_tree() {
 
 # ---------------------------------------------------------------- the spec
 
-# Renders the lab from its spec into a directory: the fleet file, the manifests,
-# the taps, the ledger and lab.env. The work is done in Go (scenarios/metal,
-# on the package spec of the lab tool), where it is tested; this only runs it.
+# Renders the lab from its spec into a lab directory. The Go part of the
+# scenario (scenarios/metal) writes the manifests, the ledger, lab.env, the
+# probe file and the lab file for pk-lab. pk-lab render writes the fleet file,
+# the tap list and the inventory from that lab file. pk-lab refuses when the
+# lab runs other machines; then the files of the lab that runs stay as they
+# are.
 render_into() {
-  local root=$1 spec=$2 size=$3 workload=$4 out=$5
+  local root=$1 spec=$2 size=$3 workload=$4 lab_dir=$5 scratch source
   [[ -r $spec ]] || die "the lab spec $spec is not readable. Point PK_LAB_SPEC at one, or unset it to use lab.yaml"
+  [[ -r $KIND_CONFIG ]] || die "the kind cluster definition $KIND_CONFIG is not readable. Point PK_LAB_KIND_CONFIG at a kind config file, or unset it to use kind.yaml"
   have go || die "go is not on the PATH. Run the lab through mise (mise run lab:up), which puts it there"
-  mkdir -p "$out"
-  (cd "$root" && go run ./scenarios/metal/cmd/metal-lab render --spec "$spec" --out "$out" --nodes "$size" --workload "$workload" --accel "$ACCEL" --source "${spec#"$root"/}") \
-    || die "the lab spec does not render. The message above names what to fix in $spec${size:+ or in PK_LAB_NODES=$size}${workload:+ or in PK_LAB_WORKLOAD=$workload}${ACCEL:+ or in PK_LAB_ACCEL=$ACCEL}"
+  [[ -x $PK_LAB ]] || die "$PK_LAB is missing. Build it: mise run build"
+  source=${spec#"$root"/}
+  scratch=$(mktemp -d)
+  if ! (cd "$root" && go run ./scenarios/metal/cmd/metal-lab render --spec "$spec" --out "$scratch" --nodes "$size" --workload "$workload" --accel "$ACCEL" --source "$source" --kind-config "$KIND_CONFIG"); then
+    rm -rf "$scratch"
+    die "the lab spec does not render. The message above names what to fix in $spec${size:+ or in PK_LAB_NODES=$size}${workload:+ or in PK_LAB_WORKLOAD=$workload}${ACCEL:+ or in PK_LAB_ACCEL=$ACCEL}"
+  fi
+  if ! (cd "$root" && "$PK_LAB" render --lab "$scratch/pk-lab.yaml" --dir "$lab_dir" --source "$source"); then
+    rm -rf "$scratch"
+    die "the lab tool does not take the machines of $spec${size:+ at size $size}. The message above says why${size:+ (or run lab:up with the PK_LAB_NODES that the lab was brought up with)}"
+  fi
+  cp -R "$scratch/." "$lab_dir/generated/"
+  rm -rf "$scratch"
 }
 
 render() {
   step "render $SPEC${SIZE:+ at size $SIZE} into $GEN"
-  render_into "$ROOT" "$SPEC" "$SIZE" "$WORKLOAD" "$GEN"
+  render_into "$ROOT" "$SPEC" "$SIZE" "$WORKLOAD" "$LAB_DIR"
 }
 
 # The parts of up and the later verbs work on what up rendered last, so that a
@@ -145,7 +197,7 @@ render() {
 # without PK_LAB_NODES. Only a lab directory with nothing rendered yet is
 # rendered here.
 require_rendered() {
-  [[ -s $GEN/lab.env ]] || render
+  [[ -s $GEN/lab.env && -s $GEN/inventory.yaml ]] || render
 }
 
 # Prints one value of a rendered lab.env. The values are names and numbers the
@@ -181,9 +233,9 @@ lab_value_or() {
 # own resolver and web traffic out and blocks the rest. It fails when an
 # endpoint the lab needs does not answer; an optional one only warns.
 reach() {
-  local root=$1 spec=$2 misses
+  local probes=$1 misses
   echo "      outside endpoints the lab needs (the machines go through this workstation's NAT, without its proxy):" >&2
-  misses=$(cd "$root" && go run ./scenarios/metal/cmd/metal-lab reach --spec "$spec") || misses=
+  misses=$("$PK_LAB" reach --count --probes "$probes") || misses=
   if [[ -z $misses ]]; then
     echo "MISS  the outside endpoints could not be checked; the message above says why" >&2
     return 1
@@ -193,37 +245,87 @@ reach() {
 
 # ---------------------------------------------------------------- doctor
 
-# The checks of the workstation: the parts of the lab tool (doctor_* of
-# scripts/tool.sh), and between them what only the operator and Talos need.
+# Prints a line for a check and fails when the check fails. A check is a
+# description, a fix and a command; the command's exit status is the verdict.
+check() {
+  local what=$1 fix=$2
+  shift 2
+  if "$@" >/dev/null 2>&1; then
+    echo "ok    $what" >&2
+    return 0
+  fi
+  echo "MISS  $what" >&2
+  echo "      fix: $fix" >&2
+  return 1
+}
+
+# A line of information in doctor's output: neither a pass nor a miss.
+note() { echo "note  $*" >&2; }
+
+# The number of checks that failed.
+DOCTOR_MISSES=0
+
+doctor_miss() { DOCTOR_MISSES=$((DOCTOR_MISSES + 1)); }
+
+# The proxy settings the lab's processes inherit, if any.
+proxy_in_use() { [[ -n ${HTTPS_PROXY:-}${https_proxy:-}${HTTP_PROXY:-}${http_proxy:-} ]]; }
+
+cgroup_v2() { [[ -f /sys/fs/cgroup/cgroup.controllers ]]; }
+
+# Builds pk-lab, as mise run build does. doctor runs before a build, and a
+# build that fails is a miss with a fix, not the end of doctor.
+build_pk_lab() {
+  local root=$1
+  have go || die "go is not on the PATH. Run the lab through mise (mise run lab:doctor), which puts it there"
+  (cd "$root" && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/ ./cmd/pk-lab)
+}
+
+# The checks of the workstation: first the checks of the lab tool (pk-lab
+# doctor: the machines, the network, the kind cluster, memory and disk), then
+# what only the operator and Talos need.
 doctor() {
   local root=$1 lab_dir=$2 spec=$3 size=$4 workload=$5 min_free_gib=$6 kind_config=$7
-  local need_mib preview problem rendered=0 arch accel
+  local preview problem built=0 rendered=0 name tool_args tool_misses
   DOCTOR_MISSES=0
 
-  # The spec is rendered into a scratch directory first: it says which
-  # machines the lab runs (architecture, accelerator, memory), and so what to
-  # check. doctor changes nothing, and a lab that is up keeps the files it was
-  # rendered from. The subshell keeps render_into's die from ending doctor.
-  note "compiling the render command; the first run downloads the Go modules"
+  # pk-lab is built first: its doctor command does the checks of the lab
+  # tool. Then the spec is rendered into a scratch lab directory: the lab file
+  # for pk-lab says which machines the lab runs (architecture, accelerator,
+  # memory), and so what to check. doctor changes nothing in the lab
+  # directory, and a lab that is up keeps the files it was rendered from. The
+  # subshells keep a die from ending doctor.
+  note "compiling pk-lab and the render command; the first run downloads the Go modules"
   preview=$(mktemp -d)
-  if problem=$( (render_into "$root" "$spec" "$size" "$workload" "$preview") 2>&1 ); then
-    rendered=1
-    arch=$(lab_value "$preview" ARCH)
-    accel=$(lab_value "$preview" ACCEL)
-  else
-    arch=$(host_arch)
-    accel=kvm
+  if problem=$( (build_pk_lab "$root") 2>&1 ); then
+    built=1
+    if problem=$( (render_into "$root" "$spec" "$size" "$workload" "$preview") 2>&1 ); then
+      rendered=1
+    fi
   fi
 
-  doctor_tools go kind kubectl talosctl yq jq
-  if doctor_docker; then
+  if (( built )); then
+    tool_args=(--min-free-gib "$min_free_gib")
+    if (( rendered )); then
+      tool_args+=(--lab "$preview/generated/pk-lab.yaml" --source "${spec#"$root"/}")
+    else
+      # Without the machines of the spec, pk-lab checks for machines of the
+      # workstation's own architecture, and for the kind cluster.
+      tool_args+=(--kind-config "$kind_config")
+    fi
+    tool_misses=$(tool doctor --count "${tool_args[@]}") || tool_misses=1
+    DOCTOR_MISSES=$((DOCTOR_MISSES + tool_misses))
+  fi
+
+  for name in go kubectl talosctl jq; do
+    check "$name" "mise install (the version is pinned in mise.toml)" have "$name" || doctor_miss
+  done
+  if docker info >/dev/null 2>&1; then
     # The image build (hack/image.sh of metal) uses RUN --mount, which needs
     # BuildKit. Without buildx, lab:up fails late, after the network and kind.
     check "docker buildx (the image build uses BuildKit)" \
-      "$(install_hint docker-buildx docker-buildx-plugin), or install Docker Engine from https://docs.docker.com/engine/install/" \
+      "install the buildx plugin of Docker (Debian and Ubuntu: docker-buildx; Fedora and RHEL: docker-buildx-plugin), or install Docker Engine from https://docs.docker.com/engine/install/" \
       docker buildx version || doctor_miss
   fi
-  doctor_kind "$kind_config"
   if [[ $kind_config == "$ROOT/kind.yaml" ]]; then
     # The kubelet of Kubernetes 1.35 and later refuses to start on cgroup v1,
     # and kind then fails after a minute with a kubeadm stack trace that does
@@ -233,37 +335,32 @@ doctor() {
       "boot with systemd.unified_cgroup_hierarchy=1, or run an older Kubernetes: copy kind.yaml, set image: kindest/node:v1.34.0, and point PK_LAB_KIND_CONFIG at the copy" \
       cgroup_v2 || doctor_miss
   fi
-  doctor_machines "$arch" "$accel" "$spec"
-  doctor_network
   if proxy_in_use; then
-    doctor_no_proxy
     note "a proxy is set. The operator in kind gets it from lab:up; the Talos machines do not: see https://lab.platform-kit.org/reference/network/#behind-a-proxy"
   fi
-  reach "$root" "$spec" || doctor_miss
 
   # The render's own messages are the fix, so they are shown instead of a
   # generic one.
   if (( rendered )); then
-    echo "ok    the lab spec renders${size:+ at size $size}: $arch machines under $accel" >&2
-    # The machines' memory, summed over the machines this size renders, plus
-    # room for the kind node and the fleet process.
-    need_mib=$(($(lab_value "$preview" MEMORY_MIB) + 3072))
-    check "$need_mib MiB of available memory for $(($(lab_value "$preview" NODES) + $(lab_value_or "$preview" WORKLOAD_NODES 0))) machines" \
-      "close something, give the machines less in $spec (memoryMiB; a Talos control plane wants 2048, a worker 1024), or run fewer: PK_LAB_NODES=1cp+1w" \
-      enough_memory "$need_mib" || doctor_miss
+    reach "$preview/generated/probes.yaml" || doctor_miss
+    echo "ok    the lab spec renders${size:+ at size $size}: $(lab_value "$preview/generated" ARCH) machines under $(lab_value "$preview/generated" ACCEL)" >&2
   else
-    echo "MISS  the lab spec renders${size:+ at size $size}" >&2
+    if (( built )); then
+      echo "MISS  the lab spec renders${size:+ at size $size}" >&2
+    else
+      echo "MISS  pk-lab builds (the checks of the lab tool did not run)" >&2
+    fi
     sed 's/^/      /' <<<"$problem" >&2
-    # The render compiles its command first; a blocked module proxy is not a
-    # fault of the spec.
+    # A blocked module proxy is not a fault of the spec.
     if grep -qE 'proxy\.golang\.org|dial tcp|i/o timeout' <<<"$problem"; then
       echo "      fix: the Go module proxy does not answer. Set HTTPS_PROXY, or set GOPROXY to a mirror" >&2
     fi
     doctor_miss
   fi
   rm -rf "$preview"
-  doctor_disk "$lab_dir" "$min_free_gib"
-  doctor_result
+
+  (( DOCTOR_MISSES == 0 )) || die "$DOCTOR_MISSES prerequisite(s) missing, see the fix under each MISS above."
+  echo "the workstation has what the lab needs" >&2
 }
 
 # ---------------------------------------------------------------- up, in parts
@@ -271,8 +368,8 @@ doctor() {
 # The kind cluster of the lab tool, and the kubeconfig of the second person of
 # the day-2 rounds and the tutorials.
 operator_cluster_up() {
-  local lab_dir=$1 cluster=$2 kind_config=$3
-  cluster_up "$lab_dir" "$cluster" "$kind_config"
+  local lab_dir=$1
+  tool up cluster
   impersonating_kubeconfig "$lab_dir/kubeconfig" "$lab_dir/admin.kubeconfig" lab-admin
 }
 
@@ -481,26 +578,6 @@ manifests_apply() {
   admin_apply "$gen/manifests/"
 }
 
-# A running lab is not resized or given other machines: the fleet reads its
-# file once, at the start, and wait, collect and reset go by the files rendered
-# for the lab that runs. So when the fleet runs, the spec must still render the
-# machines it was started with, before anything under the lab directory is
-# rendered anew. Other changes (versions, patches) are fine and are applied.
-rerender_guard() {
-  local root=$1 lab_dir=$2 spec=$3 size=$4 workload=$5 preview differs=0
-  fleet_running "$lab_dir" || return 0
-  # A fleet started some other way has no copy to compare with.
-  [[ -e $lab_dir/fleet.running.yaml ]] || return 0
-  preview=$(mktemp -d)
-  render_into "$root" "$spec" "$size" "$workload" "$preview"
-  cmp -s "$preview/fleet.yaml" "$lab_dir/fleet.running.yaml" || differs=1
-  rm -rf "$preview"
-  (( differs == 0 )) || die "the lab runs other machines than $spec${size:+ at size $size} describes now.
-  Take it down first, then bring it up at the new size:
-    mise run lab:down && mise run lab:reset && ${size:+PK_LAB_NODES=$size }mise run lab:up
-  (or run lab:up with the PK_LAB_NODES it was brought up with)"
-}
-
 # A lab brought up with PK_LAB_TALOS runs an older release than the spec. An
 # up without it renders the spec's release and so starts the upgrade outside
 # lab:upgrade, and its checks. The override is recorded, and an up without it
@@ -537,13 +614,14 @@ up() {
   local talos_override=${10}
   pivoted_guard "$lab_dir"
   doctor "$root" "$lab_dir" "$spec" "$size" "$workload" "$min_free_gib" "$kind_config"
-  rerender_guard "$root" "$lab_dir" "$spec" "$size" "$workload"
   talos_override_guard "$lab_dir" "$gen" "$talos_override"
+  # A running lab is not resized or given other machines: pk-lab render
+  # refuses, and nothing under the lab directory changes.
   render
-  network_up "$root" "$gen"
-  operator_cluster_up "$lab_dir" "$cluster" "$kind_config"
+  tool up network
+  operator_cluster_up "$lab_dir"
   deploy "$root" "$lab_dir" "$gen" "$cluster"
-  fleet_up "$root" "$lab_dir" "$gen/fleet.yaml"
+  tool up fleet
   manifests_apply "$gen"
   cat >&2 <<EOF
 
@@ -1780,13 +1858,11 @@ EOF
 # publish: object dumps without Secret contents, logs, the machines' consoles.
 # The secrets bundle, the kubeconfigs, the disks and the image cache stay out.
 collect() {
-  local root=$1 lab_dir=$2 fleet=$3
+  local lab_dir=$1
   local out=$lab_dir/diagnostics
-  rm -rf "$out"
-  mkdir -p "$out"
-  step "collecting diagnostics into $out"
-
-  collect_lab "$root" "$lab_dir" "$fleet" "$out"
+  # The lab tool makes the directory new, and writes the state of the
+  # network, the log of the fleet and the logs of the machines.
+  tool collect
 
   if [[ -s $lab_dir/kubeconfig ]]; then
     "$PK_METAL" status >"$out/status.txt" 2>&1 || true
@@ -1810,18 +1886,17 @@ collect() {
 }
 
 down() {
-  local root=$1 lab_dir=$2 cluster=$3
-  step "lab down"
-  fleet_down "$lab_dir"
-  kind_down "$cluster"
+  local lab_dir=$1
+  # The lab tool stops the fleet, deletes the kind cluster and removes the
+  # network.
+  tool down
   registry_down
-  rm -f "$lab_dir/kubeconfig" "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
+  rm -f "$lab_dir/workload.kubeconfig" "$lab_dir/talosconfig" \
     "$lab_dir/second.kubeconfig" "$lab_dir/second.talosconfig" \
     "$lab_dir/admin.kubeconfig"
-  network_down "$root"
   # The pivot mark stays: after a pivot the disks still hold the moved
   # operator, and only reset, which wipes them, lets the next up start.
-  echo "kept: the machines' disks, the image cache and the secrets bundle. Wipe the disks with: mise run lab:reset" >&2
+  echo "kept: the secrets bundle of the cluster" >&2
 }
 
 # forget_clusters removes what the lab keeps about the clusters on its disks:
@@ -1837,8 +1912,8 @@ forget_clusters() {
 }
 
 reset() {
-  local root=$1 lab_dir=$2 fleet=$3
-  state_wipe "$root" "$lab_dir" "$fleet"
+  local lab_dir=$1
+  tool reset
   forget_clusters "$lab_dir"
 }
 
@@ -1855,17 +1930,17 @@ main() {
     doctor) doctor "$ROOT" "$LAB_DIR" "$SPEC" "$SIZE" "$WORKLOAD" "$MIN_FREE_GIB" "$KIND_CONFIG" ;;
     render) render ;;
     up) up "$ROOT" "$LAB_DIR" "$SPEC" "$SIZE" "$WORKLOAD" "$GEN" "$CLUSTER" "$MIN_FREE_GIB" "$KIND_CONFIG" "${PK_LAB_TALOS:-}" ;;
-    network) network_up "$ROOT" "$GEN" ;;
+    network) tool up network ;;
     cluster)
       pivoted_guard "$LAB_DIR"
-      operator_cluster_up "$LAB_DIR" "$CLUSTER" "$KIND_CONFIG"
+      operator_cluster_up "$LAB_DIR"
       ;;
     deploy)
       pivoted_guard "$LAB_DIR"
       require_cluster "$LAB_DIR"
       deploy "$ROOT" "$LAB_DIR" "$GEN" "$CLUSTER"
       ;;
-    fleet) fleet_up "$ROOT" "$LAB_DIR" "$FLEET" ;;
+    fleet) tool up fleet ;;
     manifests)
       require_cluster "$LAB_DIR"
       manifests_apply "$GEN"
@@ -1899,9 +1974,9 @@ main() {
     pivot) pivot "$ROOT" "$LAB_DIR" "$GEN" "$CLUSTER" "$WAIT_TIMEOUT" ;;
     backup-restore) day2_backup_restore "$ROOT" "$LAB_DIR" "$GEN" "$WAIT_TIMEOUT" ;;
     upgrade) day2_upgrade "$LAB_DIR" "$GEN" "$ROLLOUT_TIMEOUT" "$TARGET_SPEC" ;;
-    collect) collect "$ROOT" "$LAB_DIR" "$FLEET" ;;
-    down) down "$ROOT" "$LAB_DIR" "$CLUSTER" ;;
-    reset) reset "$ROOT" "$LAB_DIR" "$FLEET" ;;
+    collect) collect "$LAB_DIR" ;;
+    down) down "$LAB_DIR" ;;
+    reset) reset "$LAB_DIR" ;;
     -h | --help | help) usage ;;
     *)
       usage

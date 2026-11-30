@@ -9,16 +9,17 @@ sidebar:
 
 import Callout from '@platform-kit/docs/components/Callout.astro';
 
-Only one script of the lab uses `sudo`: [scripts/net.sh](/repo/scripts/net.sh).
+Only one script of the lab uses `sudo`: [net.sh](/repo/scripts/net.sh).
+The command `pk-lab` has this script inside and runs it. `pk-lab script net.sh` prints it.
 QEMU, the simulated fleet and kind run as your user.
 
 ## At a glance
 
 <dl class="pk-glance">
   <dt>Script</dt>
-  <dd>`scripts/net.sh`</dd>
-  <dt>Called by</dt>
-  <dd>[](lab:up), [](lab:down) and [](lab:collect) (status only)</dd>
+  <dd>`net.sh`, inside [`pk-lab`](lab:page/pk-lab)</dd>
+  <dt>Run by</dt>
+  <dd>`pk-lab up`, `pk-lab down`, and `pk-lab status` and `pk-lab collect` (status only). The tasks [](lab:up), [](lab:down) and [](lab:collect) call these commands.</dd>
   <dt>Commands as root</dt>
   <dd>`ip`, `iptables`, `nft` (read only), `firewall-cmd`</dd>
   <dt>Mark</dt>
@@ -62,13 +63,15 @@ A member of the `docker` group has the same rights as root on the workstation.
 1. Read the script. It is short.
 
    ```sh
-   less scripts/net.sh
+   mise run build:pk-lab
+   bin/pk-lab script net.sh | less
    ```
 
-2. Show what exists now. This command changes nothing.
+2. Show what exists now. These commands change nothing outside the lab directory.
 
    ```sh
-   scripts/net.sh status
+   mise run lab:render
+   bin/pk-lab status
    ```
 
 3. For `sudo` without a password, add only `ip`, `iptables`, `nft` and `firewall-cmd` to the `sudo` rules.

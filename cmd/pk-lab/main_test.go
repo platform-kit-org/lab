@@ -73,7 +73,10 @@ func TestUsageErrors(t *testing.T) {
 		args []string
 		want string
 	}{
-		"an unknown command":      {[]string{"up"}, "pk-lab: unknown command"},
+		"an unknown command":      {[]string{"deploy"}, "pk-lab: unknown command"},
+		"render without --lab":    {[]string{"render"}, "pk-lab: --lab is required"},
+		"reach without --probes":  {[]string{"reach"}, "pk-lab: --probes is required"},
+		"an unknown part of up":   {[]string{"up", "machines"}, `pk-lab: invalid argument "machines"`},
 		"an unknown flag":         {[]string{"sim", "serve", "--size", "3"}, "pk-lab: unknown flag: --size"},
 		"fleet without --config":  {[]string{"sim", "fleet"}, "pk-lab: --config is required"},
 		"an argument too many":    {[]string{"sim", "serve", "generic"}, "pk-lab: "},

@@ -53,8 +53,30 @@ func loadSpecOn(t *testing.T, size string, host spec.Host) *metal.Spec {
 
 func render(t *testing.T, size string) spec.Files {
 	t.Helper()
-	files, err := metal.Render(loadSpec(t, size), "lab.yaml")
+	return renderLab(t, loadSpec(t, size))
+}
+
+// The kind cluster definition that the tests give, and the name in it.
+const (
+	kindConfig = "kind.yaml"
+	kindName   = "pk-metal"
+)
+
+// renderLab renders the files of the scenario, and then the files that
+// pk-lab render writes from the lab file for pk-lab. Together they are the
+// directory that the lab script renders.
+func renderLab(t *testing.T, s *metal.Spec) spec.Files {
+	t.Helper()
+	s.KindConfig = kindConfig
+	files, err := metal.Render(s, "lab.yaml")
 	require.NoError(t, err)
+	files[metal.FileProbes], err = metal.RenderProbes(s, "lab.yaml")
+	require.NoError(t, err)
+	l, err := spec.Parse(files[metal.FileLab])
+	require.NoError(t, err)
+	tool, err := spec.Render(l, spec.Options{Source: "lab.yaml", Dir: ".lab", KindName: kindName})
+	require.NoError(t, err)
+	maps.Copy(files, tool)
 	return files
 }
 
@@ -113,8 +135,7 @@ func TestGolden(t *testing.T) {
 		"arm64":   func() *metal.Spec { return loadSpecOn(t, "", armHost) },
 	} {
 		t.Run(name, func(t *testing.T) {
-			files, err := metal.Render(load(), "lab.yaml")
-			require.NoError(t, err)
+			files := renderLab(t, load())
 			dir := filepath.Join("testdata", "golden", name)
 			if *update {
 				require.NoError(t, os.RemoveAll(dir))
@@ -153,8 +174,7 @@ func TestRenderedFilesAreValid(t *testing.T) {
 			} else {
 				s = loadSpec(t, size)
 			}
-			files, err := metal.Render(s, "lab.yaml")
-			require.NoError(t, err)
+			files := renderLab(t, s)
 			nodes := s.Plan()
 
 			cfg, err := fleet.Parse(files[spec.FileFleet])
@@ -271,8 +291,7 @@ func TestWorkload(t *testing.T) {
 	assert.Nil(t, field(t, mgmt, "spec", "registryMirrors"), "the default lab pulls nothing from the workstation")
 
 	s := pivotSpec(t, "1cp+0w", "1cp+1w")
-	files, err := metal.Render(s, "lab.yaml")
-	require.NoError(t, err)
+	files := renderLab(t, s)
 
 	var names, roles []string
 	for _, n := range s.Plan() {
@@ -322,8 +341,7 @@ func TestWorkload(t *testing.T) {
 // tcg, and the kernel's serial console is the virt board's PL011 UART.
 func TestArm64Lab(t *testing.T) {
 	s := loadSpecOn(t, "", armHost)
-	files, err := metal.Render(s, "lab.yaml")
-	require.NoError(t, err)
+	files := renderLab(t, s)
 
 	cfg, err := fleet.Parse(files[spec.FileFleet])
 	require.NoError(t, err)

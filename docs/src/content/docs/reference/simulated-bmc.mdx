@@ -135,10 +135,11 @@ A restart of the simulated BMC ends all its Redfish sessions, as on a real BMC. 
 ## Fleet file
 
 [](lab:render) writes `.lab/generated/fleet.yaml`. The fleet reads it one time, when it starts.
+The state directory and the image cache are in the lab directory.
 
 ```yaml
-stateDir: .lab/state
-mediaCache: .lab/cache
+stateDir: "/home/you/lab/.lab/state"
+mediaCache: "/home/you/lab/.lab/cache"
 machines:
   - name: node-1
     listen: 10.77.0.1:8441

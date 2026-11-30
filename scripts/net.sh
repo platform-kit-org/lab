@@ -6,8 +6,9 @@
 #                                ├── host routing ── pkbr0 10.77.0.1/24 ── taps ── VMs
 #   uplink (NAT egress) ─────────┘
 #
-# The taps belong to the invoking user, so QEMU runs without root and this is the
-# only file in the lab that calls sudo. Everything it creates is marked (an
+# pk-lab has this file inside and runs it (pk-lab up, down, status). The taps
+# belong to the invoking user, so QEMU runs without root and this is the only
+# file in the lab that calls sudo. Everything it creates is marked (an
 # interface alias, a rule comment) and `down` removes marked things only: a
 # bridge or a rule somebody else made under the same name is left alone and
 # reported instead.
@@ -25,8 +26,11 @@ set -euo pipefail
 # shellcheck source=scripts/distro.sh
 source "$(dirname "$0")/distro.sh"
 
-# The path from the repository root, where a fix line is typed.
-SCRIPT=scripts/net.sh
+SCRIPT=net.sh
+# How a message names a command to run next (PK_LAB_HINT of tool.sh), and the
+# command that shows the state of the network.
+HINT=${PK_LAB_HINT:-pk-lab }
+STATUS_CMD=${PK_LAB_STATUS_CMD:-pk-lab status}
 HELP="usage: $SCRIPT up [tap...] | down | status [tap...]
 
   up      create the bridge, the named taps and the firewall rules (idempotent)
@@ -76,7 +80,7 @@ preflight() {
   if (( EUID != 0 )); then
     need sudo "Run this script as root, or install sudo."
     sudo -v || die "sudo refused. The lab network needs root for ip and iptables;
-  run it from a terminal where sudo can ask, or as root: sudo $SCRIPT $*"
+  run the command from a terminal where sudo can ask, or as root"
   fi
 }
 
@@ -220,7 +224,7 @@ up_firewalld() {
       as_root firewall-cmd --quiet --zone=trusted --add-interface="$bridge"
       ;;
     *) die "firewalld has $bridge in the zone $zone, which drops the lab's traffic.
-  Move it: sudo firewall-cmd --zone=trusted --change-interface=$bridge, then rerun: mise run lab:up" ;;
+  Move it: sudo firewall-cmd --zone=trusted --change-interface=$bridge, then rerun: ${HINT}up" ;;
   esac
 }
 
@@ -306,7 +310,7 @@ up() {
   # unusable (a rule removed by a firewall manager, an address that did not
   # stick). Checking the result is cheaper than debugging a VM without network.
   status "$bridge" "$address" "$@" >/dev/null \
-    || die "the lab network is not in the state up just asked for. See: $SCRIPT status $*"
+    || die "the lab network is not in the state up just asked for. See: $STATUS_CMD"
   echo "lab network up: $bridge ${address} (${#} taps, owner $user)" >&2
 }
 
@@ -397,7 +401,7 @@ status() {
   fi
   while read -r family table rule_chain hook; do
     [[ -n $rule_chain ]] || continue
-    echo "firewall nftables $family $table $rule_chain drops $hook traffic by policy and does not mention $bridge (see $SCRIPT up)"
+    echo "firewall nftables $family $table $rule_chain drops $hook traffic by policy and does not mention $bridge (see the warning of ${HINT}up)"
   done < <(foreign_drop_chains "$bridge")
   return "$missing"
 }
@@ -417,7 +421,7 @@ main() {
     status)
       preflight status "$@"
       status "$BRIDGE" "$ADDRESS" "$@" \
-        || die "the lab network is not (completely) up. Bring it up: mise run lab:up"
+        || die "the lab network is not (completely) up. Bring it up: ${HINT}up"
       ;;
     -h | --help | help)
       usage

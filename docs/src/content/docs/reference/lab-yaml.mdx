@@ -72,11 +72,14 @@ The renderer derives all identity values from the number `n`, so the files alway
 
 | File in `.lab/generated/` | Contents | Read by |
 | --- | --- | --- |
-| `fleet.yaml` | The machines that the simulated BMCs serve | [`pk-lab sim`](lab:page/pk-lab#pk-lab-sim-fleet) |
+| `pk-lab.yaml` | The [lab file](lab:page/pk-lab#the-lab-file) for the lab tool: the machines and the kind cluster | [`pk-lab render`](lab:page/pk-lab#pk-lab-render) |
+| `fleet.yaml` | The machines that the simulated BMCs serve. `pk-lab` writes it from `pk-lab.yaml`. | [`pk-lab sim`](lab:page/pk-lab#pk-lab-sim-fleet) |
+| `inventory.yaml` | The [inventory](lab:page/pk-lab#the-inventory): what the lab tool made. `pk-lab` writes it. | The lab tasks |
 | `manifests/10-machines.yaml` | The Secret with the BMC credentials and one [](kind:Asset) for each machine | The operator |
 | `manifests/20-talos.yaml` | The TalosCluster and one [](kind:TalosNode) for each machine | The operator |
 | `manifests/30-claims.yaml` | One [](kind:HostClaim) for each machine | The operator |
-| `taps` | The tap names | [scripts/net.sh](lab:page/network) |
+| `taps` | The tap names. `pk-lab` writes it. | [The lab network](lab:page/network) |
+| `probes.yaml` | The [outside endpoints](lab:page/prerequisites#outside-endpoints) that the lab needs | [`pk-lab reach`](lab:page/pk-lab#pk-lab-reach) |
 | `ledger.yaml` | BMC MAC address to BMC URL | The operator. See [](concept:ledger). |
 | `lab.env` | Names, counts, the architecture and the accelerator for `scripts/lab.sh` | The lab tasks |
 | `workload/` | The TalosCluster, TalosNodes and HostClaims of the second cluster | [](lab:pivot) |

@@ -1,12 +1,13 @@
-// pk-lab is the program of the lab tool. It serves simulated BMCs: one, or a
-// fleet with a machine behind each one. The scripts of the lab and people run
-// it.
+// pk-lab is the program of the lab tool. It builds a lab from a lab file: a
+// network, a kind cluster, and machines with simulated BMCs. It also serves
+// simulated BMCs alone. A scenario and people run it.
 package main
 
 import (
 	"bytes"
 	"context"
 	"crypto/tls"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -34,10 +35,10 @@ func init() { log.SetOutput(termtext.NewEscapeWriter(os.Stderr)) }
 func newRoot() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "pk-lab",
-		Short: "run the parts of the virtual lab: serve simulated BMCs",
+		Short: "build a virtual lab from a lab file: a network, a kind cluster, machines with simulated BMCs",
 		Long: `exit status:
   0  success
-  1  error; the message is on stderr, as "pk-lab: <message>"`,
+  1  error; the message is on stderr, as "pk-lab: <message>" or "Error: <message>"`,
 		SilenceErrors: true,
 		SilenceUsage:  true,
 	}
@@ -45,6 +46,7 @@ func newRoot() *cobra.Command {
 	root.SetHelpTemplate("{{.Short}}\n\n{{with .Long}}{{. | trimTrailingWhitespaces}}\n\n{{end}}" +
 		"{{if or .Runnable .HasSubCommands}}{{.UsageString}}{{end}}")
 	cobra.EnableCommandSorting = false
+	root.AddCommand(labCmds()...)
 	root.AddCommand(simCmd())
 	cobratree.Strict(root)
 	root.SetFlagErrorFunc(cobratree.FlagError)
@@ -64,6 +66,11 @@ func run(root *cobra.Command, args []string, stderr io.Writer) int {
 	cmd, err := root.ExecuteC()
 	if err == nil {
 		return 0
+	}
+	// The shell part wrote its own message.
+	var exit exitError
+	if errors.As(err, &exit) {
+		return exit.code
 	}
 	fmt.Fprintf(stderr, "pk-lab: %s\n", termtext.EscapeLines(err.Error()))
 	if cobratree.IsUsage(err) {

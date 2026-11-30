@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"net/netip"
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 
@@ -31,6 +32,8 @@ import (
 //	  - { name: node-2, role: worker, memoryMiB: 2048, cpus: 2, personality: supermicro-x12 }
 //	arch: arm64
 //	accel: tcg
+//	kindCluster:
+//	  config: kind.yaml
 type Lab struct {
 	// Machines are the machines, in order. The machine at position n (from
 	// 1) gets each identity from n.
@@ -42,6 +45,18 @@ type Lab struct {
 	// tcg (an emulated CPU, several times slower). Empty is kvm where the
 	// workstation can run the machines with it, else tcg (Resolve).
 	Accel string `yaml:"accel"`
+	// KindCluster asks for a kind cluster on the lab network. Without it, the
+	// lab has machines only.
+	KindCluster *KindCluster `yaml:"kindCluster"`
+}
+
+// KindCluster is the kind cluster of a lab. The lab tool starts it after the
+// network, because its definition can publish a port on the address of the
+// lab bridge.
+type KindCluster struct {
+	// Config is the kind cluster definition, a file of the scenario. Load
+	// makes a relative path absolute: it is relative to the lab file.
+	Config string `yaml:"config"`
 }
 
 // Machine is one machine of the lab file.
@@ -106,6 +121,9 @@ var (
 	labPrefix  = netip.MustParsePrefix("10.77.0.0/24")
 )
 
+// Bridge is the name of the lab bridge on the workstation (scripts/net.sh).
+const Bridge = "pkbr0"
+
 // Gateway is the workstation's address on the lab bridge. The machines route
 // through it, and the simulated BMCs listen on it.
 func Gateway() netip.Addr { return labGateway }
@@ -146,7 +164,8 @@ func ValidArch(arch, accel string) error {
 	return errors.Join(errs...)
 }
 
-// Load reads and validates a lab file.
+// Load reads and validates a lab file. A relative path of the kind cluster
+// definition becomes absolute: it is relative to the lab file.
 func Load(path string) (*Lab, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
@@ -156,7 +175,45 @@ func Load(path string) (*Lab, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", path, err)
 	}
+	if k := l.KindCluster; k != nil && !filepath.IsAbs(k.Config) {
+		abs, err := filepath.Abs(filepath.Join(filepath.Dir(path), k.Config))
+		if err != nil {
+			return nil, fmt.Errorf("%s: kindCluster.config: %w", path, err)
+		}
+		k.Config = abs
+	}
 	return l, nil
+}
+
+// KindName reads the name of the kind cluster from its definition. kind
+// names a cluster "kind" when the definition has no name.
+func KindName(config string) (string, error) {
+	raw, err := os.ReadFile(config)
+	if err != nil {
+		return "", fmt.Errorf("the kind cluster definition: %w", err)
+	}
+	var def struct {
+		Name string `yaml:"name"`
+	}
+	if err := yaml.Unmarshal(raw, &def); err != nil {
+		return "", fmt.Errorf("the kind cluster definition %s: %w", config, err)
+	}
+	if def.Name == "" {
+		return "kind", nil
+	}
+	if !dnsLabel.MatchString(def.Name) {
+		return "", fmt.Errorf("the kind cluster definition %s: name %q must be lower-case letters, digits and dashes", config, def.Name)
+	}
+	return def.Name, nil
+}
+
+// MemoryMiB is the memory of all machines together.
+func (l *Lab) MemoryMiB() int {
+	sum := 0
+	for _, m := range l.Machines {
+		sum += m.MemoryMiB
+	}
+	return sum
 }
 
 // Parse decodes and validates a lab file. Unknown keys are errors: a misspelt
@@ -212,6 +269,9 @@ func (l *Lab) Validate() error {
 	}
 	if err := ValidArch(l.Arch, l.Accel); err != nil {
 		errs = append(errs, err)
+	}
+	if l.KindCluster != nil && l.KindCluster.Config == "" {
+		bad("kindCluster.config is empty: name the kind cluster definition, or remove kindCluster")
 	}
 	return errors.Join(errs...)
 }

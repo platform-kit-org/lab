@@ -1,6 +1,6 @@
 // metal-lab is the Go part of the lab of metal: it renders the files of the
-// lab from the lab file, and it checks what the lab needs from the network.
-// The lab script runs it.
+// scenario from the lab file. The lab script runs it, and gives the lab file
+// that it writes for pk-lab to pk-lab.
 package main
 
 import (
@@ -18,7 +18,7 @@ import (
 func newRoot() *cobra.Command {
 	root := &cobra.Command{
 		Use:   "metal-lab",
-		Short: "run the Go parts of the lab of metal: render its files, check the network",
+		Short: "run the Go part of the lab of metal: render its files",
 		Long: `exit status:
   0  success
   1  error; the message is on stderr, as "metal-lab: <message>"`,
@@ -29,7 +29,7 @@ func newRoot() *cobra.Command {
 	root.SetHelpTemplate("{{.Short}}\n\n{{with .Long}}{{. | trimTrailingWhitespaces}}\n\n{{end}}" +
 		"{{if or .Runnable .HasSubCommands}}{{.UsageString}}{{end}}")
 	cobra.EnableCommandSorting = false
-	root.AddCommand(renderCmd(), reachCmd())
+	root.AddCommand(renderCmd())
 	cobratree.Strict(root)
 	root.SetFlagErrorFunc(cobratree.FlagError)
 	return root
