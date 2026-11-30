@@ -4,22 +4,22 @@ description: The simulated Redfish BMCs of the virtual lab, their personalities,
 type: lab
 xref: { cat: lab, id: page/simulated-bmc }
 sidebar:
-  order: 5
+  order: 6
 ---
 
-import Callout from '../../../../components/Callout.astro';
-import Figure from '../../../../components/diagram/Figure.astro';
-import Box from '../../../../components/diagram/Box.astro';
-import Edge from '../../../../components/diagram/Edge.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 Each machine of the virtual lab has a simulated BMC. The operator speaks Redfish to it, as it does to a real BMC.
-One process, `pk-metal sim fleet`, serves all BMCs of the lab.
+One process, `pk-lab sim fleet`, serves all BMCs of the lab.
 
 ## At a glance
 
 <dl class="pk-glance">
   <dt>Command</dt>
-  <dd>[](cli:sim): `pk-metal sim fleet --config .lab/generated/fleet.yaml`</dd>
+  <dd>[`pk-lab sim`](lab:page/pk-lab#pk-lab-sim-fleet): `pk-lab sim fleet --config .lab/generated/fleet.yaml`</dd>
   <dt>Started by</dt>
   <dd>[](lab:up)</dd>
   <dt>Addresses</dt>
@@ -87,7 +87,7 @@ See [One-slot BMCs](concept:virtual-media-boot#one-slot-bmcs).
 To try it, give one machine that personality in a copy of the spec:
 
 ```sh
-yq '.nodes."node-2" = {"personality": "huawei-2288h-v5"}' lab/lab.yaml > /tmp/lab-huawei.yaml
+yq '.nodes."node-2" = {"personality": "huawei-2288h-v5"}' lab.yaml > /tmp/lab-huawei.yaml
 PK_LAB_SPEC=/tmp/lab-huawei.yaml mise run lab:up
 ```
 
@@ -217,7 +217,7 @@ The fleet does what an administrator does with real hardware: it power cycles th
 | Action | A power cycle, up to three times for each power-on |
 | Log | `FIRMWARE HANG` or `LOADER HANG` in `.lab/fleet.log` |
 | Counter | `backend.hangCycles` in the state endpoint, and `hang-cycled` in [](lab:top) |
-| Change the time | `pk-metal sim fleet --hang-timeout <duration>`. `0` turns the guard off. |
+| Change the time | `pk-lab sim fleet --hang-timeout <duration>`. `0` turns the guard off. |
 
 The guard cannot reset a system that runs.
 The kernel banner on the console stops the guard for that power-on.

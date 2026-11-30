@@ -1,0 +1,58 @@
+---
+title: A rack of virtual machines with simulated BMCs
+description: pk-lab runs a small rack of virtual machines on one workstation. Each machine has a simulated BMC, and the operator of pk-metal installs Talos Linux on it.
+template: splash
+type: landing
+tableOfContents: false
+editUrl: false
+lastUpdated: false
+pagefind: false
+hero:
+  title: pk-lab
+  tagline: A small rack of machines on one workstation. Each machine is a UEFI virtual machine in QEMU with a simulated BMC. The operator of pk-metal installs Talos Linux on the machines, and you approve each install.
+  actions:
+    - { text: What the lab is, link: /start/overview/, variant: primary }
+    - { text: Your first cluster, link: 'tut:lab-first-cluster', variant: minimal }
+    - { text: All tasks, link: 'lab:page/tasks', variant: minimal }
+---
+
+import LabTopology from '../../components/LabTopology.astro';
+
+## What runs where
+
+The lab needs no server and no BMC. It simulates only the hardware. The operator image, the manifests, the approval step and the Talos install are the same as at a real site.
+
+<LabTopology />
+
+## Start
+
+1. Check the workstation: [](lab:page/prerequisites).
+2. Bring the lab up: [](lab:up).
+3. Follow the tutorial [](tut:lab-first-cluster) on the site of pk-metal.
+
+## The tutorials
+
+The tutorials are on the site of pk-metal, because they teach the operator. Each one uses the lab.
+
+| Tutorial | What you do |
+| --- | --- |
+| [](tut:lab-first-cluster) | Install a cluster of three machines, and approve each install. |
+| [](tut:lab-day-2) | Reboot nodes and roll out a config change. |
+| [](tut:lab-scaling) | Add, remove and replace nodes. |
+| [](tut:lab-disaster-recovery) | Back up etcd, lose it and restore it. |
+| [](tut:lab-pivot) | Move the operator onto the cluster that it installed. |
+
+## Reference
+
+- [](lab:page/index) shows what runs where, and what is real.
+- [](lab:page/tasks) lists each `mise run lab:*` task.
+- [](lab:page/lab-yaml) describes the lab file: the size and the shape of the machines.
+- [](lab:page/operator) says where the operator comes from, and how to use a tree of your own.
+- [](lab:page/simulated-bmc) and [](lab:page/pk-lab) describe the simulator.
+- [](lab:page/troubleshooting) helps when a step fails.
+
+## Status and requirements
+
+- **Status.** No release. The lab is for tests and tutorials only.
+- **Workstation.** Linux with KVM, Docker Engine and 12 GiB of free memory. Read [](lab:page/prerequisites).
+- **Network.** The machines get their images from the internet. Read [](lab:page/network).

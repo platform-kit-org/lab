@@ -4,7 +4,7 @@ description: How to find the cause when the virtual lab does not start or a mach
 type: lab
 xref: { cat: lab, id: page/troubleshooting }
 sidebar:
-  order: 9
+  order: 11
 ---
 
 Start with [](lab:status). The column `BLOCKED` shows what each Host, operation and endpoint waits for.
@@ -24,7 +24,7 @@ Then collect the logs with [](lab:collect).
   <dt>Fleet log</dt>
   <dd>`.lab/fleet.log`</dd>
   <dt>Network</dt>
-  <dd>`lab/net.sh status`</dd>
+  <dd>`scripts/net.sh status`</dd>
   <dt>Start again</dt>
   <dd>[](lab:down), then [](lab:reset)</dd>
 </dl>
@@ -55,9 +55,9 @@ The checks are in [what the doctor checks](lab:page/prerequisites#what-the-docto
 
 <dl class="pk-glance">
   <dt>cgroup v1</dt>
-  <dd>Kubernetes 1.35 and later need cgroup v2. Boot the workstation with `systemd.unified_cgroup_hierarchy=1`. As an alternative, copy `lab/kind.yaml`, set `image: kindest/node:v1.34.0` in the copy, and set `PK_LAB_KIND_CONFIG` to the copy. Kubernetes 1.34 has no MutatingAdmissionPolicy v1, so the API server does not write your username. In the tutorials, set `metal.platform-kit.org/requested-by` to your username in the same request as the change. Write `<username>: ` in front of the reason of a guard lift.</dd>
+  <dd>Kubernetes 1.35 and later need cgroup v2. Boot the workstation with `systemd.unified_cgroup_hierarchy=1`. As an alternative, copy `kind.yaml`, set `image: kindest/node:v1.34.0` in the copy, and set `PK_LAB_KIND_CONFIG` to the copy. Kubernetes 1.34 has no MutatingAdmissionPolicy v1, so the API server does not write your username. In the tutorials, set `metal.platform-kit.org/requested-by` to your username in the same request as the change. Write `<username>: ` in front of the reason of a guard lift.</dd>
   <dt>`cannot assign requested address`</dt>
-  <dd>`lab/kind.yaml` publishes the media port on `10.77.0.1`. This address exists only while the lab network is up. Run `mise run lab:up`, or run `lab/net.sh up` before `lab/lab.sh cluster`.</dd>
+  <dd>`kind.yaml` publishes the media port on `10.77.0.1`. This address exists only while the lab network is up. Run `mise run lab:up`, or run `scripts/net.sh up` before `scripts/lab.sh cluster`.</dd>
   <dt>The node container does not run</dt>
   <dd>After a reboot of the workstation, `lab:up` starts the node container again. If Docker cannot start it, run [](lab:down), then [](lab:up).</dd>
 </dl>
@@ -69,7 +69,7 @@ The operator in kind must get to `10.77.0.1:8441` and up on the workstation.
 1. Show the network and its rules.
 
    ```sh
-   lab/net.sh status
+   scripts/net.sh status
    ```
 
    A line with `MISSING` shows the part that is not there.
@@ -79,7 +79,7 @@ The operator in kind must get to `10.77.0.1:8441` and up on the workstation.
    | Firewall | Fix |
    | --- | --- |
    | `firewalld` | A `firewall-cmd --reload` removes the runtime setting. Run `mise run lab:up` again, or run `sudo firewall-cmd --zone=trusted --add-interface=pkbr0`. |
-   | Your own `nftables` ruleset | `lab/net.sh up` prints the `nft` commands that accept the lab traffic. The script does not find reject rules at the end of a chain: read `sudo nft list ruleset`. |
+   | Your own `nftables` ruleset | `scripts/net.sh up` prints the `nft` commands that accept the lab traffic. The script does not find reject rules at the end of a chain: read `sudo nft list ruleset`. |
    | `ufw` | Run `sudo ufw allow in on pkbr0`. |
 
 3. Make sure that the BMC answers.
@@ -198,7 +198,7 @@ The directory contains no Secret values, no kubeconfig and no disks. You can att
 
 | File | Contents |
 | --- | --- |
-| `network.txt` | The output of `lab/net.sh status` |
+| `network.txt` | The output of `scripts/net.sh status` |
 | `fleet.log` | The log of the simulated fleet |
 | `machines/<machine>/console.log` | The serial console of each machine |
 | `status.txt` | The output of [](cli:status) |

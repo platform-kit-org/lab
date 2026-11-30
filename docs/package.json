@@ -1,0 +1,20 @@
+{
+  "name": "pk-lab-docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/markdown-satteri": "0.4.10",
+    "@astrojs/starlight": "0.43.1",
+    "@platform-kit/docs": "github:platform-kit-org/kit#4bbcacdff1febd92ea714d44a1358e65e215b3df",
+    "astro": "7.4.13"
+  }
+}

@@ -7,7 +7,7 @@ sidebar:
   order: 2
 ---
 
-import Callout from '../../../../components/Callout.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
 
 The virtual lab runs on a Linux workstation or a CI runner.
 [](lab:doctor) checks each item on this page and prints the fix for each item that is missing.
@@ -68,9 +68,11 @@ The renderer selects the architecture and the accelerator of the machines. Set t
 
 3. Install mise. Use the [mise instructions](https://mise.jdx.dev/getting-started.html).
 
-4. In the root of the repository, let mise read the file `mise.toml`.
+4. Get the repository, and let mise read its file `mise.toml`.
 
    ```sh
+   git clone https://github.com/platform-kit-org/lab
+   cd lab
    mise trust
    ```
 
@@ -105,9 +107,9 @@ The lab machines in that VM are ARM64 machines.
 
 ```
 macOS (M1 or later)
-└─ UTM: ARM64 Linux VM            ← lab/lab.sh runs here
+└─ UTM: ARM64 Linux VM            ← scripts/lab.sh runs here
    ├─ Docker Engine: kind node    ← the operator
-   ├─ pk-metal sim fleet          ← the simulated BMCs
+   ├─ pk-lab sim fleet          ← the simulated BMCs
    └─ qemu-system-aarch64 × 3     ← the Talos machines: KVM or TCG
 ```
 
@@ -195,7 +197,7 @@ A member of the `docker` group has the same rights as root on that workstation.
 | `firewall-cmd`, if `firewalld` is active | Install `firewalld`. |
 | `NO_PROXY` includes `10.77.0.0/24`, if a proxy is set | See [Behind a proxy](lab:page/network#behind-a-proxy). |
 | The outside endpoints answer | See [Outside endpoints](#outside-endpoints). |
-| The lab spec renders | The message names the line to correct in `lab/lab.yaml`. |
+| The lab spec renders | The message names the line to correct in `lab.yaml`. |
 | Available memory | Stop other programs, or use a smaller size. |
 | Free disk below `.lab/` | Free some space, or set `PK_LAB_DIR`. |
 

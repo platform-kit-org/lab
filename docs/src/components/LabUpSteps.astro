@@ -1,8 +1,8 @@
 ---
-// Explainer: the parts of `mise run lab:up`, in the order of up() in lab/lab.sh.
-import Explainer from '../Explainer.astro';
-import Box from '../diagram/Box.astro';
-import Edge from '../diagram/Edge.astro';
+// Explainer: the parts of `mise run lab:up`, in the order of up() in scripts/lab.sh.
+import Explainer from '@platform-kit/docs/components/Explainer.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 const parts = [
   { id: 'doctor', label: 'doctor', makes: 'Checks', sub: 'no change' },
@@ -18,13 +18,13 @@ const gap = 12;
 const x = (i: number) => 8 + i * (w + gap);
 
 const captions = [
-  ['Check the workstation', 'The doctor checks the tools, KVM, Docker, memory and disk. Each check that fails prints its fix. The doctor changes nothing.', 'lab/lab.sh doctor'],
-  ['Render the spec', 'The renderer reads lab/lab.yaml and writes the fleet file, the manifests, the tap list and the ledger into .lab/generated.', 'lab/lab.sh render'],
-  ['Make the network', 'lab/net.sh makes the bridge pkbr0, one tap for each machine and the firewall rules. This is the only part that uses sudo.', 'lab/lab.sh network'],
-  ['Start the management cluster', 'kind starts one node. The media port 30443 is published on the bridge address only.', 'lab/lab.sh cluster'],
-  ['Deploy the operator', 'The script builds the operator image from the working tree and loads it into kind. Then it applies the CRDs and the manager Deployment.', 'lab/lab.sh deploy'],
-  ['Start the simulated fleet', 'One pk-metal process serves a BMC for each machine. The script waits until each BMC answers.', 'lab/lab.sh fleet'],
-  ['Apply the manifests', 'The script applies the Assets, the TalosCluster, the TalosNodes and the HostClaims. The operator proposes one install for each machine. The installs wait for you.', 'lab/lab.sh manifests'],
+  ['Check the workstation', 'The doctor checks the tools, KVM, Docker, memory and disk. Each check that fails prints its fix. The doctor changes nothing.', 'scripts/lab.sh doctor'],
+  ['Render the spec', 'The renderer reads lab.yaml and writes the fleet file, the manifests, the tap list and the ledger into .lab/generated.', 'scripts/lab.sh render'],
+  ['Make the network', 'scripts/net.sh makes the bridge pkbr0, one tap for each machine and the firewall rules. This is the only part that uses sudo.', 'scripts/lab.sh network'],
+  ['Start the management cluster', 'kind starts one node. The media port 30443 is published on the bridge address only.', 'scripts/lab.sh cluster'],
+  ['Deploy the operator', 'The script builds the operator image from the tree of metal and loads it into kind. Then it applies the CRDs and the manager Deployment.', 'scripts/lab.sh deploy'],
+  ['Start the simulated fleet', 'One pk-lab process serves a BMC for each machine. The script waits until each BMC answers.', 'scripts/lab.sh fleet'],
+  ['Apply the manifests', 'The script applies the Assets, the TalosCluster, the TalosNodes and the HostClaims. The operator proposes one install for each machine. The installs wait for you.', 'scripts/lab.sh manifests'],
 ];
 const steps = captions.map(([title, caption, code], i) => ({
   title,

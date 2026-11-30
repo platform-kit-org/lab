@@ -1,0 +1,134 @@
+---
+title: pk-lab
+description: The command of the lab. It writes the files of the lab, checks the network and serves simulated BMCs.
+type: lab
+xref: { cat: lab, id: page/pk-lab }
+sidebar:
+  order: 7
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+
+`pk-lab` is the part of the lab that is Go code. The script `scripts/lab.sh` runs it, and you can run it too.
+It does not talk to a cluster, and it touches no real machine.
+
+## At a glance
+
+<dl class="pk-glance">
+  <dt>Build</dt>
+  <dd>`mise run build` writes `bin/pk-lab`.</dd>
+  <dt>Source</dt>
+  <dd>[cmd/pk-lab](/repo/cmd/pk-lab/main.go)</dd>
+  <dt>Exit status</dt>
+  <dd>`0` for success. `1` for an error. The message is on stderr, as `pk-lab: <message>`.</dd>
+</dl>
+
+## Commands
+
+| Command | Effect |
+| --- | --- |
+| [`pk-lab render`](#pk-lab-render) | Writes the files of the lab from the lab file. |
+| [`pk-lab reach`](#pk-lab-reach) | Checks that the workstation reaches what the lab needs from the network. |
+| [`pk-lab sim serve`](#pk-lab-sim-serve) | Serves one simulated BMC. No machine is behind it. |
+| [`pk-lab sim fleet`](#pk-lab-sim-fleet) | Serves many simulated BMCs from one file, with a machine behind each one. |
+
+## pk-lab render
+
+`pk-lab render --spec <lab.yaml> --out <dir> [--nodes <size>] [--workload <size>] [--accel kvm|tcg] [--source <name>]`
+
+Writes the fleet file, the manifests, the tap list, the ledger and `lab.env` into a directory. [](lab:render) runs it.
+The files are in [](lab:page/lab-yaml#rendered-files).
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--spec` | Necessary | The lab file. |
+| `--out` | Necessary | The directory for the files. |
+| `--nodes` | The size in the lab file | The size, as `<control planes>cp+<workers>w`. For example `3cp+2w`. |
+| `--workload` | The lab file | The size of the second cluster of the pivot round. |
+| `--accel` | The lab file, then KVM if it is usable | `kvm` or `tcg`. |
+| `--source` | The value of `--spec` | The name of the lab file in the headers of the generated files. |
+
+## pk-lab reach
+
+`pk-lab reach --spec <lab.yaml> [--timeout <duration>]`
+
+Checks each endpoint that the lab needs outside the workstation. [](lab:doctor) runs it.
+The table goes to stderr. The number of necessary endpoints without an answer goes to stdout.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--spec` | Necessary | The lab file. The DNS and NTP servers of its patches are in the check. |
+| `--timeout` | `5s` | The time that each check waits for an answer. |
+
+## pk-lab sim serve
+
+`pk-lab sim serve [--fixture <name|path>] [--listen <address>] [--tls] [--verbose]`
+
+Serves one simulated BMC from a fixture, until you stop it.
+A fixture describes one BMC: its vendor, its accounts, its virtual media slots and its behavior.
+The program has three built-in fixtures: `generic`, `huawei-2288h-v5` and `supermicro-x12`.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--fixture` | `generic` | The name of a built-in fixture, or the path of a fixture file. |
+| `--listen` | `127.0.0.1:8000` | The address to listen on. |
+| `--tls` | Off | Serves HTTPS with a self-signed certificate that the program makes at each start. |
+| `--verbose` | Off | Logs each request. Without it, the program logs only the requests that change state. |
+
+The operator accepts only HTTPS addresses for a BMC. Give `--tls` when you enroll the simulated BMC.
+
+```sh
+$ pk-lab sim serve --fixture generic --listen 127.0.0.1:8000 --tls
+sim: serving generic (Generic) on https://127.0.0.1:8000/redfish/v1 (account admin / admin-pass)
+sim: POST /redfish/v1/SessionService/Sessions -> 201 {"UserName":"admin","Password":"***"}
+sim: POST /redfish/v1/Systems/1/Actions/ComputerSystem.Reset -> 200 {"ResetType":"ForceRestart"}
+```
+
+Test the simulated BMC from a second terminal, with `pk-metal`.
+
+```sh
+PK_METAL_BMC_PASSWORD=admin-pass pk-metal check --insecure https://127.0.0.1:8000
+```
+
+`mise run sim:demo` starts two simulated BMCs and shows the Redfish requests of one boot from virtual media, with `curl`.
+
+## pk-lab sim fleet
+
+`pk-lab sim fleet --config <file> [--verbose] [--state-listen <address>] [--hang-timeout <duration>]`
+
+Serves one simulated BMC for each machine of the fleet file, until you stop it. Then it turns its machines off.
+The fleet file gives each machine an HTTPS endpoint, a personality, an identity and a backend: nothing, a QEMU virtual machine or a Talos container.
+In the lab, [](lab:up) starts the fleet.
+
+| Flag | Default | Meaning |
+| --- | --- | --- |
+| `--config` | Necessary | The [fleet file](lab:page/simulated-bmc#fleet-file). |
+| `--verbose` | Off | Logs each request. |
+| `--state-listen` | `127.0.0.1:8440` | The address of the [state endpoint](lab:page/simulated-bmc#state-endpoint). An empty value serves none. |
+| `--hang-timeout` | `1m30s` with KVM, `3m` without it | The time of the [firmware-hang guard](lab:page/simulated-bmc#firmware-hang-guard). `0` turns the guard off. |
+
+```sh
+$ pk-lab sim fleet --config .lab/generated/fleet.yaml
+sim fleet: node-1: huawei-2288h-v5 BMC on https://10.77.0.1:8441/redfish/v1 (account admin), backend qemu
+sim fleet: node-2: supermicro-x12 BMC on https://10.77.0.1:8442/redfish/v1 (account admin), backend qemu
+sim fleet: state of every machine on http://127.0.0.1:8440/state (read-only; watch it with: pk-metal top --fleet http://127.0.0.1:8440/state)
+```
+
+The fleet exits with status 1 if one of its machines fails.
+
+<Callout type="caution">
+Keep the state endpoint on loopback. It is plain HTTP and has no authentication.
+</Callout>
+
+## The log
+
+The simulator logs each request that changes state: power, media and boot override. It also logs the small JSON body.
+With `--verbose`, it logs the read requests too. The log shows `***` in place of each password.
+The start line of `sim serve` shows the account of the fixture, which is not a secret.
+
+## Related
+
+- [](lab:page/simulated-bmc) describes the fixtures, the fleet file and the state endpoint.
+- [](lab:up) starts the fleet, the virtual machines and the management cluster.
+- [](cli:top) shows the state of the fleet.
+- [](kind:ManagementEndpoint) is how the operator sees a simulated BMC.

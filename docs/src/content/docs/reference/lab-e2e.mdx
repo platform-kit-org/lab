@@ -4,12 +4,12 @@ description: The GitHub workflow that runs the virtual lab from an Asset to a Re
 type: lab
 xref: { cat: lab, id: page/lab-e2e }
 sidebar:
-  order: 8
+  order: 10
 ---
 
-import Figure from '../../../../components/diagram/Figure.astro';
-import Box from '../../../../components/diagram/Box.astro';
-import Edge from '../../../../components/diagram/Edge.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 The workflow `lab-e2e` runs the virtual lab on a hosted runner.
 It uses the same tasks as you do. [](lab:wait) does the approval, through the same [](cli:approve) that a person uses.
@@ -20,13 +20,15 @@ It uses the same tasks as you do. [](lab:wait) does the approval, through the sa
   <dt>File</dt>
   <dd>[.github/workflows/lab-e2e.yml](/repo/.github/workflows/lab-e2e.yml)</dd>
   <dt>Starts on</dt>
-  <dd>A push to a branch `claude/**`, every night (`schedule`), or by hand (`workflow_dispatch`)</dd>
+  <dd>A push to a branch `claude/**`, every night (`schedule`), or by hand (`workflow_dispatch`). A workflow of another repository can also start it (`workflow_call`).</dd>
+  <dt>Operator</dt>
+  <dd>The commit of metal in `metal.ref`, or the commit of the input `metal-ref`. See [](lab:page/operator).</dd>
   <dt>Runner</dt>
   <dd>`ubuntu-latest`, with KVM.</dd>
   <dt>Default run</dt>
   <dd>The job `lab` only: three machines, one of them a simulated Supermicro X12.</dd>
   <dt>Inputs</dt>
-  <dd>Seven, all `false` by default.</dd>
+  <dd>Seven for the rounds, all `false` by default, and `metal-ref`.</dd>
   <dt>On failure</dt>
   <dd>[](lab:collect), then the directory `.lab/diagnostics` as an artifact.</dd>
 </dl>
@@ -92,6 +94,7 @@ The input `huawei` changes the fleet, not the rounds. Thus the nightly run does 
 | `backup_restore` | `backup-restore` | A lab with one machine, then [](lab:backup-restore). |
 | `scale` | `scale` | A lab with five machines, then [](lab:scale). |
 | `pivot` | `pivot` | Two clusters with one machine each, then [](lab:pivot). |
+| `metal-ref` | All | The commit of metal that the lab runs. The default is the commit in `metal.ref`. |
 
 ## Jobs
 
@@ -119,6 +122,27 @@ With the `gh` command:
 ```sh
 gh workflow run lab-e2e --ref <branch> -f day2=true -f observe=true
 ```
+
+## Call the workflow from another repository
+
+A repository that changes what the lab runs can run the lab on its own commit. The workflows of metal do this.
+
+```yaml
+jobs:
+  lab:
+    uses: platform-kit-org/lab/.github/workflows/lab-e2e.yml@<commit of lab>
+    with:
+      lab-ref: <commit of lab>
+      metal-ref: ${{ github.sha }}
+```
+
+| Input | Necessary | Meaning |
+| --- | --- | --- |
+| `lab-ref` | Yes | The commit of lab to run. Give the same commit as in the `uses` line: the workflow cannot read that line. |
+| `metal-ref` | No | The commit of metal that the lab runs. |
+| The inputs of the rounds | No | As in [Inputs](#inputs). |
+
+Do not give your workflow a `concurrency` group with the name `lab-e2e-<ref>`. The workflow `lab-e2e` has this group, and one run would stop the other.
 
 ## Diagnostics
 

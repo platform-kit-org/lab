@@ -4,17 +4,17 @@ description: The bridge pkbr0, the addresses and ports of the virtual lab, the f
 type: lab
 xref: { cat: lab, id: page/network }
 sidebar:
-  order: 6
+  order: 8
 ---
 
-import Callout from '../../../../components/Callout.astro';
-import Figure from '../../../../components/diagram/Figure.astro';
-import Zone from '../../../../components/diagram/Zone.astro';
-import Box from '../../../../components/diagram/Box.astro';
-import Edge from '../../../../components/diagram/Edge.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
+import Figure from '@platform-kit/docs/components/diagram/Figure.astro';
+import Zone from '@platform-kit/docs/components/diagram/Zone.astro';
+import Box from '@platform-kit/docs/components/diagram/Box.astro';
+import Edge from '@platform-kit/docs/components/diagram/Edge.astro';
 
 The lab network is one bridge on the workstation. The workstation routes between the bridge, the kind network and the outside.
-[lab/net.sh](/repo/lab/net.sh) makes the network and removes it.
+[scripts/net.sh](/repo/scripts/net.sh) makes the network and removes it.
 
 ## At a glance
 
@@ -30,9 +30,9 @@ The lab network is one bridge on the workstation. The workstation routes between
   <dt>Machines</dt>
   <dd>`10.77.0.11` and up, one tap for each: `pktap1`, `pktap2`, and so on.</dd>
   <dt>Made by</dt>
-  <dd>`lab/net.sh up`, which [](lab:up) calls.</dd>
+  <dd>`scripts/net.sh up`, which [](lab:up) calls.</dd>
   <dt>Removed by</dt>
-  <dd>`lab/net.sh down`, which [](lab:down) calls.</dd>
+  <dd>`scripts/net.sh down`, which [](lab:down) calls.</dd>
 </dl>
 
 ## Paths
@@ -73,7 +73,7 @@ After a pivot, the BMCs get the boot media from the first control plane, at `htt
 
 ## Firewall rules
 
-Each rule has the comment `pk-metal-lab`. `lab/net.sh down` removes only rules with this comment.
+Each rule has the comment `pk-metal-lab`. `scripts/net.sh down` removes only rules with this comment.
 
 | Table and chain | Rule | Purpose |
 | --- | --- | --- |
@@ -85,7 +85,7 @@ Each rule has the comment `pk-metal-lab`. `lab/net.sh down` removes only rules w
 
 Without Docker, the forward rules go into the chain `FORWARD`.
 
-`lab/net.sh` also does these things:
+`scripts/net.sh` also does these things:
 
 - With `firewalld`, it puts `pkbr0` into the zone `trusted`. This is a runtime setting only.
 - With an `nftables` ruleset that drops traffic by policy, it prints the `nft` commands that accept the lab traffic.
@@ -93,7 +93,7 @@ Without Docker, the forward rules go into the chain `FORWARD`.
 ## Check the network
 
 ```sh
-lab/net.sh status pktap1 pktap2 pktap3
+scripts/net.sh status pktap1 pktap2 pktap3
 ```
 
 ```console

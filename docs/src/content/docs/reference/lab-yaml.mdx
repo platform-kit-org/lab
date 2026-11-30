@@ -7,16 +7,16 @@ sidebar:
   order: 3
 ---
 
-import Callout from '../../../../components/Callout.astro';
+import Callout from '@platform-kit/docs/components/Callout.astro';
 
-`lab/lab.yaml` is the lab spec. It gives the cluster name, the versions, the size and the shape of the machines.
+`lab.yaml` is the lab spec. It gives the cluster name, the versions, the size and the shape of the machines.
 [](lab:render) writes all other files of the lab from it.
 
 ## At a glance
 
 <dl class="pk-glance">
   <dt>File</dt>
-  <dd>[lab/lab.yaml](/repo/lab/lab.yaml). Set `PK_LAB_SPEC` to use a different file.</dd>
+  <dd>[lab.yaml](/repo/lab.yaml). Set `PK_LAB_SPEC` to use a different file.</dd>
   <dt>Rendered into</dt>
   <dd>`.lab/generated/`</dd>
   <dt>Rendered by</dt>
@@ -72,18 +72,18 @@ The renderer derives all identity values from the number `n`, so the files alway
 
 | File in `.lab/generated/` | Contents | Read by |
 | --- | --- | --- |
-| `fleet.yaml` | The machines that the simulated BMCs serve | [](cli:sim) |
+| `fleet.yaml` | The machines that the simulated BMCs serve | [`pk-lab sim`](lab:page/pk-lab#pk-lab-sim-fleet) |
 | `manifests/10-machines.yaml` | The Secret with the BMC credentials and one [](kind:Asset) for each machine | The operator |
 | `manifests/20-talos.yaml` | The TalosCluster and one [](kind:TalosNode) for each machine | The operator |
 | `manifests/30-claims.yaml` | One [](kind:HostClaim) for each machine | The operator |
-| `taps` | The tap names | [lab/net.sh](lab:page/network) |
+| `taps` | The tap names | [scripts/net.sh](lab:page/network) |
 | `ledger.yaml` | BMC MAC address to BMC URL | The operator. See [](concept:ledger). |
-| `lab.env` | Names, counts, the architecture and the accelerator for `lab/lab.sh` | The lab tasks |
+| `lab.env` | Names, counts, the architecture and the accelerator for `scripts/lab.sh` | The lab tasks |
 | `workload/` | The TalosCluster, TalosNodes and HostClaims of the second cluster | [](lab:pivot) |
 
 <Callout type="note">
 Do not edit the files below `.lab/generated/`. Each [](lab:up) writes them again.
-Edit `lab/lab.yaml` and run [](lab:up) again.
+Edit `lab.yaml` and run [](lab:up) again.
 </Callout>
 
 ## Environment variables
@@ -129,8 +129,8 @@ A Talos release that replaces `cluster.talosVersion`, for example `v1.14.5`.
 | Variable | Default | Meaning |
 | --- | --- | --- |
 | `PK_LAB_DIR` | `<repo>/.lab` | The directory for the state of the lab. |
-| `PK_LAB_SPEC` | `<repo>/lab/lab.yaml` | The lab spec. |
-| `PK_LAB_KIND_CONFIG` | `<repo>/lab/kind.yaml` | The definition of the kind cluster. |
+| `PK_LAB_SPEC` | `<repo>/lab.yaml` | The lab spec. |
+| `PK_LAB_KIND_CONFIG` | `<repo>/kind.yaml` | The definition of the kind cluster. |
 | `PK_LAB_ACCEL` | The `accel` field | `kvm` or `tcg`. [](lab:doctor), [](lab:render) and [](lab:up) read it. The CI sets `kvm`, so that a runner without KVM fails the doctor. |
 | `PK_LAB_MIN_FREE_GIB` | `15` | The free disk that the doctor asks for. |
 | `PK_LAB_WAIT_TIMEOUT` | `2400` | Seconds for [](lab:wait), [](lab:scale), [](lab:pivot) and [](lab:backup-restore). |
@@ -144,7 +144,7 @@ A Talos release that replaces `cluster.talosVersion`, for example `v1.14.5`.
 
 The `patches` list goes into the TalosCluster. Use it for DNS, time and a proxy.
 
-1. Edit the `patches` list in `lab/lab.yaml`.
+1. Edit the `patches` list in `lab.yaml`.
 2. Run [](lab:up) before you approve the installs.
 
 See [Behind a proxy](lab:page/network#behind-a-proxy) for an example.
