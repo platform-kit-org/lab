@@ -14,7 +14,7 @@
   "dependencies": {
     "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/starlight": "0.43.2",
-    "@platform-kit/docs": "github:platform-kit-org/kit#df437a9ee553c1ecc912a4d20995530db89a4fac",
+    "@platform-kit/docs": "github:platform-kit-org/kit#d6b04e382fa9b1378705d1a2c5dc779b01982c25",
     "astro": "7.4.13"
   }
 }
