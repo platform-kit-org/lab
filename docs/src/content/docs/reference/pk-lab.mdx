@@ -17,7 +17,7 @@ It touches no real machine.
 
 <dl class="pk-glance">
   <dt>Build</dt>
-  <dd>In this repository, `mise run build` writes `bin/pk-lab`. A different repository builds it from the Go module: `go build github.com/platform-kit-org/lab/cmd/pk-lab`.</dd>
+  <dd>Install it from a package or an archive: see [](lab:page/install). In this repository, `mise run build` writes `bin/pk-lab`. A different repository builds it from the Go module: `go build github.com/platform-kit-org/lab/cmd/pk-lab`.</dd>
   <dt>Lab directory</dt>
   <dd>`.lab` in the folder where you run the command. `--dir` or `PK_LAB_DIR` names a different one. See [the lab directory](#the-lab-directory).</dd>
   <dt>Needs</dt>
@@ -243,7 +243,7 @@ A build from a work tree has the version `dev`.
 `pk-lab completion bash`, `pk-lab completion zsh` and `pk-lab completion fish` print the completion script of a shell.
 
 `pk-lab __man <dir>` writes one man page in section 1 for each command into the folder `<dir>`, for example `pk-lab.1` and `pk-lab-sim-serve.1`.
-The command is hidden: the build of the packages and of the release archives runs it.
+The help text does not list the command. The build of the packages and of the release archives runs it.
 `SOURCE_DATE_EPOCH` sets the date in the page header, so the same commit gives the same pages.
 
 ## Messages for a scenario

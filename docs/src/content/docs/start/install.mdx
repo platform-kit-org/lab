@@ -1,0 +1,153 @@
+---
+title: Install pk-lab
+description: Install pk-lab from a package of your distribution, from the archive of a release, or from the source, and check the installation.
+type: start
+xref: { cat: lab, id: page/install }
+sidebar:
+  order: 2
+---
+
+import Callout from '@platform-kit/docs/components/Callout.astro';
+
+`pk-lab` is one static program. You can install it in three ways. The program has the shell part of the lab inside, so it needs no other file of this repository.
+
+## At a glance
+
+<dl class="pk-glance">
+  <dt>Package</dt>
+  <dd>`apt` on Debian and Ubuntu, `dnf` on Fedora. The package has the program, the man pages and the shell completions.</dd>
+  <dt>Archive</dt>
+  <dd>`pk-lab_<version>_linux_amd64.tar.gz` or `pk-lab_<version>_linux_arm64.tar.gz`, on the page of the release.</dd>
+  <dt>Source</dt>
+  <dd>`go install github.com/platform-kit-org/lab/cmd/pk-lab@<version>`, or the source archive of the release.</dd>
+  <dt>Platform</dt>
+  <dd>Linux, `amd64` or `arm64`.</dd>
+  <dt>Other programs</dt>
+  <dd>The lab runs QEMU, the network tools and Docker. See [](lab:page/prerequisites).</dd>
+</dl>
+
+<Callout type="note">
+The examples use the version `0.1.0`. Use the version that you want. The notes of each release are in [the releases of pk-lab on GitHub](https://github.com/platform-kit-org/lab/releases).
+</Callout>
+
+## Install a package
+
+The packages are on [platform-kit.org](https://platform-kit.org/). Add the repository of platform-kit once. The page [Install](https://platform-kit.org/install/) shows the steps for your distribution. Then install the package.
+
+Debian and Ubuntu:
+
+```sh
+sudo apt update
+sudo apt install pk-lab
+```
+
+Fedora:
+
+```sh
+sudo dnf install pk-lab
+```
+
+The package recommends the programs that the lab runs. `apt` and `dnf` install them too, unless you set recommended packages to off. The table [What the package recommends](#what-the-package-recommends) lists them.
+
+## Install an archive
+
+Use the archive on a different Linux system.
+
+1. Get the archive and the files that you use to check it. Use `arm64` in place of `amd64` on an ARM64 workstation.
+
+   ```sh
+   base=https://github.com/platform-kit-org/lab/releases/download/v0.1.0
+   curl -fsSLO "$base/pk-lab_0.1.0_linux_amd64.tar.gz"
+   curl -fsSLO "$base/pk-lab_0.1.0_checksums.txt"
+   curl -fsSLO "$base/pk-lab_0.1.0_checksums.txt.asc"
+   ```
+
+2. Check the signature of the checksums with the key of the project. Then check the archive against the checksums.
+
+   ```sh
+   curl -fsSL https://platform-kit.org/packages/platform-kit.asc | gpg --import
+   gpg --verify pk-lab_0.1.0_checksums.txt.asc pk-lab_0.1.0_checksums.txt
+   sha256sum --check --ignore-missing pk-lab_0.1.0_checksums.txt
+   ```
+
+   You can check the provenance of the archive too. It shows the commit and the workflow that made the file.
+
+   ```sh
+   gh attestation verify pk-lab_0.1.0_linux_amd64.tar.gz -R platform-kit-org/lab
+   ```
+
+3. Unpack the archive and put the program in your `PATH`.
+
+   ```sh
+   tar -xzf pk-lab_0.1.0_linux_amd64.tar.gz
+   sudo install -m 0755 pk-lab /usr/local/bin/pk-lab
+   ```
+
+The archive has these files. The paths never change.
+
+| Path | Contents |
+| --- | --- |
+| `pk-lab` | The program. |
+| `man/man1/` | One man page for each command, for example `pk-lab.1` and `pk-lab-sim-serve.1`. |
+| `completions/pk-lab.bash`, `completions/_pk-lab`, `completions/pk-lab.fish` | The completion scripts for `bash`, `zsh` and `fish`. |
+| `LICENSE`, `README.md`, `CHANGELOG.md` | The license, the README, and the notes of this release. |
+
+To install the man pages and the completions for all users, copy them to the folders of your system:
+
+```sh
+sudo install -d /usr/local/share/man/man1
+sudo install -m 0644 man/man1/*.1 /usr/local/share/man/man1/
+sudo install -D -m 0644 completions/pk-lab.bash /usr/local/share/bash-completion/completions/pk-lab
+sudo install -D -m 0644 completions/_pk-lab /usr/local/share/zsh/site-functions/_pk-lab
+sudo install -D -m 0644 completions/pk-lab.fish /usr/local/share/fish/vendor_completions.d/pk-lab.fish
+```
+
+## Build from the source
+
+The source archive of a release has all Go modules in the folder `vendor/`. A build needs no network.
+
+```sh
+tar -xzf pk-lab_0.1.0_source.tar.gz
+cd pk-lab-0.1.0
+CGO_ENABLED=0 go build -mod=vendor -trimpath -ldflags "-X main.version=0.1.0" -o pk-lab ./cmd/pk-lab
+```
+
+A build without the flag `-X main.version` prints the version `dev`.
+
+To build from a work tree of this repository, run `mise run build`. It writes `bin/pk-lab`.
+With a Go toolchain, `go install github.com/platform-kit-org/lab/cmd/pk-lab@v0.1.0` also works. It needs the network for the modules.
+
+The man pages and the completion scripts come from the program. `pk-lab __man <folder>` writes the pages, and `pk-lab completion <shell>` prints a script.
+See [](lab:page/pk-lab#man-pages-and-completions).
+
+## Check the installation
+
+```sh
+pk-lab version
+pk-lab doctor
+```
+
+`pk-lab version` prints the version, the commit, the Go version and the platform.
+`pk-lab doctor` checks the workstation for what a lab needs. Each miss names its fix.
+
+## What the package recommends
+
+The package needs no other package. A missing program gives a message of `pk-lab doctor` that names the fix.
+The file `packaging.yaml` in the root of this repository is the source of this table. The names of the packages differ for each distribution.
+
+| Package | Minimum version | Why |
+| --- | --- | --- |
+| QEMU system emulator | 6.2 | It runs the machines. The ARM64 machines use options that older versions do not know. |
+| `qemu-img` | none | It makes the disk of each machine. |
+| UEFI firmware (OVMF, AAVMF) | none | Each machine boots from UEFI. |
+| `iproute` | none | `ip` makes the bridge and the taps. |
+| `iptables` | none | The rules let the machines reach the workstation. |
+| `sudo` | none | The network commands need root. |
+| `curl` | 7.86 | It asks the simulated BMCs. The `NO_PROXY` entries of the lab are CIDR ranges, which `curl` reads since this version. |
+| `yq` | none | It reads the fleet file. |
+
+Docker Engine and `kind` are not in this table. They are not packages of the distributions. `pk-lab doctor` checks them. See [](lab:page/prerequisites).
+
+## Remove pk-lab
+
+Run `sudo apt remove pk-lab` or `sudo dnf remove pk-lab`. For an archive, delete the files that you copied. The lab directory (`.lab` by default) stays. Remove it yourself after `pk-lab down`.
