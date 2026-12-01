@@ -1,0 +1,35 @@
+# What the package of pk-lab needs. The release workflow of platform-kit-org/kit
+# copies this file into release.json. The site maps each name to the package
+# of each distribution. The schema is https://kit.platform-kit.org/schemas/packaging.schema.json
+#
+# pk-lab is one static program, so it requires nothing. It runs the lab with
+# the programs below: scripts/tool.sh (doctor, up, down) and scripts/net.sh
+# call them, and machine/qemu starts QEMU. A package that is not there gives a
+# message from `pk-lab doctor` that names the fix, so each one is a
+# recommendation. Docker Engine and kind are not packages of the
+# distributions that the site builds for: `pk-lab doctor` checks them.
+#
+# A version is here only where the code needs one.
+recommends:
+  # The emulator and its tools. The machines run with "-machine
+  # virt,gic-version=max" and "-cpu max,pauth-impdef=on" for arm64, and with
+  # "-qmp unix:...,server=on,wait=off". QEMU 6.2 is the oldest that was tried.
+  - name: qemu-system
+    version: ">= 6.2"
+  # qemu-img makes the qcow2 disk of each machine.
+  - name: qemu-img
+  # The UEFI firmware: OVMF for amd64 and AAVMF for arm64. The driver reads
+  # the pairs of files in machine/qemu/arch.go.
+  - name: uefi-firmware
+  # net.sh makes the bridge and the taps with ip, and the rules with iptables.
+  - name: iproute
+  - name: iptables
+  # net.sh runs both as root through sudo when pk-lab does not run as root.
+  - name: sudo
+  # tool.sh asks the simulated BMCs with curl. The proxy settings of the lab
+  # use CIDR entries in NO_PROXY, which curl reads since 7.86.
+  - name: curl
+    version: ">= 7.86"
+  # tool.sh reads the fleet file with yq. It uses only what the yq of Mike
+  # Farah and the python yq (with jq) agree on.
+  - name: yq

@@ -1,0 +1,7 @@
+# The parts of pk-lab that a scenario and a person use. The release skill
+# compares each one between the last tag and the commit of the release. A
+# change of one is a change of the contract: the commit has ! in its type.
+Lab file: spec/spec.go scenarios/example/lab.yaml spec/testdata/lab.yaml
+Inventory and generated files: spec/render.go spec/testdata/golden/*
+Commands of pk-lab: $ d=$(mktemp -d) && SOURCE_DATE_EPOCH=0 go run ./cmd/pk-lab __man "$d" >/dev/null && cat "$d"/*.1
+Pages of the contract: docs/src/content/docs/reference/pk-lab.mdx docs/src/content/docs/start/write-a-scenario.mdx

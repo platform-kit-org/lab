@@ -1,0 +1,42 @@
+# The release of pk-lab: the archives for amd64 and arm64, the SBOMs, the
+# source archive, the checksums, the signature and the provenance. The steps
+# are in the release workflow of platform-kit-org/kit, at the commit of
+# kit.ref (mise run kit:update changes both).
+#
+# Start a release (the approval in the environment release waits for a person):
+#
+#   gh workflow run release -R platform-kit-org/lab
+#
+# A pull request that changes the release settings gets a dry run, and so does
+# main each week.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version, for example v0.1.0. Empty means the newest notes file above the newest tag.
+        type: string
+        default: ""
+  pull_request:
+    paths: [.goreleaser.yaml, packaging.yaml, mise.toml, kit.ref, .github/workflows/release.yml]
+  schedule:
+    - cron: "17 5 * * 1"
+
+permissions: {}
+
+jobs:
+  release:
+    uses: platform-kit-org/kit/.github/workflows/release.yml@d6b04e382fa9b1378705d1a2c5dc779b01982c25
+    with:
+      version: ${{ inputs.version }}
+      publish: ${{ github.event_name == 'workflow_dispatch' }}
+    permissions:
+      contents: write
+      actions: read
+      id-token: write
+      attestations: write
+      packages: write # the jobs image and publish of kit ask for it; pk-lab has no image
+    secrets:
+      app-client-id: ${{ secrets.PK_RELEASE_APP_CLIENT_ID }}
+      app-private-key: ${{ secrets.PK_RELEASE_APP_PRIVATE_KEY }}
