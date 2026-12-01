@@ -8,9 +8,8 @@ updates:
       interval: weekly
     ignore:
       - dependency-name: "platform-kit-org/kit*"
-  # One pull request a week for the Go module. The Talos machinery follows the
-  # Talos release of lab.yaml: a minor update of it is a change of the
-  # supported versions, made by hand. kit changes with mise run kit:update.
+  # One pull request a week for the Go module. kit changes with
+  # mise run kit:update.
   - package-ecosystem: gomod
     directory: /
     schedule:
@@ -20,8 +19,6 @@ updates:
         patterns: ["*"]
     ignore:
       - dependency-name: "github.com/platform-kit-org/kit"
-      - dependency-name: "github.com/siderolabs/talos/pkg/machinery"
-        update-types: ["version-update:semver-major", "version-update:semver-minor"]
   # One pull request a week for the documentation site. The docs system
   # changes with mise run kit:update.
   - package-ecosystem: npm

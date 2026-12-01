@@ -1,10 +1,10 @@
 ---
 title: What runs as root
-description: The one script of the virtual lab that uses sudo, what it changes on the workstation, and how it removes the changes.
+description: The one script of the lab tool that uses sudo, what it changes on the workstation, and how it removes the changes.
 type: lab
 xref: { cat: lab, id: page/what-runs-as-root }
 sidebar:
-  order: 9
+  order: 6
 ---
 
 import Callout from '@platform-kit/docs/components/Callout.astro';
@@ -19,7 +19,7 @@ QEMU, the simulated fleet and kind run as your user.
   <dt>Script</dt>
   <dd>`net.sh`, inside [`pk-lab`](lab:page/pk-lab)</dd>
   <dt>Run by</dt>
-  <dd>`pk-lab up`, `pk-lab down`, and `pk-lab status` and `pk-lab collect` (status only). The tasks [](lab:up), [](lab:down) and [](lab:collect) call these commands.</dd>
+  <dd>`pk-lab up`, `pk-lab down`, and `pk-lab status` and `pk-lab collect` (status only). The tasks of a scenario call these commands.</dd>
   <dt>Commands as root</dt>
   <dd>`ip`, `iptables`, `nft` (read only), `firewall-cmd`</dd>
   <dt>Mark</dt>
@@ -50,7 +50,7 @@ If a bridge or a tap with the same name has no mark, the script does not touch i
 | --- | --- | --- |
 | QEMU virtual machines | You | You own the taps, and `/dev/kvm` is usable by your user. |
 | Simulated fleet | You | It listens on ports above 1024. |
-| kind, kubectl, pk-metal | You | They speak to the Docker daemon and to the cluster. |
+| kind, kubectl | You | They speak to the Docker daemon and to the cluster. |
 | Docker daemon | root | It is the service of the system. The lab does not start it. |
 
 <Callout type="caution">
@@ -63,22 +63,21 @@ A member of the `docker` group has the same rights as root on the workstation.
 1. Read the script. It is short.
 
    ```sh
-   mise run build:pk-lab
-   bin/pk-lab script net.sh | less
+   pk-lab script net.sh | less
    ```
 
 2. Show what exists now. These commands change nothing outside the lab directory.
 
    ```sh
-   mise run lab:render
-   bin/pk-lab status
+   pk-lab render --lab lab.yaml
+   pk-lab status
    ```
 
 3. For `sudo` without a password, add only `ip`, `iptables`, `nft` and `firewall-cmd` to the `sudo` rules.
 
 ## Who can get to the lab services
 
-The simulated BMCs and the media port listen on `10.77.0.1` only.
+The simulated BMCs listen on `10.77.0.1` only.
 The firewall rules accept input to that address from the lab bridge and from the Docker bridges only.
 The network of the workstation cannot get to them.
 

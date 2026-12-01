@@ -32,8 +32,6 @@ jobs:
       - uses: platform-kit-org/kit/.github/actions/setup@df437a9ee553c1ecc912a4d20995530db89a4fac
         with:
           cache: go
-      # pk-lab, and pk-metal from the commit of metal that metal.ref names:
-      # the scripts of the lab need both.
       - name: Build
         run: mise run build
       - name: Unit tests
@@ -41,7 +39,8 @@ jobs:
       # The fleet of simulated BMCs, over HTTPS on loopback, without a machine.
       - name: Simulator demo
         run: mise run sim:demo
-      # The lab file must render with the committed tools.
+      # The lab file of the example scenario must render with the committed
+      # tools.
       - name: Render the lab
         run: mise run lab:render
 

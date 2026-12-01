@@ -51,7 +51,11 @@ The lab tool [`pk-lab`](lab:page/pk-lab) knows no scenario. It makes the machine
 
 A scenario uses only the program `pk-lab` and the files in the lab directory.
 It does not run a script of this repository, because the shell part of the lab tool is inside the program.
-The test `TestAScenarioRunsNoScriptOfTheTool` holds this rule for the scenarios of this repository.
+A scenario is in the repository of its component. That repository builds `pk-lab` from the commit of the lab module in its `go.mod`:
+
+```sh
+go build -o bin/ github.com/platform-kit-org/lab/cmd/pk-lab
+```
 
 ## The example scenario
 
@@ -63,12 +67,27 @@ The example has no component. It shows each step that a scenario does with the l
 | [scenarios/example/kind.yaml](/repo/scenarios/example/kind.yaml) | The kind cluster definition. |
 | [scenarios/example/run.sh](/repo/scenarios/example/run.sh) | The round: start the lab, give one machine power through its BMC, read its console, stop the lab. |
 
+The tasks of the repository of the lab tool run the commands of `pk-lab` with the lab file of the example.
+
+| Task | Command |
+| --- | --- |
+| `mise run lab:doctor` | `pk-lab doctor --lab scenarios/example/lab.yaml` |
+| `mise run lab:render` | `pk-lab render --lab scenarios/example/lab.yaml` |
+| `mise run lab:up` | `pk-lab up --lab scenarios/example/lab.yaml` |
+| `mise run lab:status` | `pk-lab status` |
+| `mise run lab:collect` | `pk-lab collect` |
+| `mise run lab:down` | `pk-lab down` |
+| `mise run lab:reset` | `pk-lab reset` |
+| `mise run lab:example` | The round `run.sh`, as a test. It uses the lab directory `.lab-example`. |
+
 ```sh
-mise run lab:example
+mise run lab:up
+cat .lab/generated/inventory.yaml
+mise run lab:down && mise run lab:reset
 ```
 
-The task builds `bin/pk-lab` and runs the round with the lab directory `.lab-example`.
-The workflow [](lab:page/lab-e2e) runs the same task as the round of the lab tool.
+The workflow [`lab-e2e`](/repo/.github/workflows/lab-e2e.yml) runs `mise run lab:example` on a hosted runner for each pull request.
+It is the test of the lab tool from start to stop.
 
 ## The steps of a scenario
 
@@ -160,12 +179,23 @@ Then each message of `pk-lab` names the task, not the command.
 export PK_LAB_HINT="mise run lab:"
 ```
 
-## The scenario of metal
+## The scenario of pk-metal
 
-[scenarios/metal](/repo/scenarios/metal/lab.sh) is the scenario of the operator of pk-metal. The tasks `mise run lab:*` run it.
+The repository [platform-kit-org/metal](https://github.com/platform-kit-org/metal) has the scenario of the operator of pk-metal, in its folder `lab/`. Its tasks `mise run lab:*` run it.
 Its lab spec, [lab.yaml](lab:page/lab-yaml), has the words of the operator: control planes, workers, a Talos release.
 The scenario renders the manifests of the operator from the lab spec, and it writes a lab file for `pk-lab` in the same step.
 Thus the manifests and the machines agree.
+
+Use it as a model for a scenario with a component:
+
+| Part of the scenario | In metal |
+| --- | --- |
+| The lab spec, in the words of the component | `lab/lab.yaml` |
+| The render: the lab file for `pk-lab`, the probe file and the manifests of the component | `internal/lab`, `hack/labrender` |
+| The script: the commands of `pk-lab`, then the component and its rounds | `lab/lab.sh` |
+| The tasks | `lab:*` in `mise.toml`, with `PK_LAB_HINT` |
+| The rounds on a hosted runner | The workflow `lab-e2e` |
+| The pages | [](lab:page/index), [](lab:page/tasks) |
 
 ## Limits
 

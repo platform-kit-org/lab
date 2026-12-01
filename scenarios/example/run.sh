@@ -87,7 +87,7 @@ finish() {
 }
 trap finish EXIT
 
-[[ -x $PK_LAB ]] || die "$PK_LAB is missing. Build it: mise run build:pk-lab"
+[[ -x $PK_LAB ]] || die "$PK_LAB is missing. Build it: mise run build"
 for name in curl jq yq; do
   command -v "$name" >/dev/null || die "$name is not on the PATH. Run the example through mise: mise run lab:example"
 done
