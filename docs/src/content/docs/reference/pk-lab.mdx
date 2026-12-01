@@ -41,6 +41,7 @@ It touches no real machine.
 | [`pk-lab reset`](#pk-lab-reset) | Removes the disks of the machines. |
 | [`pk-lab reach`](#pk-lab-reach) | Checks a list of endpoints. |
 | [`pk-lab script`](#pk-lab-script) | Prints the shell part that the command has inside. |
+| [`pk-lab version`](#pk-lab-version) | Prints the version of the build. |
 | [`pk-lab sim serve`](#pk-lab-sim-serve) | Serves one simulated BMC. No machine is behind it. |
 | [`pk-lab sim fleet`](#pk-lab-sim-fleet) | Serves many simulated BMCs from one file, with a machine behind each one. |
 
@@ -223,6 +224,19 @@ With `--count`, the table goes to stderr, the number of misses goes to stdout, a
 
 Prints one file of the shell part that `pk-lab` has inside. Without a name, it lists the files.
 `pk-lab` writes these files to a temporary folder for each run. Only `net.sh` uses `sudo`.
+
+## pk-lab version
+
+`pk-lab version`
+
+Prints one line: the version, the commit, the Go version and the platform.
+
+```text
+pk-lab 0.1.0 (3f9c1d2e8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d) go1.26.11 linux/amd64
+```
+
+A build from a release has the version of the release.
+A build from a work tree has the version `dev`.
 
 ## Messages for a scenario
 

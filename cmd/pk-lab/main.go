@@ -48,6 +48,7 @@ func newRoot() *cobra.Command {
 	cobra.EnableCommandSorting = false
 	root.AddCommand(labCmds()...)
 	root.AddCommand(simCmd())
+	root.AddCommand(versionCmd())
 	cobratree.Strict(root)
 	root.SetFlagErrorFunc(cobratree.FlagError)
 	return root
