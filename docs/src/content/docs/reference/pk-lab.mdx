@@ -238,6 +238,14 @@ pk-lab 0.1.0 (3f9c1d2e8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d) go1.26.11 linux/amd64
 A build from a release has the version of the release.
 A build from a work tree has the version `dev`.
 
+## Man pages and completions
+
+`pk-lab completion bash`, `pk-lab completion zsh` and `pk-lab completion fish` print the completion script of a shell.
+
+`pk-lab __man <dir>` writes one man page in section 1 for each command into the folder `<dir>`, for example `pk-lab.1` and `pk-lab-sim-serve.1`.
+The command is hidden: the build of the packages and of the release archives runs it.
+`SOURCE_DATE_EPOCH` sets the date in the page header, so the same commit gives the same pages.
+
 ## Messages for a scenario
 
 A message of `pk-lab` names the command to run next, for example `pk-lab down`.
