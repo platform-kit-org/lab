@@ -1,0 +1,68 @@
+# The settings of GoReleaser for pk-lab. The release workflow of
+# platform-kit-org/kit runs GoReleaser with this file. The page
+# reference/release-workflow of kit tells which settings are part of the
+# contract. The start is harness/goreleaser.example.yaml of kit. This file adds
+# the man pages and the shell completions, which the program writes itself.
+version: 2
+project_name: pk-lab
+before:
+  hooks:
+    # The pages and the scripts come from the command tree of this commit.
+    # They are the same for both architectures.
+    - rm -rf manpages completions
+    - mkdir manpages completions
+    - sh -c 'SOURCE_DATE_EPOCH=$(git log -1 --format=%ct) go run -ldflags "-X main.version={{ .Version }}" ./cmd/pk-lab __man manpages >/dev/null'
+    - sh -c 'go run ./cmd/pk-lab completion bash >completions/pk-lab.bash'
+    - sh -c 'go run ./cmd/pk-lab completion zsh >completions/_pk-lab'
+    - sh -c 'go run ./cmd/pk-lab completion fish >completions/pk-lab.fish'
+builds:
+  - id: pk-lab
+    main: ./cmd/pk-lab
+    binary: pk-lab
+    env: [CGO_ENABLED=0]
+    goos: [linux]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags: ["-s -w -X main.version={{ .Version }} -X main.commit={{ .FullCommit }}"]
+    # The time of the commit, not the time of the build: the same commit
+    # gives the same program.
+    mod_timestamp: "{{ .CommitTimestamp }}"
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    builds_info:
+      mtime: "{{ .CommitDate }}"
+    files:
+      - src: LICENSE
+        info: { mtime: "{{ .CommitDate }}" }
+      - src: README.md
+        info: { mtime: "{{ .CommitDate }}" }
+      # The notes of the release. The workflow writes them to this file.
+      - src: "{{ .Env.PK_RELEASE_NOTES }}"
+        dst: CHANGELOG.md
+        info: { mtime: "{{ .CommitDate }}" }
+      - src: manpages/*.1
+        dst: man/man1
+        strip_parent: true
+        info: { mtime: "{{ .CommitDate }}" }
+      - src: completions/*
+        dst: completions
+        strip_parent: true
+        info: { mtime: "{{ .CommitDate }}" }
+sboms:
+  - id: spdx
+    artifacts: archive
+    documents: ['{{ trimsuffix .ArtifactName ".tar.gz" }}.spdx.json']
+    args: ["$artifact", "--output", "spdx-json=$document"]
+  - id: cyclonedx
+    artifacts: archive
+    documents: ['{{ trimsuffix .ArtifactName ".tar.gz" }}.cdx.json']
+    args: ["$artifact", "--output", "cyclonedx-json=$document"]
+# The workflow of kit makes checksums.txt over all files, and the release
+# itself.
+checksum:
+  disable: true
+changelog:
+  disable: true
+release:
+  disable: true

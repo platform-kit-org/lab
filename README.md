@@ -19,7 +19,8 @@ The documentation is on <https://lab.platform-kit.org/>.
 
 ## Status
 
-Experimental. There is no release.
+Experimental. A release has packages for Debian, Ubuntu and Fedora, and archives
+for Linux `amd64` and `arm64`. See [Install pk-lab](https://lab.platform-kit.org/start/install/).
 
 - A lab proves a component on simulated hardware. It does not prove that a
   given server model works.
