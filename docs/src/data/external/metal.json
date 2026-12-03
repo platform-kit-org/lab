@@ -420,6 +420,13 @@
    "href": "concepts/cluster-guard/",
    "text": "Cluster guard"
   },
+  "concept:cluster-workflows": {
+   "cat": "concept",
+   "title": "Cluster workflows",
+   "description": "The two workflows of pk-metal. In most day-to-day work, the operator installs workload clusters from a management cluster. A pivot is necessary only to make a new management cluster.",
+   "href": "concepts/cluster-workflows/",
+   "text": "Cluster workflows"
+  },
   "concept:convergence": {
    "cat": "concept",
    "title": "Convergence",
@@ -1772,7 +1779,7 @@
    "term": "bootstrap cluster",
    "kind": "noun",
    "domain": "ops",
-   "def": "A small, temporary Kubernetes cluster, often kind on a workstation. The operator starts in it and installs the first Talos cluster. In a pivot it is the source cluster.",
+   "def": "A small, temporary Kubernetes cluster, often kind on a workstation. The operator starts in it and installs the first Talos cluster. In a pivot it is the source cluster. You need it only to make a new management cluster.",
    "href": "reference/glossary/#bootstrap-cluster",
    "forms": [
     "bootstrap cluster",
@@ -2590,7 +2597,7 @@
    "term": "management cluster",
    "kind": "noun",
    "domain": "k8s",
-   "def": "The Kubernetes cluster that runs the operator and keeps all its objects. At first it is often a kind cluster. A pivot moves the operator to another cluster.",
+   "def": "The Kubernetes cluster that runs the operator and keeps all its objects. In most day-to-day work, the operator installs workload clusters from it. A pivot moves the operator to a new management cluster.",
    "href": "reference/glossary/#management-cluster",
    "forms": [
     "management cluster",
