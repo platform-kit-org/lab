@@ -24,4 +24,21 @@ maintainers answer in the private report.
 
 ## Supported versions
 
-There is no release. Fixes go to the `main` branch only.
+Before v1.0.0, only the newest release gets fixes. A fix goes to the `main`
+branch and comes in a new patch release. The notes of that release have a
+Security section.
+
+## Verify a release
+
+Each release has checksums with an OpenPGP signature by the release subkey of
+the platform-kit key, the SLSA provenance and SBOM attestations. The page
+[Verify a release](https://platform-kit.org/docs/use/verify-a-release/) gives
+the commands. The .deb and .rpm packages of pk-lab on platform-kit.org have
+signatures by the package subkey of the same key.
+
+Get the key from <https://platform-kit.org/packages/platform-kit.asc>. The
+fingerprint of its primary key must be:
+
+```text
+3CB92C5CCBC97B6B6A2613D409723B587AF9A7E8
+```
