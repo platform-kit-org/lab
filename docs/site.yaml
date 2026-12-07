@@ -1,6 +1,5 @@
 # The values of this site. The docs system of platform-kit-org/kit reads them;
-# https://github.com/platform-kit-org/kit/blob/main/docs/src/content/docs/reference/site-file.mdx
-# describes each key.
+# https://kit.platform-kit.org/reference/site-file/ describes each key.
 name: pk-lab
 description: pk-lab makes a small rack of virtual machines with simulated BMCs on one workstation, from one file. The components of platform-kit use it for their tutorials and their end-to-end tests.
 url: https://lab.platform-kit.org
