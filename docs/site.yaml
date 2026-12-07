@@ -27,10 +27,11 @@ types:
 sidebar:
   - { label: Start, dir: start, ordered: true }
   - { label: Reference, dir: reference, ordered: true }
+  - { label: Project, dir: project }
 
 tabs:
   - { label: Start, groups: [Start], href: start/overview/ }
-  - { label: Reference, groups: [Reference], href: reference/ }
+  - { label: Reference, groups: [Reference, Project], href: reference/ }
 
 # The pages of pk-metal: its scenario for the lab, its commands, concepts and
 # tutorials. The terms of its glossary link from the pages of this site too.
