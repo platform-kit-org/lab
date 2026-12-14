@@ -15,6 +15,6 @@
     "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/starlight": "0.43.2",
     "@platform-kit/docs": "github:platform-kit-org/kit#87c57a66435d4be4a4945657ee725a4676d5c181",
-    "astro": "7.4.13"
+    "astro": "7.4.14"
   }
 }
